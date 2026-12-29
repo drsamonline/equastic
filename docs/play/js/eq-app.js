@@ -462,7 +462,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUEASTIC_VERSION || "0.2.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.3.0") + " · audio-kit " + AK.version;
   document.getElementById("playBtn").addEventListener("click", play);
   document.getElementById("stopBtn").addEventListener("click", stop);
   window.addEventListener("resize", function () { drawRoll(); });

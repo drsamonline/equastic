@@ -1,8 +1,8 @@
 /* The seam between eq-core and audio-kit: the two must agree, semitone for
    semitone, or the app plays in one key and draws another. */
 var H = require("./harness.js").make("reuse (audio-kit)");
-var EM = require("../js/eq-core.js");
-var AK = require("../vendor/audio-kit.js");
+var EM = require("../docs/play/js/eq-core.js");
+var AK = require("../docs/play/vendor/audio-kit.js");
 
 H.ok("audio-kit loads", !!AK && !!AK.music && !!AK.synth);
 

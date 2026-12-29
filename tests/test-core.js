@@ -1,6 +1,6 @@
 /* The equation engine: parser, complex arithmetic, contours, the mapping. */
 var H = require("./harness.js").make("eq-core");
-var EM = require("../js/eq-core.js");
+var EM = require("../docs/play/js/eq-core.js");
 var CX = EM.CX;
 
 function ev(s, env) { return EM.evalNode(EM.parse(s), env || { x: CX(0, 0), n: CX(1, 0) }); }

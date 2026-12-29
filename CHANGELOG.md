@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 — 2026-12-29
+
+A landing page, a separate app page, and the repository laid out like the rest of the fleet.
+
+- the app moved to `docs/play/`, the landing page to `docs/index.html`, recorded in `PAGES.json`
+- `docs/index.html`: a hero that draws a sine curve and its quantised notes, the four-step mapping,
+  a table of equations, screenshots and the support block
+- `docs/screenshot.png`, `docs/screenshot-mobile.png`, `docs/screenshot-landing.png`
+- `docs/404.html`, `docs/robots.txt`, `docs/sitemap.xml`, `docs/upi-qr.svg`
+- README with badges, screenshots and the support block
+
 ## 0.2.0 — 2026-12-29
 
 Rebuilt on the fleet's kits and split into modules.

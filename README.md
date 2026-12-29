@@ -1,26 +1,87 @@
-# Equastic
+<!-- shot:start -->
 
-An equation becomes a melody, a timbre or a whole track — and a sequencer places it.
+![Equastic — an equation becomes a melody](docs/screenshot.png)
 
-Equastic reads an expression as written mathematics (`tan(x)`, `e^(i*pi*x)`, `-13.6/n^2`,
-`2*(-1)^(n+1)/(n*pi)`), samples it along a contour through the complex plane, and turns the
-result into notes quantised to a scale, or into the partials of one synthesised tone.
+<!-- shot:end -->
 
-No samples, no server, no dependencies beyond the two kits it is built on.
+<h1 align="center">Equastic</h1>
+
+<p align="center"><strong>An equation becomes a melody, a timbre, or a whole track.</strong><br>
+It reads the mathematics as written, samples it through the complex plane, quantises the result
+to a scale, and a sequencer places it.</p>
+
+<p align="center">
+  <a href="https://drsamonline.github.io/equastic/"><strong>Landing page</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://drsamonline.github.io/equastic/play/"><strong>Open the app</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/drsamonline/equastic">Source</a>
+  &nbsp;·&nbsp;
+  <a href="ROADMAP.md">Roadmap</a>
+</p>
+
+<p align="center">
+  <img alt="version" src="https://img.shields.io/badge/version-0.3.0-176b55">
+  <img alt="no dependencies at runtime" src="https://img.shields.io/badge/runtime%20deps-0-176b55">
+  <img alt="no network calls" src="https://img.shields.io/badge/network%20calls-0-176b55">
+  <img alt="tests" src="https://img.shields.io/badge/tests-50%20passing-176b55">
+  <img alt="audio" src="https://img.shields.io/badge/audio-WebAudio%2C%20no%20samples-176b55">
+  <img alt="licence" src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-176b55">
+</p>
+
+---
 
 ## What it does
 
+Type an expression the way it is written on paper — `tan(x)`, `e^(i*pi*x)`, `-13.6/n^2`,
+`2*(-1)^(n+1)/(n*pi)` — and Equastic turns it into notes, a synthesised timbre, or a whole track.
+
+| | |
+|---|---|
+| **Parse** | A recursive-descent parser over complex numbers: implicit multiplication, right-associative powers, `pi`, `e`, `i`, eighteen functions. No `eval`. |
+| **Sample** | A contour: the real axis, the imaginary axis, a circle, a spiral, or the integers 1…n. Each point is one step of the pattern. |
+| **Map** | The value is clipped, normalised across the span it actually covers, and quantised to one of twelve scales. A complex value swaps the roles: the phase is the pitch, the modulus is the loudness. A series in `n` becomes a Fourier timbre instead. |
+| **Place** | Four tracks, each loop (one bar), track (eight bars) or one shot, on an eight-bar grid. |
+| **Sound** | Oscillator voices, ADSR, a soft-clipped master and a lookahead scheduler from [audio-kit](https://github.com/drsamonline/audio-kit); a Fourier `PeriodicWave` built from the series itself. |
+
+## What it looks like
+
+![Equastic on a phone](docs/screenshot-mobile.png)
+
+The app is one page: the equation library on the left, four track cards, the sequencer grid, and a
+piano roll of whatever the equation produced.
+
+## How a function becomes a tune
+
 | Step | What happens |
 |---|---|
-| Parse | `js/eq-core.js` — a recursive-descent parser over complex numbers: implicit multiplication, `^` right-associative, `pi`, `e`, `i`, 18 functions |
-| Sample | a contour: the real axis, the imaginary axis, a circle, a spiral, or the integers 1..n |
-| Map | value → pitch (clipped, normalised, quantised to a 12-note scale family); a complex value → modulus is loudness, phase is pitch; a series in n → a Fourier timbre |
-| Place | four tracks, each loop (1 bar), track (8 bars) or one shot, on an 8-bar grid |
-| Sound | `js/eq-audio.js` on audio-kit: oscillator voice + ADSR, soft-clipped master, a Fourier `PeriodicWave`, a lookahead scheduler |
+| `sin(x)` on the real axis, 32 steps | the curve is sampled at 32 points |
+| each value clipped to ±4, then normalised to 0…1 | `sin` fills the range, `tan` plateaus at the clip |
+| 0…1 quantised to a pentatonic scale over two octaves | `0, 2, 4, 7, 9, 12, 14, 16, 19, 21` semitones above the root |
+| the root note, chosen by name | `A3` is 220 Hz, `C4` is 261.6 Hz, through audio-kit |
+| one note per step, on the grid | tempo, swing and the sequencer cells decide when |
+
+A complex output takes the other road: `e^(i*pi*x)` turns the phase, so the pitch sweeps and mirrors.
+A pole — `1/x` at zero — is a rest.
+
+## Equations to start from
+
+| Equation | What it sounds like |
+|---|---|
+| `sin(x)` | A pendulum: held notes at the top and bottom, a quick run through the middle |
+| `tan(x)` | An accelerating climb that plateaus, then drops an octave at the pole |
+| `e^(i*pi*x)` | The phase turns the note: a half-sweep that mirrors back on itself |
+| `sin(n*pi/2)*4/(n*pi)` | The Fourier series of a square wave, as one note's timbre — odd partials only |
+| `2*(-1)^(n+1)/(n*pi)` | The sawtooth series: every partial, each a little quieter |
+| `-13.6/n^2` | The hydrogen energy levels: gaps that shrink until the tune settles into a drone |
+| `n + 0.5` | The quantum harmonic oscillator: equally spaced, so it lands on a scale |
+| `cos(6*x)` | Six-fold symmetry: a figure that repeats every six notes |
+
+Twenty-one presets ship in the app, across maths, physics, chemistry and quantum.
 
 ## Run it
 
-Open `index.html`. Nothing to install; the four scripts load from the folder.
+Open `docs/play/index.html`. Nothing to install; the four scripts load from the folder.
 
 ## Tests
 
@@ -28,22 +89,37 @@ Open `index.html`. Nothing to install; the four scripts load from the folder.
 node test-node.js
 ```
 
-50 assertions: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
-coefficients, poles, hydrogen levels), and a cross-check that the twelve scales here are the
-twelve scales in audio-kit, semitone for semitone.
+Fifty assertions: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
+coefficients, poles, hydrogen levels), and a cross-check that the twelve scales here are the twelve
+scales in audio-kit, semitone for semitone.
 
 ## Files
 
 ```
-index.html          the app shell
-js/eq-core.js       complex maths, parser, contours, the mapping
-js/eq-audio.js      WebAudio on audio-kit: voices, timbre, transport
-js/eq-app.js        library, tracks, sequencer grid, piano roll
-vendor/audio-kit.js audio-kit 1.2.0, unmodified
-tests/              node tests
-docs/               plan, architecture, reuse, enhancements
+docs/index.html        the landing page
+docs/play/index.html   the app
+docs/play/js/          eq-core.js, eq-audio.js, eq-app.js
+docs/play/vendor/      audio-kit 1.2.0, unmodified
+tests/                 node tests
+docs/                  plan, architecture, reuse audit, enhancements
+PAGES.json             which file is the landing page and which is the app
 ```
+
+## Support
+
+| | |
+|---|---|
+| UPI (India) | `drsohilboi@ybl` — payee Dr Sohil Momin, open amount, or scan [the QR](docs/upi-qr.svg) |
+| GitHub Sponsors | [github.com/sponsors/drsamonline](https://github.com/sponsors/drsamonline) |
+| Ko-fi | [ko-fi.com/matneo](https://ko-fi.com/matneo) |
+| PayPal | [paypal.me/drsohilmomin](https://paypal.me/drsohilmomin?locale.x=en_GB&country.x=IN) |
+| My books | [Amazon author store](https://www.amazon.com/stores/author/B08ZT331LY/allbooks?ccs_id=aed72b9f-71d9-41dc-adee-e9368a317acc) |
+| More apps | [drsamonline.github.io](https://drsamonline.github.io/) |
+| Email | [sohilmomin2000@gmail.com](mailto:sohilmomin2000@gmail.com) |
+
+Sponsorship pays for the time, not for features: nothing here becomes paid-only,
+and the source stays under the same licence either way.
 
 ## Licence
 
-PolyForm Noncommercial 1.0.0. (c) 2026 Dr Sohil Momin.
+PolyForm Noncommercial 1.0.0, in [LICENSE](LICENSE). (c) 2026 Dr Sohil Momin.
