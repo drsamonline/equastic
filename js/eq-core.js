@@ -1,0 +1,377 @@
+/* Equeastic core — complex arithmetic, an expression parser, a contour sampler
+ * and the value-to-pitch quantiser. No dependencies, no audio context: the
+ * whole mapping from an equation to a list of notes is pure arithmetic, so it
+ * runs in Node for the tests and in the browser for the app.
+ *
+ * PolyForm Noncommercial 1.0.0. (c) 2026 Dr Sohil Momin.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.EqueasticCore = factory();
+}(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  /* ---------------------------------------------------------- complex */
+
+  function CX(re, im) { return { re: re, im: im || 0 }; }
+  function cabs(a) { return Math.hypot(a.re, a.im); }
+  function carg(a) { return Math.atan2(a.im, a.re); }
+  function cAdd(a, b) { return CX(a.re + b.re, a.im + b.im); }
+  function cSub(a, b) { return CX(a.re - b.re, a.im - b.im); }
+  function cMul(a, b) { return CX(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re); }
+  function cDiv(a, b) {
+    var d = b.re * b.re + b.im * b.im;
+    if (d === 0) return CX(NaN, NaN);
+    return CX((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d);
+  }
+  function cExp(a) { var r = Math.exp(a.re); return CX(r * Math.cos(a.im), r * Math.sin(a.im)); }
+  function cLog(a) { return CX(Math.log(cabs(a)), carg(a)); }
+  function cSqrt(a) {
+    if (a.im === 0 && a.re >= 0) return CX(Math.sqrt(a.re), 0);
+    var r = Math.sqrt(cabs(a)), th = carg(a) / 2;
+    return CX(r * Math.cos(th), r * Math.sin(th));
+  }
+  function cPow(a, b) {
+    if (b.im === 0) {
+      var e = b.re;
+      if (Math.floor(e) === e && Math.abs(e) <= 64) {
+        var neg = e < 0, n = Math.abs(e), r = CX(1, 0), base = a;
+        while (n > 0) { if (n & 1) r = cMul(r, base); base = cMul(base, base); n >>= 1; }
+        if (neg) {
+          var d = cabs(r);
+          if (d === 0) return CX(NaN, NaN);
+          r = CX(r.re / (d * d), -r.im / (d * d));
+        }
+        return r;
+      }
+      if (a.im === 0 && a.re > 0) return CX(Math.pow(a.re, e), 0);
+      if (a.im === 0 && a.re === 0) return CX(e === 0 ? 1 : 0, 0);
+    }
+    if (cabs(a) === 0) return CX(0, 0);
+    return cExp(cMul(b, cLog(a)));
+  }
+  function cSin(a) { return CX(Math.sin(a.re) * Math.cosh(a.im), Math.cos(a.re) * Math.sinh(a.im)); }
+  function cCos(a) { return CX(Math.cos(a.re) * Math.cosh(a.im), -Math.sin(a.re) * Math.sinh(a.im)); }
+  function cTan(a) { return cDiv(cSin(a), cCos(a)); }
+  var I = CX(0, 1);
+
+  var FUNCS = {
+    sin: 1, cos: 1, tan: 1, exp: 1, log: 1, ln: 1, sqrt: 1, abs: 1,
+    asin: 1, acos: 1, atan: 1, sinh: 1, cosh: 1, tanh: 1,
+    floor: 1, ceil: 1, round: 1, sign: 1
+  };
+
+  function applyFunc(name, a) {
+    switch (name) {
+      case 'sin': return cSin(a);
+      case 'cos': return cCos(a);
+      case 'tan': return cTan(a);
+      case 'exp': return cExp(a);
+      case 'log': case 'ln': return cLog(a);
+      case 'sqrt': return cSqrt(a);
+      case 'abs': return CX(cabs(a), 0);
+      case 'asin':
+        if (a.im === 0) return CX(Math.asin(a.re), 0);
+        return cMul(CX(0, -1), cLog(cAdd(cMul(I, a), cSqrt(cSub(CX(1, 0), cMul(a, a))))));
+      case 'acos':
+        if (a.im === 0) return CX(Math.acos(a.re), 0);
+        return cMul(CX(0, -1), cLog(cAdd(a, cMul(I, cSqrt(cSub(CX(1, 0), cMul(a, a)))))));
+      case 'atan':
+        if (a.im === 0) return CX(Math.atan(a.re), 0);
+        return cMul(CX(0, 0.5), cLog(cDiv(cAdd(I, a), cSub(I, a))));
+      case 'sinh': return CX(Math.sinh(a.re) * Math.cos(a.im), Math.cosh(a.re) * Math.sin(a.im));
+      case 'cosh': return CX(Math.cosh(a.re) * Math.cos(a.im), Math.sinh(a.re) * Math.sin(a.im));
+      case 'tanh': return cDiv(applyFunc('sinh', a), applyFunc('cosh', a));
+      case 'floor': return CX(Math.floor(a.re), Math.floor(a.im));
+      case 'ceil': return CX(Math.ceil(a.re), Math.ceil(a.im));
+      case 'round': return CX(Math.round(a.re), Math.round(a.im));
+      case 'sign': return CX(Math.sign(a.re), 0);
+    }
+    throw new Error('Unknown function ' + name);
+  }
+
+  /* ------------------------------------------------- tokeniser, parser */
+
+  function tokenize(src) {
+    var s = String(src)
+      .replace(/[\u00d7\u00b7]/g, '*')
+      .replace(/\u2212/g, '-')
+      .replace(/\u03c0/g, 'pi')
+      .replace(/\u221a/g, 'sqrt');
+    var out = [], i = 0, n = s.length;
+    while (i < n) {
+      var c = s[i];
+      if (c === ' ' || c === '\t' || c === '\n' || c === '\r') { i++; continue; }
+      if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(s[i + 1] || ''))) {
+        var j = i;
+        while (j < n && /[0-9]/.test(s[j])) j++;
+        if (s[j] === '.') { j++; while (j < n && /[0-9]/.test(s[j])) j++; }
+        if ((s[j] === 'e' || s[j] === 'E') &&
+            (/[0-9]/.test(s[j + 1] || '') || ((s[j + 1] === '+' || s[j + 1] === '-') && /[0-9]/.test(s[j + 2] || '')))) {
+          j++;
+          if (s[j] === '+' || s[j] === '-') j++;
+          while (j < n && /[0-9]/.test(s[j])) j++;
+        }
+        out.push({ k: 'num', v: parseFloat(s.slice(i, j)) });
+        i = j;
+        continue;
+      }
+      if (/[a-zA-Z_]/.test(c)) {
+        var j2 = i;
+        while (j2 < n && /[a-zA-Z_0-9]/.test(s[j2])) j2++;
+        out.push({ k: 'id', v: s.slice(i, j2).toLowerCase() });
+        i = j2;
+        continue;
+      }
+      if (c === '(') { out.push({ k: 'lp', v: '(' }); i++; continue; }
+      if (c === ')') { out.push({ k: 'rp', v: ')' }); i++; continue; }
+      if ('+-*/^'.indexOf(c) >= 0) { out.push({ k: 'op', v: c }); i++; continue; }
+      throw new Error('Unexpected character "' + c + '"');
+    }
+    return out;
+  }
+
+  function parse(src) {
+    var toks = tokenize(src);
+    if (!toks.length) throw new Error('Empty equation');
+    var p = 0;
+    function peek() { return toks[p]; }
+    function next() { return toks[p++]; }
+
+    function parseExpr() {
+      var a = parseTerm();
+      for (;;) {
+        var t = peek();
+        if (t && t.k === 'op' && (t.v === '+' || t.v === '-')) {
+          next();
+          a = { t: 'bin', op: t.v, a: a, b: parseTerm() };
+        } else break;
+      }
+      return a;
+    }
+    function parseTerm() {
+      var a = parseUnary();
+      for (;;) {
+        var t = peek();
+        if (!t) break;
+        if (t.k === 'op' && (t.v === '*' || t.v === '/')) {
+          next();
+          a = { t: 'bin', op: t.v, a: a, b: parseUnary() };
+        } else if (t.k === 'num' || t.k === 'id' || t.k === 'lp') {
+          a = { t: 'bin', op: '*', a: a, b: parseUnary() };
+        } else break;
+      }
+      return a;
+    }
+    function parseUnary() {
+      var t = peek();
+      if (t && t.k === 'op' && (t.v === '-' || t.v === '+')) {
+        next();
+        var a = parseUnary();
+        return t.v === '-' ? { t: 'neg', a: a } : a;
+      }
+      return parsePow();
+    }
+    function parsePow() {
+      var base = parsePrimary();
+      var t = peek();
+      if (t && t.k === 'op' && t.v === '^') {
+        next();
+        return { t: 'bin', op: '^', a: base, b: parseUnary() };
+      }
+      return base;
+    }
+    function parsePrimary() {
+      var t = next();
+      if (!t) throw new Error('Unexpected end of equation');
+      if (t.k === 'num') return { t: 'num', v: t.v };
+      if (t.k === 'id') {
+        if (FUNCS[t.v]) {
+          var nxt = peek();
+          if (nxt && nxt.k === 'lp') {
+            next();
+            var arg = parseExpr();
+            var cl = next();
+            if (!cl || cl.k !== 'rp') throw new Error('Missing ) after ' + t.v);
+            return { t: 'call', name: t.v, arg: arg };
+          }
+          throw new Error('Expected ( after ' + t.v);
+        }
+        return { t: 'var', name: t.v };
+      }
+      if (t.k === 'lp') {
+        var e = parseExpr();
+        var cl2 = next();
+        if (!cl2 || cl2.k !== 'rp') throw new Error('Missing )');
+        return e;
+      }
+      throw new Error('Unexpected "' + t.v + '"');
+    }
+
+    var ast = parseExpr();
+    if (p < toks.length) throw new Error('Unexpected "' + toks[p].v + '"');
+    return ast;
+  }
+
+  function evalNode(node, env) {
+    switch (node.t) {
+      case 'num': return CX(node.v, 0);
+      case 'var': {
+        var nm = node.name;
+        if (nm === 'i') return I;
+        if (nm === 'pi') return CX(Math.PI, 0);
+        if (nm === 'tau') return CX(Math.PI * 2, 0);
+        if (nm === 'e') return CX(Math.E, 0);
+        if (Object.prototype.hasOwnProperty.call(env, nm)) return env[nm];
+        throw new Error('Unknown name "' + nm + '"');
+      }
+      case 'neg': { var a = evalNode(node.a, env); return CX(-a.re, -a.im); }
+      case 'bin': {
+        var x = evalNode(node.a, env), y = evalNode(node.b, env);
+        switch (node.op) {
+          case '+': return cAdd(x, y);
+          case '-': return cSub(x, y);
+          case '*': return cMul(x, y);
+          case '/': return cDiv(x, y);
+          case '^': return cPow(x, y);
+        }
+        break;
+      }
+      case 'call': return applyFunc(node.name, evalNode(node.arg, env));
+    }
+    throw new Error('Bad expression node');
+  }
+
+  /* ------------------------------------------------------- music theory */
+
+  /* Scale ids and degree sets are audio-kit's (AudioKit.music.scales): the app
+     hands the same names to the kit for note names and frequencies, and the
+     cross-check test proves the two tables agree semitone for semitone. */
+  var SCALES = {
+    major: { name: 'Major', deg: [0, 2, 4, 5, 7, 9, 11] },
+    naturalMinor: { name: 'Natural minor', deg: [0, 2, 3, 5, 7, 8, 10] },
+    harmonicMinor: { name: 'Harmonic minor', deg: [0, 2, 3, 5, 7, 8, 11] },
+    melodicMinor: { name: 'Melodic minor', deg: [0, 2, 3, 5, 7, 9, 11] },
+    dorian: { name: 'Dorian', deg: [0, 2, 3, 5, 7, 9, 10] },
+    phrygian: { name: 'Phrygian', deg: [0, 1, 3, 5, 7, 8, 10] },
+    lydian: { name: 'Lydian', deg: [0, 2, 4, 6, 7, 9, 11] },
+    mixolydian: { name: 'Mixolydian', deg: [0, 2, 4, 5, 7, 9, 10] },
+    majorPentatonic: { name: 'Major pentatonic', deg: [0, 2, 4, 7, 9] },
+    minorPentatonic: { name: 'Minor pentatonic', deg: [0, 3, 5, 7, 10] },
+    blues: { name: 'Blues', deg: [0, 3, 5, 6, 7, 10] },
+    wholeTone: { name: 'Whole tone', deg: [0, 2, 4, 6, 8, 10] }
+  };
+
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+  /* A normalised value u in [0,1] to semitones above the root, inside `octaves`. */
+  function quantise(u, scaleId, octaves) {
+    var sc = SCALES[scaleId] || SCALES.majorPentatonic;
+    var total = sc.deg.length * Math.max(1, octaves);
+    var idx = Math.round(clamp(u, 0, 1) * (total - 1));
+    var o = Math.floor(idx / sc.deg.length);
+    var s = sc.deg[idx % sc.deg.length];
+    return o * 12 + s;
+  }
+
+  /* ---------------------------------------------------------- contours */
+
+  function contourPoints(kind, from, to, steps, loops) {
+    var pts = [], n = Math.max(2, steps | 0);
+    for (var k = 0; k < n; k++) {
+      var u = k / (n - 1);
+      if (kind === 'int') pts.push(CX(k + 1, 0));
+      else if (kind === 'real') pts.push(CX(from + (to - from) * u, 0));
+      else if (kind === 'imag') pts.push(CX(0, from + (to - from) * u));
+      else if (kind === 'circle') {
+        var th = 2 * Math.PI * (loops || 1) * u;
+        pts.push(CX(from * Math.cos(th), from * Math.sin(th)));
+      } else if (kind === 'spiral') {
+        var th2 = 2 * Math.PI * (loops || 1) * u;
+        var r = from + (to - from) * u;
+        pts.push(CX(r * Math.cos(th2), r * Math.sin(th2)));
+      }
+    }
+    return pts;
+  }
+
+  /* ------------------------------------------------------- the mapping */
+
+  /* Build the note sequence for one track.
+     g = { baseHz, scale, octaves, clamp }  (baseHz is the root note's frequency)
+     A track is { expr, map:'pitch'|'timbre', contour, from, to, steps, loops }. */
+  function buildSeq(tr, g) {
+    var ast = parse(tr.expr);
+
+    if (tr.map === 'timbre') {
+      var N = clamp(tr.steps | 0, 2, 64);
+      var real = new Float32Array(N + 1), imag = new Float32Array(N + 1);
+      var any = false;
+      for (var n = 1; n <= N; n++) {
+        var v = evalNode(ast, { x: CX(0, 0), n: CX(n, 0), t: CX(0, 0) });
+        if (!isFinite(v.re) || !isFinite(v.im)) continue;
+        real[n] = v.re; imag[n] = v.im;
+        if (Math.abs(v.re) > 1e-9 || Math.abs(v.im) > 1e-9) any = true;
+      }
+      if (!any) throw new Error('Every partial came out zero');
+      return {
+        notes: [{ freq: g.baseHz, amp: 0.9, deg: 0, u: 0.5 }],
+        partials: { real: real, imag: imag },
+        timbre: true
+      };
+    }
+
+    var pts = contourPoints(tr.contour, tr.from, tr.to, tr.steps, tr.loops || 1);
+    var lim = Math.max(0.01, g.clamp);
+    var raw = [], k;
+    for (k = 0; k < pts.length; k++) {
+      raw.push(evalNode(ast, { x: pts[k], n: CX(k + 1, 0), t: CX(k + 1, 0) }));
+    }
+    var complexOut = false;
+    for (k = 0; k < raw.length; k++) if (Math.abs(raw[k].im) > 1e-9) { complexOut = true; break; }
+
+    // pass 1: soft-limit the values, then find the span they actually cover
+    var vals = [], mn = Infinity, mx = -Infinity, absMax = 0;
+    for (k = 0; k < raw.length; k++) {
+      var vv = raw[k];
+      if (!isFinite(vv.re) || !isFinite(vv.im)) { vals.push(null); continue; }
+      if (complexOut) {
+        var mm = cabs(vv);
+        if (!isFinite(mm)) { vals.push(null); continue; }
+        vals.push(mm);
+        if (mm > absMax) absMax = mm;
+      } else {
+        var c = clamp(vv.re, -lim, lim);
+        vals.push(c);
+        if (c < mn) mn = c;
+        if (c > mx) mx = c;
+        if (Math.abs(c) > absMax) absMax = Math.abs(c);
+      }
+    }
+    if (absMax === 0) absMax = 1;
+
+    // pass 2: map to the scale
+    var notes = [];
+    for (k = 0; k < raw.length; k++) {
+      if (vals[k] === null) { notes.push({ freq: null, amp: 0, deg: null, u: null }); continue; }
+      var u, amp;
+      if (complexOut) {
+        u = (carg(raw[k]) + Math.PI) / (2 * Math.PI);
+        amp = clamp(vals[k] / absMax, 0.15, 1);
+      } else {
+        u = (mx - mn) < 1e-12 ? 0.5 : (vals[k] - mn) / (mx - mn);
+        amp = clamp(Math.abs(vals[k]) / absMax, 0.15, 1);
+      }
+      var deg = quantise(u, g.scale, g.octaves);
+      var freq = Math.min(8000, g.baseHz * Math.pow(2, deg / 12));
+      notes.push({ freq: freq, amp: amp, deg: deg, u: u });
+    }
+    return { notes: notes, partials: null, timbre: false, complexOut: complexOut };
+  }
+
+  return {
+    CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
+    applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
+    buildSeq: buildSeq, clamp: clamp
+  };
+}));
