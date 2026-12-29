@@ -375,9 +375,85 @@
       BARS + " bars · " + Math.round((60 / state.bpm) * 4 * BARS) + " s per loop";
   }
 
+  /* ------------------------------------------------------- function graph */
+
+  /* The same samples the notes came from: the curve above, the quantised
+     staircase below, both over the same steps. */
+  function drawGraph() {
+    var cv = document.getElementById("graph");
+    if (!cv) return;
+    var tr = state.tracks[state.sel];
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth || 600, h = 104;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#0e1420";
+    ctx.fillRect(0, 0, w, h);
+
+    if (!tr || !tr.seq || !tr.seq.vals || !tr.seq.vals.length) {
+      ctx.fillStyle = "#8b98b0";
+      ctx.font = "11px ui-sans-serif,system-ui,sans-serif";
+      ctx.fillText("no samples", 12, 24);
+      return;
+    }
+
+    var vals = tr.seq.vals, notes = tr.seq.notes, n = vals.length;
+    var padX = 10, bw = (w - padX * 2) / n;
+    var top = 16, curveH = 34, base = h - 12, stepH = 32;
+
+    ctx.strokeStyle = "#1c2537";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padX, top + curveH / 2);
+    ctx.lineTo(w - padX, top + curveH / 2);
+    ctx.stroke();
+
+    /* the sampled value, 0 at the bottom, 1 at the top */
+    ctx.beginPath();
+    var started = false;
+    for (var i = 0; i < n; i++) {
+      if (vals[i] === null || vals[i] === undefined) { started = false; continue; }
+      var x = padX + (i + 0.5) * bw;
+      var y = top + (1 - vals[i]) * curveH;
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = "#5eead4";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    for (var j = 0; j < n; j++) {
+      if (vals[j] === null || vals[j] === undefined) continue;
+      ctx.beginPath();
+      ctx.arc(padX + (j + 0.5) * bw, top + (1 - vals[j]) * curveH, 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#5eead4";
+      ctx.fill();
+    }
+
+    /* the scale degree each sample became */
+    var degs = notes.filter(function (k) { return k.deg !== null && k.deg !== undefined; }).map(function (k) { return k.deg; });
+    var lo = degs.length ? Math.min.apply(null, degs) : 0;
+    var hi = degs.length ? Math.max.apply(null, degs) : 12;
+    var span = (hi - lo) || 1;
+    for (var m = 0; m < n; m++) {
+      var nt = notes[m];
+      if (!nt || nt.deg === null || nt.deg === undefined) continue;
+      var gy = base - ((nt.deg - lo) / span) * stepH;
+      ctx.fillStyle = "hsl(" + (165 + ((nt.deg - lo) / span) * 110) + " 70% 55%)";
+      ctx.fillRect(padX + m * bw + 0.6, gy - 2, Math.max(1.5, bw - 1.2), 4);
+    }
+
+    ctx.fillStyle = "#8b98b0";
+    ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
+    ctx.fillText("sampled value", padX, 11);
+    ctx.fillText("quantised degree", padX, base + 8);
+  }
+
   /* -------------------------------------------------------- piano roll */
 
   function drawRoll() {
+    drawGraph();
     var cv = document.getElementById("roll");
     var tr = state.tracks[state.sel];
     var dpr = window.devicePixelRatio || 1;
@@ -492,7 +568,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.4.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.5.0") + " · audio-kit " + AK.version;
   document.getElementById("playBtn").addEventListener("click", play);
   document.getElementById("stopBtn").addEventListener("click", stop);
   window.addEventListener("resize", function () { drawRoll(); });

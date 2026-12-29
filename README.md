@@ -24,7 +24,7 @@ to a scale, and a sequencer places it.</p>
   <img alt="version" src="https://img.shields.io/badge/version-0.3.0-176b55">
   <img alt="no dependencies at runtime" src="https://img.shields.io/badge/runtime%20deps-0-176b55">
   <img alt="no network calls" src="https://img.shields.io/badge/network%20calls-0-176b55">
-  <img alt="tests" src="https://img.shields.io/badge/tests-65%20passing-176b55">
+  <img alt="tests" src="https://img.shields.io/badge/tests-67%20passing-176b55">
   <img alt="audio" src="https://img.shields.io/badge/audio-WebAudio%2C%20no%20samples-176b55">
   <img alt="licence" src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-176b55">
 </p>
@@ -41,6 +41,7 @@ Type an expression the way it is written on paper — `tan(x)`, `e^(i*pi*x)`, `-
 | **Parse** | A recursive-descent parser over complex numbers: implicit multiplication, right-associative powers, `pi`, `e`, `i`, eighteen functions. No `eval`. |
 | **Sample** | A contour: the real axis, the imaginary axis, a circle, a spiral, or the integers 1…n. Each point is one step of the pattern. |
 | **Map** | The value is clipped, normalised across the span it actually covers, and quantised to one of twelve scales. A complex value swaps the roles: the phase is the pitch, the modulus is the loudness. A series in `n` becomes a Fourier timbre instead. |
+| **See it** | A graph above the piano roll: the sampled value as a curve, the scale degree each sample became as a staircase beneath it. |
 | **Harmonise** | Every span of the tune gets a chord from the same value stream: the mean picks the root, the shape picks the quality. Voiced by audio-kit's chord table, with the bass an octave under the root. |
 | **Place** | Four tracks, each loop (one bar), track (eight bars) or one shot, on an eight-bar grid. |
 | **Sound** | Oscillator voices, ADSR, a soft-clipped master and a lookahead scheduler from [audio-kit](https://github.com/drsamonline/audio-kit); a Fourier `PeriodicWave` built from the series itself. |
@@ -90,7 +91,7 @@ Open `docs/play/index.html`. Nothing to install; the four scripts load from the 
 node test-node.js
 ```
 
-Sixty-five assertions: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
+Sixty-seven assertions: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
 coefficients, poles, hydrogen levels), and a cross-check that the twelve scales here are the twelve
 scales in audio-kit, semitone for semitone.
 

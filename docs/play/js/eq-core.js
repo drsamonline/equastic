@@ -366,7 +366,7 @@
       var freq = Math.min(8000, g.baseHz * Math.pow(2, deg / 12));
       notes.push({ freq: freq, amp: amp, deg: deg, u: u });
     }
-    return { notes: notes, partials: null, timbre: false, complexOut: complexOut };
+    return { notes: notes, partials: null, timbre: false, complexOut: complexOut, vals: notes.map(function (n) { return n.u; }) };
   }
 
   /* ---------------------------------------------------------- harmony */

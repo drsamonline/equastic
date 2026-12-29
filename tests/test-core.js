@@ -51,6 +51,9 @@ var h = EM.buildSeq({ expr: "-13.6/n^2", contour: "int", steps: 8, map: "pitch" 
 H.ok("hydrogen levels all sound", h.notes.length === 8 && h.notes.every(function (n) { return n.freq !== null; }));
 H.ok("hydrogen levels converge", h.notes[7].deg - h.notes[6].deg <= h.notes[1].deg - h.notes[0].deg);
 
+H.ok("buildSeq returns the samples it mapped", tanSeq.vals.length === 48 && tanSeq.vals.every(function (v) { return v >= 0 && v <= 1; }));
+H.ok("a rest keeps its slot in the samples", rec.vals.length === rec.notes.length && rec.vals.indexOf(null) === rec.notes.findIndex(function (n) { return n.freq === null; }));
+
 H.ok("quantise stays inside the range", EM.quantise(0, "majorPentatonic", 2) === 0 && EM.quantise(1, "majorPentatonic", 2) === 21);
 H.ok("a bad expression is reported, not thrown past buildSeq", (function () {
   try { EM.buildSeq({ expr: "nope(", map: "pitch", contour: "real", from: 0, to: 1, steps: 4 }, g); return false; } catch (e) { return true; }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 — 2026-12-29
+
+Phase 2 finished: the function beside the notes.
+
+- `buildSeq` now returns the samples it mapped (`vals`), so the app can draw them
+- a graph above the piano roll: the sampled value as a curve, the scale degree each sample
+  became as a staircase under it, both over the same steps
+- the tangent's two cliffs and the sine's arch are visible at a glance
+- 2 more assertions; 67 in the suite
+
 ## 0.4.0 — 2026-12-29
 
 Phase 2: harmony.
