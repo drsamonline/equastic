@@ -1,8 +1,8 @@
-# Equeastic
+# Equastic
 
 An equation becomes a melody, a timbre or a whole track — and a sequencer places it.
 
-Equeastic reads an expression as written mathematics (`tan(x)`, `e^(i*pi*x)`, `-13.6/n^2`,
+Equastic reads an expression as written mathematics (`tan(x)`, `e^(i*pi*x)`, `-13.6/n^2`,
 `2*(-1)^(n+1)/(n*pi)`), samples it along a contour through the complex plane, and turns the
 result into notes quantised to a scale, or into the partials of one synthesised tone.
 

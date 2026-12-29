@@ -1,4 +1,4 @@
-/* Equeastic core — complex arithmetic, an expression parser, a contour sampler
+/* Equastic core — complex arithmetic, an expression parser, a contour sampler
  * and the value-to-pitch quantiser. No dependencies, no audio context: the
  * whole mapping from an equation to a list of notes is pure arithmetic, so it
  * runs in Node for the tests and in the browser for the app.
@@ -7,7 +7,7 @@
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.EqueasticCore = factory();
+  else root.EquasticCore = factory();
 }(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 

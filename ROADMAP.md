@@ -29,7 +29,7 @@ Phases run in order; each ends with a check that can fail.
 ## P4 — output
 
 - [ ] Offline render to WAV (`OfflineAudioContext`), then `Export.blob`
-- [ ] MIDI file from the note list, one track per Equeastic track
+- [ ] MIDI file from the note list, one track per Equastic track
 - [ ] Stems, one file per track
 - [ ] Patch save and load, versioned the way Eldervale's save system is
 

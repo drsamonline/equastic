@@ -1,4 +1,4 @@
-/* Equeastic app — the interface: library, four tracks, the sequencer grid and
+/* Equastic app — the interface: library, four tracks, the sequencer grid and
  * the piano roll. Audio and theory come from audio-kit, the equation mapping
  * from eq-core, the transport from eq-audio.
  *
@@ -7,9 +7,9 @@
 (function () {
   "use strict";
 
-  var EM = window.EqueasticCore;
+  var EM = window.EquasticCore;
   var AK = window.AudioKit;
-  var AU = window.EqueasticAudio;
+  var AU = window.EquasticAudio;
 
   var PRESETS = [
     { cat: "Math", name: "Sine wave", expr: "sin(x)", contour: "real", from: 0, to: 6.2832, steps: 32, mode: "loop", voice: "sine" },

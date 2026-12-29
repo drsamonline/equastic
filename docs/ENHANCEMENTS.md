@@ -33,7 +33,7 @@ Backlog, newest first. Phase tags match ROADMAP.md.
 ## Output
 
 - [ ] WAV render via `OfflineAudioContext` (P4)
-- [ ] MIDI file, one track per Equeastic track (P4)
+- [ ] MIDI file, one track per Equastic track (P4)
 - [ ] Stems (P4)
 - [ ] Patch file save and load (P4)
 - [ ] A link that carries the patch in the URL fragment (P4)

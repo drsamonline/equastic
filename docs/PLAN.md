@@ -15,7 +15,7 @@ with its own tests, and the sound comes from audio-kit rather than a hand-writte
    A pattern editor lets one cell of a generated pattern be changed without touching the
    equation; the equation stays the source of truth and the edit is a modifier on top.
 3. **P4 output.** `OfflineAudioContext` renders the loop faster than real time; `Export.blob`
-   hands over the WAV; a MIDI file writes one track per Equeastic track. A patch is JSON with a
+   hands over the WAV; a MIDI file writes one track per Equastic track. A patch is JSON with a
    version field, loaded the way Eldervale loads a save.
 4. **P5 shell.** web-kit's storage, theme and i18n, sw-kit's service worker, code-kit's
    highlighter in the equation field.

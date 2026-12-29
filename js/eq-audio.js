@@ -1,4 +1,4 @@
-/* Equeastic audio — the WebAudio side, built on audio-kit.
+/* Equastic audio — the WebAudio side, built on audio-kit.
  *
  * audio-kit (vendor/audio-kit.js, v1.2.0) supplies the oscillator voice and its
  * ADSR, the soft-clip master curve, the harmonics-under-Nyquist guard and the
@@ -12,7 +12,7 @@
   "use strict";
 
   var AK = root.AudioKit;
-  if (!AK) throw new Error("equeastic: audio-kit.js must load first");
+  if (!AK) throw new Error("equastic: audio-kit.js must load first");
 
   var T = {
     ctx: null, master: null, comp: null, sched: null,
@@ -193,7 +193,7 @@
     for (var i = 0; i < notes.length; i++) note(tr, notes[i], t0 + i * sd, sd * 0.9);
   }
 
-  root.EqueasticAudio = {
+  root.EquasticAudio = {
     ensure: ensure, setMaster: setMaster, start: start, stop: stop,
     position: position, fireOnce: fireOnce, note: note, isPlaying: function () { return T.playing; }
   };

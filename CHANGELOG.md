@@ -11,6 +11,7 @@ Rebuilt on the fleet's kits and split into modules.
 - the transport now schedules one bar ahead instead of a whole eight-bar loop
 - root note chosen by name (`A3`, `C4`, …) through `AudioKit.music`, with its frequency shown
 - `tests/`: 50 assertions, including a semitone cross-check against audio-kit's scales
+- published as `drsamonline/equastic`: the repository and the app are named Equastic
 
 ## 0.1.0 — 2026-12-29
 

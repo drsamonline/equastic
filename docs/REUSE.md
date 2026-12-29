@@ -1,6 +1,6 @@
 # What the fleet already has
 
-Audit of the drsamonline repositories against what Equeastic needs, read from each repo's file
+Audit of the drsamonline repositories against what Equastic needs, read from each repo's file
 tree and README on 2026-12-29. Verdict is one of **in use**, **planned**, **rejected**.
 
 ## Audio
