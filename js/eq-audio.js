@@ -1,0 +1,200 @@
+/* Equeastic audio — the WebAudio side, built on audio-kit.
+ *
+ * audio-kit (vendor/audio-kit.js, v1.2.0) supplies the oscillator voice and its
+ * ADSR, the soft-clip master curve, the harmonics-under-Nyquist guard and the
+ * lookahead scheduler with a watchdog. This file supplies only what the kit
+ * does not have: the equation timbre (a PeriodicWave built from a Fourier
+ * series) and the bar-by-bar transport that places note lists on a grid.
+ *
+ * PolyForm Noncommercial 1.0.0. (c) 2026 Dr Sohil Momin.
+ */
+(function (root) {
+  "use strict";
+
+  var AK = root.AudioKit;
+  if (!AK) throw new Error("equeastic: audio-kit.js must load first");
+
+  var T = {
+    ctx: null, master: null, comp: null, sched: null,
+    next: 0, bar: 0, playing: false, marks: []
+  };
+
+  var VOICE = {
+    sine: "sine", saw: "sawtooth", square: "square", triangle: "triangle",
+    pluck: "triangle", fm: "sine", timbre: "sine"
+  };
+  var ENV = { a: 0.012, d: 0.18, s: 0.35, r: 0.08 };
+  var PLUCK = { a: 0.004, d: 0.09, s: 0.04, r: 0.05 };
+
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+  /* The context, the master chain and the soft clip are made on the first
+     gesture: a browser will not start audio before one. */
+  function ensure() {
+    if (!T.ctx) {
+      var Ctor = root.AudioContext || root.webkitAudioContext;
+      T.ctx = new Ctor();
+      T.master = T.ctx.createGain();
+      T.master.gain.value = 0.8;
+      var soft = AK.synth.softClip(T.ctx, true);
+      T.comp = T.ctx.createDynamicsCompressor();
+      T.comp.threshold.value = -12;
+      T.comp.ratio.value = 6;
+      T.master.connect(soft);
+      soft.connect(T.comp);
+      T.comp.connect(T.ctx.destination);
+    }
+    if (T.ctx.state === "suspended") T.ctx.resume();
+    return T.ctx;
+  }
+
+  function setMaster(v) { if (T.master) T.master.gain.value = clamp(v, 0, 1); }
+
+  /* One note. The voice comes from the kit; this only wires the per-note gain
+     and pan, and picks the timbre. */
+  function note(tr, nt, t0, dur) {
+    if (!nt || nt.freq == null || !isFinite(nt.freq) || nt.freq <= 0) return;
+    var ctx = T.ctx;
+    var t = Math.max(t0, ctx.currentTime + 0.005);
+    var end = t + Math.max(0.06, Math.min(dur, 3));
+    var amp = clamp(nt.amp * tr.gain, 0.0005, 1.4);
+
+    var g = ctx.createGain();
+    g.gain.value = amp;
+    if (ctx.createStereoPanner) {
+      var p = ctx.createStereoPanner();
+      p.pan.value = clamp(tr.pan, -1, 1);
+      g.connect(p);
+      p.connect(T.master);
+    } else {
+      g.connect(T.master);
+    }
+
+    if (tr.voice === "timbre" && tr.seq && tr.seq.partials) {
+      if (tr.waveId !== tr.seqId || !tr.wave) {
+        var want = tr.seq.partials.real.length - 1;
+        var n = AK.synth.harmonics(ctx.sampleRate, nt.freq, want);
+        tr.wave = ctx.createPeriodicWave(
+          tr.seq.partials.real.subarray(0, n + 1),
+          tr.seq.partials.imag.subarray(0, n + 1)
+        );
+        tr.waveId = tr.seqId;
+      }
+      var tv = AK.synth.voice(ctx, { type: "sine", freq: nt.freq, dest: g });
+      tv.osc.setPeriodicWave(tr.wave);
+      tv.play(t, end - t, { a: 0.02, d: 0.2, s: 0.8, r: 0.25 });
+      return;
+    }
+
+    if (tr.voice === "fm") {
+      var carrier = AK.synth.voice(ctx, { type: "sine", freq: nt.freq, dest: g });
+      var mg = ctx.createGain();
+      mg.gain.value = nt.freq * 1.5;
+      var mod = AK.synth.voice(ctx, { type: "sine", freq: nt.freq * 2, dest: mg });
+      mg.connect(carrier.osc.frequency);
+      carrier.play(t, end - t, ENV);
+      mod.play(t, end - t, ENV);
+      return;
+    }
+
+    var v = AK.synth.voice(ctx, {
+      type: VOICE[tr.voice] || "sine",
+      freq: nt.freq,
+      dest: g,
+      filter: tr.filter || null,
+      cutoff: tr.cutoff || 1200
+    });
+    v.play(t, end - t, tr.voice === "pluck" ? PLUCK : ENV);
+  }
+
+  function swingAt(i, stepDur, swing) {
+    return (swing > 0 && i % 2 === 1) ? swing * stepDur * 0.5 : 0;
+  }
+
+  /* One bar of the arrangement. Loop tracks play their pattern in every bar
+     whose cell is lit; track-mode tracks lay their whole sequence across the
+     loop and start on its first bar. */
+  function scheduleBar(st, barIndex, t0, barDur) {
+    var bi = barIndex % st.bars;
+    for (var ti = 0; ti < st.tracks.length; ti++) {
+      var tr = st.tracks[ti];
+      if (!tr.on || !tr.seq) continue;
+      var notes = tr.seq.notes;
+      if (!notes.length) continue;
+      var i;
+      if (tr.mode === "track") {
+        if (bi !== 0 || !st.grid[ti][0]) continue;
+        var loop = barDur * st.bars;
+        var sd = loop / notes.length;
+        for (i = 0; i < notes.length; i++) note(tr, notes[i], t0 + i * sd, sd * 0.95);
+      } else if (tr.mode === "loop") {
+        if (!st.grid[ti][bi]) continue;
+        var s = barDur / notes.length;
+        for (i = 0; i < notes.length; i++) {
+          note(tr, notes[i], t0 + i * s + swingAt(i, s, st.swing), s * 0.9);
+        }
+      }
+    }
+  }
+
+  function start(getState) {
+    var ctx = ensure();
+    if (T.playing) return;
+    T.playing = true;
+    T.next = ctx.currentTime + 0.12;
+    T.bar = 0;
+    T.marks = [];
+    T.sched = AK.sched(ctx, {
+      horizon: 0.6,
+      interval: 0.03,
+      onTick: function (now) {
+        var st = getState();
+        var bar = (60 / st.bpm) * 4;
+        var guard = 0;
+        while (T.next < now + 0.4 + bar && guard++ < 16) {
+          T.marks.push({ t: T.next, bar: T.bar });
+          scheduleBar(st, T.bar, T.next, bar);
+          T.next += bar;
+          T.bar++;
+        }
+        while (T.marks.length > 2 && T.marks[1].t <= now) T.marks.shift();
+      }
+    });
+    T.sched.start();
+  }
+
+  function stop() {
+    T.playing = false;
+    if (T.sched) { T.sched.stop(); T.sched = null; }
+    if (T.ctx) { T.ctx.close(); T.ctx = null; T.master = null; }
+    T.marks = [];
+  }
+
+  /* The bar and beat sounding right now, or null when stopped. */
+  function position(st) {
+    if (!T.playing || !T.ctx || !T.marks.length) return null;
+    var now = T.ctx.currentTime;
+    var m = T.marks[0];
+    for (var i = 0; i < T.marks.length; i++) if (T.marks[i].t <= now) m = T.marks[i];
+    var barDur = (60 / st.bpm) * 4;
+    var frac = clamp((now - m.t) / barDur, 0, 1);
+    return { bar: m.bar % st.bars, beat: Math.min(4, Math.floor(frac * 4) + 1) };
+  }
+
+  /* Play one track once, from now, over a single bar. */
+  function fireOnce(st, ti) {
+    var ctx = ensure();
+    var tr = st.tracks[ti];
+    if (!tr.seq) return;
+    var notes = tr.seq.notes;
+    var bar = (60 / st.bpm) * 4;
+    var sd = bar / notes.length;
+    var t0 = ctx.currentTime + 0.06;
+    for (var i = 0; i < notes.length; i++) note(tr, notes[i], t0 + i * sd, sd * 0.9);
+  }
+
+  root.EqueasticAudio = {
+    ensure: ensure, setMaster: setMaster, start: start, stop: stop,
+    position: position, fireOnce: fireOnce, note: note, isPlaying: function () { return T.playing; }
+  };
+}(typeof self !== "undefined" ? self : this));

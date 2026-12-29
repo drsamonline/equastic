@@ -1,0 +1,476 @@
+/* Equeastic app — the interface: library, four tracks, the sequencer grid and
+ * the piano roll. Audio and theory come from audio-kit, the equation mapping
+ * from eq-core, the transport from eq-audio.
+ *
+ * PolyForm Noncommercial 1.0.0. (c) 2026 Dr Sohil Momin.
+ */
+(function () {
+  "use strict";
+
+  var EM = window.EqueasticCore;
+  var AK = window.AudioKit;
+  var AU = window.EqueasticAudio;
+
+  var PRESETS = [
+    { cat: "Math", name: "Sine wave", expr: "sin(x)", contour: "real", from: 0, to: 6.2832, steps: 32, mode: "loop", voice: "sine" },
+    { cat: "Math", name: "Tangent", expr: "tan(x)", contour: "real", from: -2, to: 2, steps: 48, mode: "loop", voice: "saw", clip: 4 },
+    { cat: "Math", name: "Euler rotation", expr: "e^(i*pi*x)", contour: "real", from: 0, to: 2, steps: 32, mode: "loop", voice: "sine" },
+    { cat: "Math", name: "Parabola", expr: "x^2", contour: "real", from: -2, to: 2, steps: 32, mode: "track", voice: "triangle" },
+    { cat: "Math", name: "Reciprocal 1/x", expr: "1/x", contour: "real", from: -2, to: 2, steps: 48, mode: "loop", voice: "sine" },
+    { cat: "Math", name: "Complex square z²", expr: "x^2", contour: "circle", from: 1, to: 1, steps: 48, mode: "loop", voice: "sine" },
+    { cat: "Math", name: "Fourier · square", expr: "sin(n*pi/2)*4/(n*pi)", map: "timbre", steps: 24, mode: "loop", voice: "timbre" },
+    { cat: "Math", name: "Fourier · sawtooth", expr: "2*(-1)^(n+1)/(n*pi)", map: "timbre", steps: 24, mode: "loop", voice: "timbre" },
+    { cat: "Math", name: "Fourier · triangle", expr: "8*sin(n*pi/2)/(n*n*pi*pi)", map: "timbre", steps: 24, mode: "loop", voice: "timbre" },
+
+    { cat: "Physics", name: "Hydrogen levels", expr: "-13.6/n^2", contour: "int", steps: 8, mode: "loop", voice: "sine", clip: 14 },
+    { cat: "Physics", name: "Harmonic oscillator", expr: "n + 0.5", contour: "int", steps: 8, mode: "loop", voice: "sine", clip: 9 },
+    { cat: "Physics", name: "Infinite well", expr: "n^2", contour: "int", steps: 8, mode: "loop", voice: "triangle", clip: 64 },
+    { cat: "Physics", name: "Damped pendulum", expr: "sin(x)*e^(-0.1*x)", contour: "real", from: 0, to: 24, steps: 48, mode: "track", voice: "sine" },
+    { cat: "Physics", name: "Wave packet", expr: "sin(3*x)*e^(-x^2/8)", contour: "real", from: -6, to: 6, steps: 48, mode: "loop", voice: "sine" },
+
+    { cat: "Chemistry", name: "Arrhenius rate", expr: "e^(-1/x)", contour: "real", from: 0.1, to: 4, steps: 32, mode: "loop", voice: "sine" },
+    { cat: "Chemistry", name: "Benzene ring", expr: "cos(6*x)", contour: "real", from: 0, to: 6.2832, steps: 48, mode: "loop", voice: "sine" },
+    { cat: "Chemistry", name: "Morse well", expr: "(1-e^(-x))^2 - 1", contour: "real", from: 0, to: 5, steps: 32, mode: "loop", voice: "triangle" },
+    { cat: "Chemistry", name: "pH curve", expr: "-log(x)", contour: "real", from: 0.001, to: 1, steps: 32, mode: "loop", voice: "sine" },
+
+    { cat: "Quantum", name: "Tunnelling", expr: "e^(-x^2)", contour: "real", from: -3, to: 3, steps: 32, mode: "loop", voice: "sine" },
+    { cat: "Quantum", name: "Spin flip", expr: "sin(x)^2", contour: "real", from: 0, to: 3.1416, steps: 32, mode: "loop", voice: "sine" },
+    { cat: "Quantum", name: "Probability cloud", expr: "e^(-x^2/2)*cos(4*x)", contour: "real", from: -4, to: 4, steps: 48, mode: "loop", voice: "sine" }
+  ];
+
+  var BARS = 8;
+
+  var state = {
+    bpm: 96, root: 57, scale: "majorPentatonic", octaves: 2, clamp: 4, swing: 0, master: 0.8,
+    bars: BARS, playing: false, sel: 0, grid: [], tracks: []
+  };
+  for (var gi = 0; gi < 4; gi++) {
+    var row = [];
+    for (var bj = 0; bj < BARS; bj++) row.push(gi === 3 ? bj % 2 === 0 : true);
+    state.grid.push(row);
+  }
+
+  function baseHz() { return AK.music.freq(state.root); }
+
+  function makeTrack(p, name) {
+    return {
+      name: name, expr: p.expr, map: p.map || "pitch",
+      contour: p.contour || "real", from: p.from === undefined ? 0 : p.from,
+      to: p.to === undefined ? 6.2832 : p.to, steps: p.steps || 32, loops: 1,
+      voice: p.voice || "sine", gain: 0.75, pan: 0, mode: p.mode || "loop",
+      filter: null, cutoff: 1200,
+      on: true, seq: null, err: "", seqId: 0, wave: null, waveId: -1
+    };
+  }
+
+  state.tracks = [
+    makeTrack(PRESETS[0], "Track 1"),
+    makeTrack(PRESETS[1], "Track 2"),
+    makeTrack(PRESETS[7], "Track 3"),
+    makeTrack(PRESETS[9], "Track 4")
+  ];
+
+  /* ------------------------------------------------------------ compute */
+
+  function recompute(ti) {
+    var tr = state.tracks[ti];
+    tr.err = "";
+    tr.seq = null;
+    try {
+      tr.seq = EM.buildSeq(tr, {
+        baseHz: baseHz(), scale: state.scale, octaves: state.octaves, clamp: state.clamp
+      });
+      tr.seqId++;
+    } catch (e) {
+      tr.err = e.message || String(e);
+    }
+  }
+
+  function recomputeAll() {
+    for (var i = 0; i < state.tracks.length; i++) recompute(i);
+    paintTracks(); paintSeq(); drawRoll();
+  }
+
+  /* -------------------------------------------------------- modifiers */
+
+  function rootOptions() {
+    var out = [];
+    for (var m = 48; m <= 72; m++) out.push([m, AK.music.name(m) + " · " + AK.music.freq(m).toFixed(0) + " Hz"]);
+    return out;
+  }
+
+  var MODS = [
+    { key: "bpm", label: "Tempo · BPM", min: 40, max: 200, step: 1, fmt: function (v) { return v + " bpm"; } },
+    { key: "octaves", label: "Octaves", min: 1, max: 4, step: 1, fmt: function (v) { return v + " oct"; } },
+    { key: "clamp", label: "Clip value at", min: 0.5, max: 64, step: 0.5, fmt: function (v) { return "±" + v; } },
+    { key: "swing", label: "Swing", min: 0, max: 0.6, step: 0.05, fmt: function (v) { return Math.round(v * 100) + "%"; } },
+    { key: "master", label: "Master", min: 0, max: 1, step: 0.05, fmt: function (v) { return Math.round(v * 100) + "%"; } }
+  ];
+
+  function selectCtl(label, options, value, onChange) {
+    var d = document.createElement("div");
+    d.className = "ctl";
+    var lab = document.createElement("label");
+    lab.textContent = label;
+    var sel = document.createElement("select");
+    options.forEach(function (o) {
+      var op = document.createElement("option");
+      op.value = o[0]; op.textContent = o[1];
+      if (String(o[0]) === String(value)) op.selected = true;
+      sel.appendChild(op);
+    });
+    sel.addEventListener("change", function () { onChange(sel.value); });
+    d.appendChild(lab); d.appendChild(sel);
+    return d;
+  }
+
+  function paintMods() {
+    var host = document.getElementById("mods");
+    host.innerHTML = "";
+    MODS.forEach(function (m) {
+      var d = document.createElement("div");
+      d.className = "ctl";
+      var lab = document.createElement("label");
+      lab.innerHTML = m.label + " <span class=\"val\">" + m.fmt(state[m.key]) + "</span>";
+      var inp = document.createElement("input");
+      inp.type = "range";
+      inp.min = m.min; inp.max = m.max; inp.step = m.step; inp.value = state[m.key];
+      inp.addEventListener("input", function () {
+        state[m.key] = parseFloat(inp.value);
+        lab.querySelector(".val").textContent = m.fmt(state[m.key]);
+        if (m.key === "master") AU.setMaster(state.master);
+        if (m.key === "bpm" || m.key === "swing") paintSeq();
+        else recomputeAll();
+      });
+      d.appendChild(lab);
+      d.appendChild(inp);
+      host.appendChild(d);
+    });
+
+    host.appendChild(selectCtl("Root note", rootOptions(), state.root, function (v) {
+      state.root = parseInt(v, 10);
+      recomputeAll();
+    }));
+
+    var scales = Object.keys(EM.SCALES).map(function (k) { return [k, EM.SCALES[k].name]; });
+    host.appendChild(selectCtl("Scale", scales, state.scale, function (v) {
+      state.scale = v;
+      recomputeAll();
+    }));
+  }
+
+  /* --------------------------------------------------------- library */
+
+  function paintLibrary() {
+    var host = document.getElementById("library");
+    host.innerHTML = "<h2>Equations</h2><div class=\"hint\">tap one to load it into the selected track</div>";
+    var cats = [];
+    PRESETS.forEach(function (p) { if (cats.indexOf(p.cat) < 0) cats.push(p.cat); });
+    cats.forEach(function (cat) {
+      var h = document.createElement("div");
+      h.className = "cat";
+      h.textContent = cat;
+      host.appendChild(h);
+      PRESETS.forEach(function (p) {
+        if (p.cat !== cat) return;
+        var btn = document.createElement("button");
+        btn.className = "preset";
+        btn.innerHTML = p.name + "<small>" + p.expr.replace(/</g, "&lt;") + "</small>";
+        btn.addEventListener("click", function () {
+          var tr = state.tracks[state.sel];
+          tr.expr = p.expr;
+          tr.map = p.map || "pitch";
+          tr.contour = p.contour || "real";
+          tr.from = p.from === undefined ? 0 : p.from;
+          tr.to = p.to === undefined ? 6.2832 : p.to;
+          tr.steps = p.steps || 32;
+          tr.mode = p.mode || "loop";
+          tr.voice = p.voice || "sine";
+          if (p.clip) { state.clamp = p.clip; paintMods(); }
+          recompute(state.sel);
+          paintTracks(); paintSeq(); drawRoll();
+        });
+        host.appendChild(btn);
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------- tracks */
+
+  function opts(pairs, cur) {
+    return pairs.map(function (o) {
+      return "<option value=\"" + o[0] + "\"" + (o[0] === cur ? " selected" : "") + ">" + o[1] + "</option>";
+    }).join("");
+  }
+
+  function paintTracks() {
+    var host = document.getElementById("tracks");
+    host.innerHTML = "";
+    state.tracks.forEach(function (tr, ti) {
+      var card = document.createElement("div");
+      card.className = "track" + (ti === state.sel ? " sel" : "");
+
+      var top = document.createElement("div");
+      top.className = "top";
+      var name = document.createElement("span");
+      name.className = "name";
+      name.textContent = tr.name;
+      name.title = "select this track";
+      name.addEventListener("click", function () { state.sel = ti; paintTracks(); drawRoll(); });
+      top.appendChild(name);
+
+      var onBtn = document.createElement("button");
+      onBtn.className = "btn" + (tr.on ? " on" : "");
+      onBtn.textContent = tr.on ? "on" : "off";
+      onBtn.addEventListener("click", function () { tr.on = !tr.on; paintTracks(); paintSeq(); });
+      top.appendChild(onBtn);
+
+      var tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = tr.mode + " · " + (tr.map === "timbre" ? "timbre" : tr.contour);
+      top.appendChild(tag);
+
+      var fireBtn = document.createElement("button");
+      fireBtn.className = "btn";
+      fireBtn.textContent = "▶ fire once";
+      fireBtn.title = "play this track once, right now";
+      fireBtn.addEventListener("click", function () { AU.fireOnce(state, ti); });
+      top.appendChild(fireBtn);
+
+      card.appendChild(top);
+
+      var eq = document.createElement("input");
+      eq.type = "text";
+      eq.value = tr.expr;
+      eq.spellcheck = false;
+      eq.placeholder = "e.g. sin(x) or tan(x)";
+      var deb = null;
+      eq.addEventListener("input", function () {
+        tr.expr = eq.value;
+        if (deb) clearTimeout(deb);
+        deb = setTimeout(function () {
+          recompute(ti); paintSeq(); drawRoll();
+          var e = card.querySelector(".err");
+          if (e) { e.textContent = tr.err; e.style.display = tr.err ? "block" : "none"; }
+        }, 250);
+      });
+      card.appendChild(eq);
+
+      var g2 = document.createElement("div");
+      g2.className = "grid2";
+
+      function addSel(label, pairs, value, onChange) {
+        var d = document.createElement("div");
+        d.className = "ctl";
+        d.innerHTML = "<label>" + label + "</label><select>" + opts(pairs, value) + "</select>";
+        d.querySelector("select").addEventListener("change", function (e) { onChange(e.target.value); });
+        g2.appendChild(d);
+      }
+
+      addSel("Map", [["pitch", "pitch"], ["timbre", "timbre"]], tr.map, function (v) {
+        tr.map = v; recompute(ti); paintTracks(); paintSeq(); drawRoll();
+      });
+      addSel("Contour", [["real", "real axis"], ["imag", "imaginary axis"], ["circle", "circle"], ["spiral", "spiral"], ["int", "integers n"]], tr.contour, function (v) {
+        tr.contour = v; recompute(ti); paintTracks(); paintSeq(); drawRoll();
+      });
+      addSel("Voice", [["sine", "sine"], ["saw", "saw"], ["square", "square"], ["triangle", "triangle"], ["fm", "fm"], ["pluck", "pluck"], ["timbre", "fourier wave"]], tr.voice, function (v) {
+        tr.voice = v; paintTracks();
+      });
+      addSel("Mode", [["loop", "loop · 1 bar"], ["track", "track · 8 bars"], ["oneshot", "one shot"]], tr.mode, function (v) {
+        tr.mode = v; paintTracks(); paintSeq();
+      });
+
+      [["from", "From", 0.01], ["to", "To", 0.01], ["steps", "Steps", 1]].forEach(function (spec) {
+        var key = spec[0];
+        var d = document.createElement("div");
+        d.className = "ctl";
+        d.innerHTML = "<label>" + spec[1] + "</label><input type=\"number\" value=\"" + tr[key] + "\" step=\"" + spec[2] + "\">";
+        d.querySelector("input").addEventListener("change", function (e) {
+          var v = parseFloat(e.target.value);
+          if (!isFinite(v)) return;
+          tr[key] = key === "steps" ? EM.clamp(Math.round(v), 2, 64) : v;
+          recompute(ti); paintSeq(); drawRoll();
+        });
+        g2.appendChild(d);
+      });
+
+      [["gain", "Gain", 0, 1, 0.05], ["pan", "Pan", -1, 1, 0.05]].forEach(function (spec) {
+        var key = spec[0];
+        var d = document.createElement("div");
+        d.className = "ctl";
+        d.innerHTML = "<label>" + spec[1] + " <span class=\"val\">" + tr[key].toFixed(2) + "</span></label><input type=\"range\" min=\"" + spec[2] + "\" max=\"" + spec[3] + "\" step=\"" + spec[4] + "\" value=\"" + tr[key] + "\">";
+        d.querySelector("input").addEventListener("input", function (e) {
+          tr[key] = parseFloat(e.target.value);
+          d.querySelector(".val").textContent = tr[key].toFixed(2);
+        });
+        g2.appendChild(d);
+      });
+
+      card.appendChild(g2);
+
+      var err = document.createElement("div");
+      err.className = "err";
+      err.style.display = tr.err ? "block" : "none";
+      err.textContent = tr.err;
+      card.appendChild(err);
+
+      host.appendChild(card);
+    });
+  }
+
+  /* -------------------------------------------------------- sequencer */
+
+  function paintSeq() {
+    var host = document.getElementById("seqGrid");
+    host.innerHTML = "";
+    var grid = document.createElement("div");
+    grid.className = "seq";
+
+    var corner = document.createElement("div");
+    corner.className = "rname";
+    corner.textContent = "track / bar";
+    grid.appendChild(corner);
+    for (var b = 0; b < BARS; b++) {
+      var h = document.createElement("div");
+      h.className = "h";
+      h.textContent = String(b + 1);
+      grid.appendChild(h);
+    }
+
+    state.tracks.forEach(function (tr, ti) {
+      var nm = document.createElement("div");
+      nm.className = "rname";
+      nm.textContent = tr.name + " · " + tr.mode;
+      nm.style.color = ti === state.sel ? "var(--acc)" : "";
+      nm.addEventListener("click", function () { state.sel = ti; paintTracks(); paintSeq(); drawRoll(); });
+      grid.appendChild(nm);
+
+      for (var b2 = 0; b2 < BARS; b2++) {
+        var c = document.createElement("div");
+        c.className = "cell" + (state.grid[ti][b2] ? " on" : "") + (tr.mode === "track" && b2 > 0 ? " mute" : "");
+        c.dataset.ti = ti;
+        c.dataset.bi = b2;
+        c.addEventListener("click", function (e) {
+          var ti2 = +e.currentTarget.dataset.ti, bi = +e.currentTarget.dataset.bi;
+          state.grid[ti2][bi] = !state.grid[ti2][bi];
+          paintSeq();
+        });
+        grid.appendChild(c);
+      }
+    });
+
+    host.appendChild(grid);
+    document.getElementById("seqInfo").textContent =
+      BARS + " bars · " + Math.round((60 / state.bpm) * 4 * BARS) + " s per loop";
+  }
+
+  /* -------------------------------------------------------- piano roll */
+
+  function drawRoll() {
+    var cv = document.getElementById("roll");
+    var tr = state.tracks[state.sel];
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth || 600, h = 132;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#0e1420";
+    ctx.fillRect(0, 0, w, h);
+
+    if (!tr || !tr.seq || !tr.seq.notes.length) {
+      ctx.fillStyle = "#8b98b0";
+      ctx.font = "12px ui-sans-serif,system-ui,sans-serif";
+      ctx.fillText(tr && tr.err ? tr.err : "no notes", 12, 24);
+      return;
+    }
+    var notes = tr.seq.notes;
+    var n = notes.length;
+    var degs = notes.filter(function (x) { return x.deg !== null && x.deg !== undefined; }).map(function (x) { return x.deg; });
+    var lo = degs.length ? Math.min.apply(null, degs) : 0;
+    var hi = degs.length ? Math.max.apply(null, degs) : 12;
+    if (hi === lo) hi = lo + 1;
+    var pad = 10;
+    var bw = (w - pad * 2) / n;
+
+    ctx.strokeStyle = "#1c2537";
+    ctx.lineWidth = 1;
+    for (var k = 0; k <= 4; k++) {
+      var x = pad + (w - pad * 2) * (k / 4);
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+
+    for (var i = 0; i < n; i++) {
+      var nt = notes[i];
+      if (nt.freq === null) continue;
+      var y = pad + (1 - (nt.deg - lo) / (hi - lo)) * (h - pad * 2 - 12);
+      var bh = 6 + nt.amp * 10;
+      var hue = 165 + ((nt.deg - lo) / (hi - lo)) * 110;
+      ctx.fillStyle = "hsl(" + hue + " 70% " + (40 + nt.amp * 22) + "%)";
+      var x0 = pad + i * bw + 0.6;
+      var w0 = Math.max(1.5, bw - 1.2);
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x0, y, w0, bh, 2);
+      else ctx.rect(x0, y, w0, bh);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = "#8b98b0";
+    ctx.font = "10px ui-sans-serif,system-ui,sans-serif";
+    ctx.fillText(
+      tr.name + " · " + n + " steps · " +
+      (tr.seq.timbre ? "fourier timbre" : (tr.seq.complexOut ? "complex → phase = pitch" : "value → pitch")),
+      10, h - 6
+    );
+  }
+
+  /* --------------------------------------------------------- transport */
+
+  var rafId = 0;
+
+  function play() {
+    AU.ensure();
+    AU.setMaster(state.master);
+    state.playing = true;
+    AU.start(function () { return state; });
+    document.getElementById("playBtn").classList.add("on");
+    rafId = requestAnimationFrame(drawPlayhead);
+  }
+
+  function stop() {
+    state.playing = false;
+    AU.stop();
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    document.getElementById("playBtn").classList.remove("on");
+    document.getElementById("pos").textContent = "stopped";
+    paintSeq();
+  }
+
+  function drawPlayhead() {
+    if (!state.playing) return;
+    var p = AU.position(state);
+    if (p) {
+      var cells = document.querySelectorAll(".cell");
+      for (var i = 0; i < cells.length; i++) {
+        cells[i].classList.toggle("cur", +cells[i].dataset.bi === p.bar);
+      }
+      document.getElementById("pos").textContent = "bar " + (p.bar + 1) + " · beat " + p.beat;
+    }
+    rafId = requestAnimationFrame(drawPlayhead);
+  }
+
+  /* -------------------------------------------------------------- boot */
+
+  document.getElementById("stamp").textContent =
+    "Build 29/12/2026 · v" + (window.EQUEASTIC_VERSION || "0.2.0") + " · audio-kit " + AK.version;
+  document.getElementById("playBtn").addEventListener("click", play);
+  document.getElementById("stopBtn").addEventListener("click", stop);
+  window.addEventListener("resize", function () { drawRoll(); });
+
+  paintMods();
+  paintLibrary();
+  recomputeAll();
+  paintTracks();
+  paintSeq();
+  drawRoll();
+})();
