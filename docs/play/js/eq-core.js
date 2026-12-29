@@ -369,9 +369,47 @@
     return { notes: notes, partials: null, timbre: false, complexOut: complexOut };
   }
 
+  /* ---------------------------------------------------------- harmony */
+
+  /* A chord for every span of the tune, chosen from the same value stream
+     that made the notes: the span's mean value picks the root, its shape
+     picks the quality. Deterministic, so a patch is still a recording. */
+  function harmony(notes, opts) {
+    opts = opts || {};
+    var every = Math.max(2, opts.every || 8);
+    var scale = opts.scale || "majorPentatonic";
+    var octaves = opts.octaves || 2;
+    var out = [], s, k;
+
+    for (s = 0; s < notes.length; s += every) {
+      var seg = notes.slice(s, s + every);
+      var vals = [];
+      for (k = 0; k < seg.length; k++) if (seg[k] && seg[k].u !== null && seg[k].u !== undefined) vals.push(seg[k].u);
+      if (!vals.length) { out.push(null); continue; }
+
+      var sum = 0;
+      for (k = 0; k < vals.length; k++) sum += vals[k];
+      var mean = sum / vals.length;
+
+      var changes = 0;
+      for (k = 1; k < vals.length; k++) {
+        if ((vals[k] - 0.5) * (vals[k - 1] - 0.5) < 0) changes++;
+      }
+      var rising = vals[vals.length - 1] > vals[0];
+      var quality = changes >= 2 ? "dim" : (rising ? "major" : "minor");
+      var root = quantise(mean, scale, octaves);
+
+      out.push({
+        start: s, span: seg.length, root: root, quality: quality,
+        bass: root - 12, changes: changes
+      });
+    }
+    return out;
+  }
+
   return {
     CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
     applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
-    buildSeq: buildSeq, clamp: clamp
+    buildSeq: buildSeq, harmony: harmony, clamp: clamp
   };
 }));

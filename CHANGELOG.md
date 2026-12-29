@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 — 2026-12-29
+
+Phase 2: harmony.
+
+- `EqueasticCore.harmony()` — a chord for every span of the tune: the span's mean value picks the
+  root, its shape picks the quality (rising → major, falling → minor, crossing the middle twice → dim)
+- the chord is voiced by `AudioKit.music.chord` and played as a soft pad, with the bass an octave
+  under the root, from the same value stream that made the melody
+- a "Chord every" slider (4–32 steps) and a per-track harmony switch
+- chord names drawn on the piano roll, one per span
+- `tests/test-harmony.js`: 15 assertions; 65 in the suite
+
 ## 0.3.0 — 2026-12-29
 
 A landing page, a separate app page, and the repository laid out like the rest of the fleet.

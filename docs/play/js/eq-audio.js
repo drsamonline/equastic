@@ -107,8 +107,44 @@
     v.play(t, end - t, tr.voice === "pluck" ? PLUCK : ENV);
   }
 
+  var PAD = { a: 0.06, d: 0.25, s: 0.55, r: 0.35 };
+
+  /* One voice of a chord: a soft sine through a low-pass, no envelope of its
+     own beyond the slow attack the harmony wants. */
+  function pad(freq, amp, t0, dur, type) {
+    if (!isFinite(freq) || freq <= 0) return;
+    var ctx = T.ctx;
+    var t = Math.max(t0, ctx.currentTime + 0.005);
+    var g = ctx.createGain();
+    g.gain.value = clamp(amp, 0.0005, 1);
+    g.connect(T.master);
+    var v = AK.synth.voice(ctx, {
+      type: type || "sine", freq: freq, dest: g,
+      filter: "lowpass", cutoff: Math.min(2400, freq * 5)
+    });
+    v.play(t, Math.max(0.18, dur), PAD);
+  }
+
+  /* A chord from audio-kit's own table, with the bass an octave under its root. */
+  function chordPad(st, tr, chord, t0, dur) {
+    var midis = AK.music.chord(st.root + chord.root, chord.quality);
+    var i;
+    for (i = 0; i < midis.length; i++) pad(AK.music.freq(midis[i]), 0.15 * tr.gain, t0, dur, "sine");
+    pad(AK.music.freq(st.root + chord.bass), 0.3 * tr.gain, t0, dur, "triangle");
+  }
+
   function swingAt(i, stepDur, swing) {
     return (swing > 0 && i % 2 === 1) ? swing * stepDur * 0.5 : 0;
+  }
+
+  /* Every chord of a track, placed on the same grid as its notes. */
+  function chordsAt(st, tr, t0, stepDur) {
+    if (!tr.harm || !tr.harmony) return;
+    for (var c = 0; c < tr.harmony.length; c++) {
+      var ch = tr.harmony[c];
+      if (!ch) continue;
+      chordPad(st, tr, ch, t0 + ch.start * stepDur, ch.span * stepDur);
+    }
   }
 
   /* One bar of the arrangement. Loop tracks play their pattern in every bar
@@ -127,12 +163,14 @@
         var loop = barDur * st.bars;
         var sd = loop / notes.length;
         for (i = 0; i < notes.length; i++) note(tr, notes[i], t0 + i * sd, sd * 0.95);
+        chordsAt(st, tr, t0, sd);
       } else if (tr.mode === "loop") {
         if (!st.grid[ti][bi]) continue;
         var s = barDur / notes.length;
         for (i = 0; i < notes.length; i++) {
           note(tr, notes[i], t0 + i * s + swingAt(i, s, st.swing), s * 0.9);
         }
+        chordsAt(st, tr, t0, s);
       }
     }
   }

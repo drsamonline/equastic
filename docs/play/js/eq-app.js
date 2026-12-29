@@ -41,7 +41,7 @@
   var BARS = 8;
 
   var state = {
-    bpm: 96, root: 57, scale: "majorPentatonic", octaves: 2, clamp: 4, swing: 0, master: 0.8,
+    bpm: 96, root: 57, scale: "majorPentatonic", octaves: 2, clamp: 4, swing: 0, master: 0.8, chordEvery: 8,
     bars: BARS, playing: false, sel: 0, grid: [], tracks: []
   };
   for (var gi = 0; gi < 4; gi++) {
@@ -59,6 +59,7 @@
       to: p.to === undefined ? 6.2832 : p.to, steps: p.steps || 32, loops: 1,
       voice: p.voice || "sine", gain: 0.75, pan: 0, mode: p.mode || "loop",
       filter: null, cutoff: 1200,
+      harm: true, harmony: null,
       on: true, seq: null, err: "", seqId: 0, wave: null, waveId: -1
     };
   }
@@ -76,11 +77,17 @@
     var tr = state.tracks[ti];
     tr.err = "";
     tr.seq = null;
+    tr.harmony = null;
     try {
       tr.seq = EM.buildSeq(tr, {
         baseHz: baseHz(), scale: state.scale, octaves: state.octaves, clamp: state.clamp
       });
       tr.seqId++;
+      if (!tr.seq.timbre) {
+        tr.harmony = EM.harmony(tr.seq.notes, {
+          every: state.chordEvery, scale: state.scale, octaves: state.octaves
+        });
+      }
     } catch (e) {
       tr.err = e.message || String(e);
     }
@@ -103,6 +110,7 @@
     { key: "bpm", label: "Tempo · BPM", min: 40, max: 200, step: 1, fmt: function (v) { return v + " bpm"; } },
     { key: "octaves", label: "Octaves", min: 1, max: 4, step: 1, fmt: function (v) { return v + " oct"; } },
     { key: "clamp", label: "Clip value at", min: 0.5, max: 64, step: 0.5, fmt: function (v) { return "±" + v; } },
+    { key: "chordEvery", label: "Chord every", min: 4, max: 32, step: 4, fmt: function (v) { return v + " steps"; } },
     { key: "swing", label: "Swing", min: 0, max: 0.6, step: 0.05, fmt: function (v) { return Math.round(v * 100) + "%"; } },
     { key: "master", label: "Master", min: 0, max: 1, step: 0.05, fmt: function (v) { return Math.round(v * 100) + "%"; } }
   ];
@@ -279,6 +287,9 @@
       addSel("Mode", [["loop", "loop · 1 bar"], ["track", "track · 8 bars"], ["oneshot", "one shot"]], tr.mode, function (v) {
         tr.mode = v; paintTracks(); paintSeq();
       });
+      addSel("Harmony", [["on", "chord pad"], ["off", "off"]], tr.harm ? "on" : "off", function (v) {
+        tr.harm = v === "on"; paintTracks(); drawRoll();
+      });
 
       [["from", "From", 0.01], ["to", "To", 0.01], ["steps", "Steps", 1]].forEach(function (spec) {
         var key = spec[0];
@@ -390,24 +401,42 @@
     var lo = degs.length ? Math.min.apply(null, degs) : 0;
     var hi = degs.length ? Math.max.apply(null, degs) : 12;
     if (hi === lo) hi = lo + 1;
-    var pad = 10;
-    var bw = (w - pad * 2) / n;
+    var padX = 10;
+    var chords = (tr.harm && tr.harmony) ? tr.harmony : null;
+    var top = chords ? 16 : 8;
+    var bw = (w - padX * 2) / n;
 
     ctx.strokeStyle = "#1c2537";
     ctx.lineWidth = 1;
     for (var k = 0; k <= 4; k++) {
-      var x = pad + (w - pad * 2) * (k / 4);
+      var x = padX + (w - padX * 2) * (k / 4);
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+
+    /* the chord of each span, named where it starts */
+    if (chords) {
+      for (var c = 0; c < chords.length; c++) {
+        var ch = chords[c];
+        if (!ch) continue;
+        var cx0 = padX + ch.start * bw;
+        var cw = ch.span * bw;
+        ctx.fillStyle = c % 2 ? "rgba(240,171,252,.06)" : "rgba(94,234,212,.05)";
+        ctx.fillRect(cx0, 0, cw, 15);
+        ctx.fillStyle = "#f0abfc";
+        ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
+        var nm = AK.music.name(state.root + ch.root).replace(/-?\d+$/, "");
+        ctx.fillText(nm + (ch.quality === "major" ? "" : ch.quality === "minor" ? "m" : "dim"), cx0 + 3, 11);
+      }
     }
 
     for (var i = 0; i < n; i++) {
       var nt = notes[i];
       if (nt.freq === null) continue;
-      var y = pad + (1 - (nt.deg - lo) / (hi - lo)) * (h - pad * 2 - 12);
+      var y = top + (1 - (nt.deg - lo) / (hi - lo)) * (h - top - padX - 12);
       var bh = 6 + nt.amp * 10;
       var hue = 165 + ((nt.deg - lo) / (hi - lo)) * 110;
       ctx.fillStyle = "hsl(" + hue + " 70% " + (40 + nt.amp * 22) + "%)";
-      var x0 = pad + i * bw + 0.6;
+      var x0 = padX + i * bw + 0.6;
       var w0 = Math.max(1.5, bw - 1.2);
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(x0, y, w0, bh, 2);
@@ -419,7 +448,8 @@
     ctx.font = "10px ui-sans-serif,system-ui,sans-serif";
     ctx.fillText(
       tr.name + " · " + n + " steps · " +
-      (tr.seq.timbre ? "fourier timbre" : (tr.seq.complexOut ? "complex → phase = pitch" : "value → pitch")),
+      (tr.seq.timbre ? "fourier timbre" : (tr.seq.complexOut ? "complex → phase = pitch" : "value → pitch")) +
+      (chords ? " · " + chords.filter(Boolean).length + " chords" : " · harmony off"),
       10, h - 6
     );
   }
@@ -462,7 +492,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.3.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.4.0") + " · audio-kit " + AK.version;
   document.getElementById("playBtn").addEventListener("click", play);
   document.getElementById("stopBtn").addEventListener("click", stop);
   window.addEventListener("resize", function () { drawRoll(); });

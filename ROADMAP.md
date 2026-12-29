@@ -6,7 +6,7 @@ Phases run in order; each ends with a check that can fail.
 |---|---|---|
 | P0 | Repo skeleton: VERSION, CHANGELOG, LICENSE, ASSETS.json, tests, CI | done |
 | P1 | The equation engine and audio-kit behind it: 12 scales, oscillator voices, Fourier timbre, lookahead transport | done |
-| P2 | Music theory: chords under the melody, key from the equation, a graph of the function beside the roll | next |
+| P2 | Music theory: chords under the melody, key from the equation, a graph of the function beside the roll | in progress |
 | P3 | Arrangement: sections, scenes, a pattern editor, per-track automation | planned |
 | P4 | Output: WAV and MIDI export, stems, a shareable patch as a link | planned |
 | P5 | Shell: theme, EN/HI/GU, offline PWA, form controls, syntax highlighting | planned |
@@ -15,10 +15,10 @@ Phases run in order; each ends with a check that can fail.
 
 ## P2 — music theory
 
-- [ ] A chord per bar, chosen from the equation's sign changes, through `AudioKit.music.chord`
-- [ ] A bass voice derived from the same value stream, not a fixed root
+- [x] A chord per span, chosen from the span's mean and its sign changes, through `AudioKit.music.chord`
+- [x] A bass voice derived from the same value stream, not a fixed root
 - [ ] `diagram-kit` graph of the sampled function beside the piano roll
-- [ ] Chord names on the roll, as musicgen draws them
+- [x] Chord names on the roll, as musicgen draws them
 
 ## P3 — arrangement
 

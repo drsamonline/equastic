@@ -12,7 +12,7 @@ Backlog, newest first. Phase tags match ROADMAP.md.
 
 ## Theory
 
-- [ ] Chord per bar from sign changes (P2)
+- [x] Chord per span from the mean and the sign changes (P2)
 - [ ] Mode chosen from the equation's symmetry: even → symmetric, odd → mirrored (P2)
 - [ ] A key signature shown on the roll (P2)
 

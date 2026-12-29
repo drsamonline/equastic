@@ -18,6 +18,7 @@ eq-app.js       DOM, canvas, state                          (browser only)
 | `contourPoints(kind, from, to, steps, loops)` | real, imag, circle, spiral, int |
 | `buildSeq(track, g)` | one track → `{notes:[{freq, amp, deg, u}], partials, timbre, complexOut}` |
 | `quantise(u, scaleId, octaves)` | a normalised value to semitones above the root |
+| `harmony(notes, opts)` | one chord per span: `{start, span, root, quality, bass}` — mean picks the root, the span's shape picks major / minor / dim |
 | `SCALES` | the twelve scales, by audio-kit's names |
 
 A value is soft-limited to `g.clamp`, then normalised across the span the samples actually
