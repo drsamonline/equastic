@@ -1,3 +1,9 @@
+
+<!-- visual:start -->
+<p align="center">
+  <img src="assets/readme/card.svg" alt="equastic: An equation becomes a melody, a timbre, or a whole track. It reads the mathematics as written, samples it through the complex plane, quantises the result to a scale, and a sequencer places it." width="100%">
+</p>
+<!-- visual:end -->
 <!-- shot:start -->
 
 ![Equastic — an equation becomes a melody](docs/screenshot.png)
