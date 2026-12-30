@@ -47,6 +47,7 @@ Type an expression the way it is written on paper — `tan(x)`, `e^(i*pi*x)`, `-
 | **Parse** | A recursive-descent parser over complex numbers: implicit multiplication, right-associative powers, `pi`, `e`, `i`, eighteen functions. No `eval`. |
 | **Sample** | A contour: the real axis, the imaginary axis, a circle, a spiral, or the integers 1…n. Each point is one step of the pattern. |
 | **Map** | The value is clipped, normalised across the span it actually covers, and quantised to one of twelve scales. A complex value swaps the roles: the phase is the pitch, the modulus is the loudness. A series in `n` becomes a Fourier timbre instead. |
+| **Light or dark** | A theme button switches the interface and the canvases together; the choice is remembered. |
 | **Come back to it** | The arrangement and the ear-training deck are saved in the browser and restored on load; Reset forgets them. |
 | **Read it in three languages** | English, Hindi and Gujarati from one string table, with a parity test; a service worker keeps the app working offline. |
 | **Learn it** | Ear training plays a preset and offers four names; srs-kit schedules the cards. |

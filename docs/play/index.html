@@ -12,6 +12,13 @@
     --bg:#0b0e14; --panel:#131926; --panel2:#1a2233; --line:#26324a;
     --txt:#e6ecf5; --dim:#8b98b0; --acc:#5eead4; --acc2:#f0abfc; --warn:#fca5a5;
   }
+  [data-theme="light"]{
+    --bg:#eef2f8; --panel:#ffffff; --panel2:#f4f7fb; --line:#d3dcea;
+    --txt:#12202f; --dim:#5b6b80; --acc:#0d9488; --acc2:#a21caf; --warn:#b91c1c;
+  }
+  [data-theme="light"] .cell{background:#e3e9f2;border-color:#cbd5e1}
+  [data-theme="light"] .cell.on{background:linear-gradient(180deg,#2dd4bf,#0d9488);border-color:#0d9488}
+  [data-theme="light"] .preset{background:#f4f7fb}
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--txt);
     font:13px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -124,6 +131,7 @@
   <button class="btn" id="keysBtn" title="show the maths keyboard" data-i18n="mathsKeys">∑ maths keys</button>
   <button class="btn" id="beginnerBtn" title="plain-language help" data-i18n="beginner">Beginner</button>
   <button class="btn" id="trainBtn" title="hear an equation and name it" data-i18n="earTraining">Ear training</button>
+  <button class="btn" id="themeBtn" title="switch between the dark and light interface">Light theme</button>
   <select id="langSel" title="language" style="max-width:120px"></select>
 </div>
 <main>

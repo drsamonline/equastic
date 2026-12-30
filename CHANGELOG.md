@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.16.0 — 2026-12-30
+
+A light theme.
+
+- a Light theme button in the toolbar switches the whole interface, canvases included: the
+  graph, the roll, the staff and the lane read their colours from the palette
+- the choice is kept in storage and restored on load
+- no new assertions; 150 in the suite
+
 ## 0.15.0 — 2026-12-30
 
 Syntax highlighting in the equation field.

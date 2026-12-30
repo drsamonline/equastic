@@ -37,7 +37,7 @@ Phases run in order; each ends with a check that can fail.
 
 - [x] EN/HI/GU strings in one table, with a parity test (a missing or empty key fails the build)
 - [x] Storage: the arrangement and the training deck survive a reload, through web-kit's `Loom.storage`
-- [ ] `web-kit`: light and dark theme tokens
+- [x] Light and dark themes, canvases included, remembered in storage
 - [x] Offline: a service worker caching the app shell, plus a manifest
 - [x] Syntax highlighting in the equation field (our own tokeniser, not code-kit: the field is maths, not code)
 - [ ] `form-kit` controls in place of hand-built inputs

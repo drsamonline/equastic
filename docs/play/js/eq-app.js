@@ -476,11 +476,11 @@
     cv.height = Math.round(h * dpr);
     var ctx = cv.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#0e1420";
+    ctx.fillStyle = PAL.bg;
     ctx.fillRect(0, 0, w, h);
 
     if (!tr || !tr.seq || !tr.seq.vals || !tr.seq.vals.length) {
-      ctx.fillStyle = "#8b98b0";
+      ctx.fillStyle = PAL.dim;
       ctx.font = "11px ui-sans-serif,system-ui,sans-serif";
       ctx.fillText("no samples", 12, 24);
       return;
@@ -490,7 +490,7 @@
     var padX = 10, bw = (w - padX * 2) / n;
     var top = 16, curveH = 34, base = h - 12, stepH = 32;
 
-    ctx.strokeStyle = "#1c2537";
+    ctx.strokeStyle = PAL.line;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(padX, top + curveH / 2);
@@ -506,7 +506,7 @@
       var y = top + (1 - vals[i]) * curveH;
       if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = "#5eead4";
+    ctx.strokeStyle = PAL.acc;
     ctx.lineWidth = 1.4;
     ctx.stroke();
 
@@ -514,7 +514,7 @@
       if (vals[j] === null || vals[j] === undefined) continue;
       ctx.beginPath();
       ctx.arc(padX + (j + 0.5) * bw, top + (1 - vals[j]) * curveH, 1.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#5eead4";
+      ctx.fillStyle = PAL.acc;
       ctx.fill();
     }
 
@@ -531,7 +531,7 @@
       ctx.fillRect(padX + m * bw + 0.6, gy - 2, Math.max(1.5, bw - 1.2), 4);
     }
 
-    ctx.fillStyle = "#8b98b0";
+    ctx.fillStyle = PAL.dim;
     ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
     ctx.fillText("sampled value", padX, 11);
     ctx.fillText("quantised degree", padX, base + 8);
@@ -551,11 +551,11 @@
     cv.height = Math.round(h * dpr);
     var ctx = cv.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#0e1420";
+    ctx.fillStyle = PAL.bg;
     ctx.fillRect(0, 0, w, h);
 
     if (!tr || !tr.seq || !tr.seq.notes.length) {
-      ctx.fillStyle = "#8b98b0";
+      ctx.fillStyle = PAL.dim;
       ctx.font = "12px ui-sans-serif,system-ui,sans-serif";
       ctx.fillText(tr && tr.err ? tr.err : "no notes", 12, 24);
       return;
@@ -573,7 +573,7 @@
     var bw = (w - padX * 2) / n;
     rollGeo.bw = bw;
 
-    ctx.strokeStyle = "#1c2537";
+    ctx.strokeStyle = PAL.line;
     ctx.lineWidth = 1;
     for (var k = 0; k <= 4; k++) {
       var x = padX + (w - padX * 2) * (k / 4);
@@ -589,7 +589,7 @@
         var cw = ch.span * bw;
         ctx.fillStyle = c % 2 ? "rgba(240,171,252,.06)" : "rgba(94,234,212,.05)";
         ctx.fillRect(cx0, 0, cw, 15);
-        ctx.fillStyle = "#f0abfc";
+        ctx.fillStyle = PAL.acc2;
         ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
         var nm = AK.music.name(state.root + ch.root).replace(/-?\d+$/, "");
         ctx.fillText(nm + (ch.quality === "major" ? "" : ch.quality === "minor" ? "m" : "dim"), cx0 + 3, 11);
@@ -618,7 +618,7 @@
       ctx.fill();
     }
 
-    ctx.fillStyle = "#8b98b0";
+    ctx.fillStyle = PAL.dim;
     ctx.font = "10px ui-sans-serif,system-ui,sans-serif";
     ctx.fillText(
       tr.name + " · " + n + " steps · " +
@@ -642,13 +642,13 @@
     cv.height = Math.round(h * dpr);
     var ctx = cv.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#0e1420";
+    ctx.fillStyle = PAL.bg;
     ctx.fillRect(0, 0, w, h);
 
     var mid = h / 2;
     var gap = 8;
 
-    ctx.strokeStyle = "#2a3650";
+    ctx.strokeStyle = PAL.staff;
     ctx.lineWidth = 1;
     for (var l = -2; l <= 2; l++) {
       ctx.beginPath();
@@ -667,7 +667,7 @@
       }
     }
 
-    ctx.fillStyle = "#8b98b0";
+    ctx.fillStyle = PAL.dim;
     ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
     ctx.fillText("treble", 12, mid - gap * 2 - 6);
 
@@ -686,7 +686,7 @@
       var y = mid - nn.step * (gap / 2);
 
       /* ledger lines above and below the staff */
-      ctx.strokeStyle = "#2a3650";
+      ctx.strokeStyle = PAL.staff;
       if (nn.step > 5) {
         for (var up = 6; up <= nn.step; up += 2) {
           ctx.beginPath();
@@ -706,11 +706,11 @@
       /* the note head */
       ctx.beginPath();
       ctx.ellipse(x, y, 4.2, 3, -0.3, 0, Math.PI * 2);
-      ctx.fillStyle = "#5eead4";
+      ctx.fillStyle = PAL.acc;
       ctx.fill();
 
       /* its stem: up below the middle line, down above it */
-      ctx.strokeStyle = "#5eead4";
+      ctx.strokeStyle = PAL.acc;
       ctx.beginPath();
       if (nn.step < 0) {
         ctx.moveTo(x + 4, y);
@@ -722,13 +722,13 @@
       ctx.stroke();
 
       if (nn.accidental) {
-        ctx.fillStyle = "#f0abfc";
+        ctx.fillStyle = PAL.acc2;
         ctx.font = "11px ui-sans-serif,system-ui,sans-serif";
         ctx.fillText(nn.accidental === 1 ? "♯" : "♭", x - 12, y + 4);
       }
     }
 
-    ctx.fillStyle = "#8b98b0";
+    ctx.fillStyle = PAL.dim;
     ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
     ctx.fillText(names.length + " notes · " + (tr ? tr.name : ""), 12, h - 5);
   }
@@ -747,13 +747,13 @@
     cv.height = Math.round(h * dpr);
     var ctx = cv.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#0e1420";
+    ctx.fillStyle = PAL.bg;
     ctx.fillRect(0, 0, w, h);
 
     var arr = tr && tr.auto === "level" ? tr.autoGain : (tr && tr.auto === "pan" ? tr.autoPan : null);
     ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
     if (!arr) {
-      ctx.fillStyle = "#8b98b0";
+      ctx.fillStyle = PAL.dim;
       ctx.fillText("automation off — set Auto to level or pan on a track", 10, 34);
       return;
     }
@@ -762,7 +762,7 @@
     var bw = (w - pad * 2) / BARS;
     var mid = tr.auto === "pan" ? (top + bot) / 2 : bot;
 
-    ctx.strokeStyle = "#1c2537";
+    ctx.strokeStyle = PAL.line;
     ctx.beginPath();
     ctx.moveTo(pad, mid);
     ctx.lineTo(w - pad, mid);
@@ -781,10 +781,10 @@
       ctx.fillStyle = b % 4 === 3 ? "rgba(240,171,252,.5)" : "rgba(94,234,212,.55)";
       var x = pad + b * bw + 2;
       ctx.fillRect(x, Math.min(y0, y1), Math.max(3, bw - 4), Math.abs(y1 - y0) || 1);
-      ctx.fillStyle = "#8b98b0";
+      ctx.fillStyle = PAL.dim;
       ctx.fillText(String(b + 1), x + 1, 10);
     }
-    ctx.fillStyle = "#8b98b0";
+    ctx.fillStyle = PAL.dim;
     ctx.fillText(tr.auto === "level" ? "level per bar" : "pan per bar", pad, h - 1);
   }
 
@@ -1215,10 +1215,29 @@
     return false;
   }
 
+  /* --------------------------------------------------------------- theme */
+
+  var THEMES = {
+    dark:  { bg: "#0e1420", line: "#1c2537", staff: "#2a3650", acc: "#5eead4", acc2: "#f0abfc", dim: "#8b98b0" },
+    light: { bg: "#f8fafc", line: "#dbe3ee", staff: "#b6c2d2", acc: "#0d9488", acc2: "#a21caf", dim: "#5b6b80" }
+  };
+  var PAL = THEMES.dark;
+  var themeName = "dark";
+
+  function setTheme(name) {
+    themeName = THEMES[name] ? name : "dark";
+    PAL = THEMES[themeName];
+    document.documentElement.setAttribute("data-theme", themeName);
+    var btn = document.getElementById("themeBtn");
+    if (btn) btn.textContent = themeName === "dark" ? "Light theme" : "Dark theme";
+    if (STORE) STORE.set("theme", themeName);
+    drawRoll();
+  }
+
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.15.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.16.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
@@ -1278,6 +1297,9 @@
     STORE.remove("deck");
     location.reload();
   });
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    setTheme(themeName === "dark" ? "light" : "dark");
+  });
   document.getElementById("printBtn").addEventListener("click", printSheet);
   document.getElementById("saveBtn").addEventListener("click", savePatch);
   document.getElementById("loadBtn").addEventListener("click", function () {
@@ -1297,6 +1319,7 @@
   buildLangSel();
   applyStatic();
   restore();
+  setTheme(STORE ? (STORE.get("theme") || "dark") : "dark");
   paintMods();
   paintLibrary();
   recomputeAll();
