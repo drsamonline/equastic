@@ -420,6 +420,13 @@
     });
   }
 
+  /* The value of an automation lane at one bar, or the default when the lane
+     is empty or short. */
+  function autoAt(lane, bar, dflt) {
+    if (!lane || lane[bar] === undefined || lane[bar] === null) return dflt;
+    return lane[bar];
+  }
+
   /* Two sections: the first half of the loop is A, the second half is B. */
   function inSection(sec, bar, bars) {
     var half = bars / 2;
@@ -431,6 +438,6 @@
   return {
     CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
     applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
-    buildSeq: buildSeq, harmony: harmony, maskNotes: maskNotes, inSection: inSection, clamp: clamp
+    buildSeq: buildSeq, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, clamp: clamp
   };
 }));

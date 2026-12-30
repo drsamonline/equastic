@@ -28,6 +28,11 @@
 
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
 
+  function autoAt(lane, bar, dflt) {
+    if (!lane || lane[bar] === undefined || lane[bar] === null) return dflt;
+    return lane[bar];
+  }
+
   function inSection(sec, bar, bars) {
     var half = bars / 2;
     if (sec === "A") return bar < half;
@@ -59,18 +64,18 @@
 
   /* One note. The voice comes from the kit; this only wires the per-note gain
      and pan, and picks the timbre. */
-  function note(tr, nt, t0, dur) {
+  function note(tr, nt, t0, dur, gainMul, panAt) {
     if (!nt || nt.freq == null || !isFinite(nt.freq) || nt.freq <= 0) return;
     var ctx = T.ctx;
     var t = Math.max(t0, ctx.currentTime + 0.005);
     var end = t + Math.max(0.06, Math.min(dur, 3));
-    var amp = clamp(nt.amp * tr.gain, 0.0005, 1.4);
+    var amp = clamp(nt.amp * tr.gain * (gainMul == null ? 1 : gainMul), 0.0005, 1.4);
 
     var g = ctx.createGain();
     g.gain.value = amp;
     if (ctx.createStereoPanner) {
       var p = ctx.createStereoPanner();
-      p.pan.value = clamp(tr.pan, -1, 1);
+      p.pan.value = clamp(panAt == null ? tr.pan : panAt, -1, 1);
       g.connect(p);
       p.connect(T.master);
     } else {
@@ -133,11 +138,12 @@
   }
 
   /* A chord from audio-kit's own table, with the bass an octave under its root. */
-  function chordPad(st, tr, chord, t0, dur) {
+  function chordPad(st, tr, chord, t0, dur, gainMul) {
+    var gm = gainMul == null ? 1 : gainMul;
     var midis = AK.music.chord(st.root + chord.root, chord.quality);
     var i;
-    for (i = 0; i < midis.length; i++) pad(AK.music.freq(midis[i]), 0.15 * tr.gain, t0, dur, "sine");
-    pad(AK.music.freq(st.root + chord.bass), 0.3 * tr.gain, t0, dur, "triangle");
+    for (i = 0; i < midis.length; i++) pad(AK.music.freq(midis[i]), 0.15 * tr.gain * gm, t0, dur, "sine");
+    pad(AK.music.freq(st.root + chord.bass), 0.3 * tr.gain * gm, t0, dur, "triangle");
   }
 
   function swingAt(i, stepDur, swing) {
@@ -145,12 +151,12 @@
   }
 
   /* Every chord of a track, placed on the same grid as its notes. */
-  function chordsAt(st, tr, t0, stepDur) {
+  function chordsAt(st, tr, t0, stepDur, gainMul) {
     if (!tr.harm || !tr.harmony) return;
     for (var c = 0; c < tr.harmony.length; c++) {
       var ch = tr.harmony[c];
       if (!ch) continue;
-      chordPad(st, tr, ch, t0 + ch.start * stepDur, ch.span * stepDur);
+      chordPad(st, tr, ch, t0 + ch.start * stepDur, ch.span * stepDur, gainMul);
     }
   }
 
@@ -165,20 +171,22 @@
       var notes = tr.play || tr.seq.notes;
       if (!notes.length) continue;
       var i;
+      var gm = autoAt(tr.autoGain, bi, 1);
+      var panAt = clamp(tr.pan + autoAt(tr.autoPan, bi, 0), -1, 1);
       if (tr.mode === "track") {
         if (bi !== 0 || !st.grid[ti][0]) continue;
         var loop = barDur * st.bars;
         var sd = loop / notes.length;
-        for (i = 0; i < notes.length; i++) note(tr, notes[i], t0 + i * sd, sd * 0.95);
-        chordsAt(st, tr, t0, sd);
+        for (i = 0; i < notes.length; i++) note(tr, notes[i], t0 + i * sd, sd * 0.95, gm, panAt);
+        chordsAt(st, tr, t0, sd, gm);
       } else if (tr.mode === "loop") {
         if (!inSection(tr.sec, bi, st.bars)) continue;
         if (!st.grid[ti][bi]) continue;
         var s = barDur / notes.length;
         for (i = 0; i < notes.length; i++) {
-          note(tr, notes[i], t0 + i * s + swingAt(i, s, st.swing), s * 0.9);
+          note(tr, notes[i], t0 + i * s + swingAt(i, s, st.swing), s * 0.9, gm, panAt);
         }
-        chordsAt(st, tr, t0, s);
+        chordsAt(st, tr, t0, s, gm);
       }
     }
   }

@@ -64,6 +64,7 @@
       voice: p.voice || "sine", gain: 0.75, pan: 0, mode: p.mode || "loop",
       filter: null, cutoff: 1200,
       harm: true, harmony: null, sec: "AB", mask: null, play: null,
+      auto: "off", autoGain: null, autoPan: null,
       on: true, seq: null, err: "", seqId: 0, wave: null, waveId: -1
     };
   }
@@ -299,6 +300,13 @@
       addSel("Sections", [["AB", "A + B"], ["A", "A only"], ["B", "B only"]], tr.sec, function (v) {
         tr.sec = v; paintTracks(); paintSeq();
       });
+      addSel("Auto", [["off", "off"], ["level", "level"], ["pan", "pan"]], tr.auto, function (v) {
+        tr.auto = v;
+        if (v === "level" && !tr.autoGain) tr.autoGain = new Array(BARS).fill(1);
+        if (v === "pan" && !tr.autoPan) tr.autoPan = new Array(BARS).fill(0);
+        if (v === "off") { tr.autoGain = null; tr.autoPan = null; }
+        paintTracks(); drawLane();
+      });
 
       [["from", "From", 0.01], ["to", "To", 0.01], ["steps", "Steps", 1]].forEach(function (spec) {
         var key = spec[0];
@@ -500,6 +508,7 @@
 
   function drawRoll() {
     drawGraph();
+    drawLane();
     var cv = document.getElementById("roll");
     var tr = state.tracks[state.sel];
     var dpr = window.devicePixelRatio || 1;
@@ -585,6 +594,61 @@
     );
   }
 
+  /* --------------------------------------------------------- automation */
+
+  /* One lane per selected track: the level or the pan of each of the eight
+     bars. Click a column to set it. */
+  function drawLane() {
+    var cv = document.getElementById("lane");
+    if (!cv) return;
+    var tr = state.tracks[state.sel];
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth || 600, h = 62;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#0e1420";
+    ctx.fillRect(0, 0, w, h);
+
+    var arr = tr && tr.auto === "level" ? tr.autoGain : (tr && tr.auto === "pan" ? tr.autoPan : null);
+    ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
+    if (!arr) {
+      ctx.fillStyle = "#8b98b0";
+      ctx.fillText("automation off — set Auto to level or pan on a track", 10, 34);
+      return;
+    }
+
+    var pad = 8, top = 12, bot = h - 8;
+    var bw = (w - pad * 2) / BARS;
+    var mid = tr.auto === "pan" ? (top + bot) / 2 : bot;
+
+    ctx.strokeStyle = "#1c2537";
+    ctx.beginPath();
+    ctx.moveTo(pad, mid);
+    ctx.lineTo(w - pad, mid);
+    ctx.stroke();
+
+    for (var b = 0; b < BARS; b++) {
+      var v = arr[b];
+      var y0, y1;
+      if (tr.auto === "level") {
+        y0 = bot - v * (bot - top);
+        y1 = bot;
+      } else {
+        y0 = mid - v * (mid - top);
+        y1 = mid;
+      }
+      ctx.fillStyle = b % 4 === 3 ? "rgba(240,171,252,.5)" : "rgba(94,234,212,.55)";
+      var x = pad + b * bw + 2;
+      ctx.fillRect(x, Math.min(y0, y1), Math.max(3, bw - 4), Math.abs(y1 - y0) || 1);
+      ctx.fillStyle = "#8b98b0";
+      ctx.fillText(String(b + 1), x + 1, 10);
+    }
+    ctx.fillStyle = "#8b98b0";
+    ctx.fillText(tr.auto === "level" ? "level per bar" : "pan per bar", pad, h - 1);
+  }
+
   /* --------------------------------------------------------- transport */
 
   var rafId = 0;
@@ -623,7 +687,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.6.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.7.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
@@ -637,6 +701,20 @@
     tr.mask[i] = tr.mask[i] ? 0 : 1;
     tr.play = EM.maskNotes(tr.seq.notes, tr.mask);
     drawRoll();
+  });
+  document.getElementById("lane").addEventListener("click", function (e) {
+    var tr = state.tracks[state.sel];
+    if (!tr) return;
+    var arr = tr.auto === "level" ? tr.autoGain : (tr.auto === "pan" ? tr.autoPan : null);
+    if (!arr) return;
+    var rect = e.currentTarget.getBoundingClientRect();
+    var x = e.clientX - rect.left, y = e.clientY - rect.top;
+    var pad = 8, top = 12, bot = 54;
+    var b = Math.floor((x - pad) / ((rect.width - pad * 2) / BARS));
+    if (b < 0 || b >= BARS) return;
+    var f = (bot - y) / (bot - top);
+    arr[b] = tr.auto === "level" ? EM.clamp(f, 0, 1) : EM.clamp((f - 0.5) * 2, -1, 1);
+    drawLane();
   });
   document.getElementById("playBtn").addEventListener("click", play);
   document.getElementById("stopBtn").addEventListener("click", stop);

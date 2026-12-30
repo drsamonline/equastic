@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 — 2026-12-30
+
+Phase 3 finished: automation.
+
+- an automation lane under the piano roll: the level or the pan of each of the eight bars, set
+  by clicking a column; `Auto` on a track picks off, level or pan
+- the lane is applied per bar to the notes, the chord pad and the bass
+- `EqueasticCore.autoAt()` with a default for an empty or short lane; 3 more assertions, 82 in the suite
+
 ## 0.6.0 — 2026-12-30
 
 Phase 3, first half: the arrangement.

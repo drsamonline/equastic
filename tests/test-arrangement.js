@@ -31,4 +31,8 @@ H.ok("the two halves cover the loop exactly once", [0, 1, 2, 3, 4, 5, 6, 7].filt
 var h = EM.harmony(seq.notes, { every: 8, scale: "majorPentatonic", octaves: 2 });
 H.ok("harmony still reads the unmasked samples", h.length === 4 && h.every(Boolean));
 
+H.ok("an empty lane falls back to the default", EM.autoAt(null, 3, 1) === 1 && EM.autoAt([], 3, 0) === 0);
+H.ok("a lane returns the bar it holds", EM.autoAt([1, 0.5, 0, 1, 1, 1, 1, 1], 1, 1) === 0.5);
+H.ok("a lane that is too short falls back", EM.autoAt([0.2], 6, 1) === 1);
+
 module.exports = H.done();

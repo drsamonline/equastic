@@ -7,9 +7,9 @@ Phases run in order; each ends with a check that can fail.
 | P0 | Repo skeleton: VERSION, CHANGELOG, LICENSE, ASSETS.json, tests, CI | done |
 | P1 | The equation engine and audio-kit behind it: 12 scales, oscillator voices, Fourier timbre, lookahead transport | done |
 | P2 | Music theory: chords under the melody, the function graph beside the roll | done |
-| P3 | Arrangement: sections, scenes, a pattern editor, per-track automation | in progress |
+| P3 | Arrangement: sections, scenes, a pattern editor, per-track automation | done |
 | P4 | Output: WAV and MIDI export, stems, a shareable patch as a link | planned |
-| P5 | Shell: theme, EN/HI/GU, offline PWA, form controls, syntax highlighting | planned |
+| P5 | Shell and access: theme, EN/HI/GU, offline PWA, form controls, syntax highlighting, a collapsible maths keyboard, a beginner mode | next |
 | P6 | Learning: notation staff, a printable sheet, spaced repetition of equations | planned |
 | P7 | Packaging: one-file build, Windows EXE and Android APK, gate-kit CI | planned |
 
@@ -24,7 +24,7 @@ Phases run in order; each ends with a check that can fail.
 
 - [x] Two sections (A/B) and a scene list: snapshots of the grid, loaded back on click
 - [x] Pattern editor: click a note in the roll to mute that step, a mask kept apart from the equation
-- [ ] Automation lanes (level, pan) in the shape of the neonboom arrangement
+- [x] Automation lanes for level and pan, one value per bar, clicked in a lane under the roll
 
 ## P4 — output
 
@@ -33,12 +33,16 @@ Phases run in order; each ends with a check that can fail.
 - [ ] Stems, one file per track
 - [ ] Patch save and load, versioned the way Eldervale's save system is
 
-## P5 — shell
+## P5 — shell and access
 
 - [ ] `web-kit`: theme, storage, EN/HI/GU strings in one file with parity checked
 - [ ] `sw-kit`: offline service worker
 - [ ] `code-kit`: syntax highlighting in the equation field
 - [ ] `form-kit` controls in place of hand-built inputs
+- [ ] A collapsible maths keyboard: a strip of π, √, ^, ∫, Σ, ≤, θ, ħ, ∂, ², ⁻ that inserts at the
+      caret of the equation field, one tap per symbol, folded away by default on a phone
+- [ ] A beginner mode: plain-language labels beside every control, a short first-run tour that
+      names the four steps, and example chips in place of an empty equation field
 
 ## P6 — learning
 
