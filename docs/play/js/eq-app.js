@@ -265,15 +265,29 @@
 
       card.appendChild(top);
 
+      var eqwrap = document.createElement("div");
+      eqwrap.className = "eqwrap";
+      var hl = document.createElement("pre");
+      hl.className = "hl";
+      hl.setAttribute("aria-hidden", "true");
       var eq = document.createElement("input");
       eq.type = "text";
       eq.value = tr.expr;
       eq.spellcheck = false;
       eq.placeholder = "e.g. sin(x) or tan(x)";
       var deb = null;
+
+      function syncHl() {
+        hl.innerHTML = EM.highlight(eq.value) + "&nbsp;";
+        hl.scrollLeft = eq.scrollLeft;
+      }
+      syncHl();
+
       eq.addEventListener("focus", function () { activeInput = eq; });
+      eq.addEventListener("scroll", syncHl);
       eq.addEventListener("input", function () {
         tr.expr = eq.value;
+        syncHl();
         if (deb) clearTimeout(deb);
         deb = setTimeout(function () {
           recompute(ti); paintSeq(); drawRoll();
@@ -285,7 +299,9 @@
       ehint.className = "bhint";
       ehint.textContent = "Type an equation like sin(x) or tan(x); it becomes the notes. The maths keys button above helps.";
       card.appendChild(ehint);
-      card.appendChild(eq);
+      eqwrap.appendChild(hl);
+      eqwrap.appendChild(eq);
+      card.appendChild(eqwrap);
 
       var g2 = document.createElement("div");
       g2.className = "grid2";
@@ -1202,7 +1218,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.14.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.15.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.15.0 — 2026-12-30
+
+Syntax highlighting in the equation field.
+
+- `EqueasticCore.highlight()` colours an equation for the strip behind the caret: numbers,
+  functions, constants, variables and operators, with markup escaped
+- the field keeps its own input behaviour: a `<pre>` sits behind it, the text is transparent
+  and the caret takes the accent colour
+- 6 more assertions, 150 in the suite
+
 ## 0.14.0 — 2026-12-30
 
 What was on the desk last time is still there on the next visit.

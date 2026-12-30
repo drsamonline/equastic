@@ -518,9 +518,36 @@
     };
   }
 
+  /* --------------------------------------------------------- highlighting */
+
+  function escHtml(t) {
+    return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  /* Colour an equation for the field behind the caret: the same token
+     classes the parser sees, as spans. Pure string in, string out. */
+  var HL_TOKEN = /(\d+\.?\d*(?:e[+-]?\d+)?)|([a-zA-Z_][a-zA-Z_0-9]*)|([+\-*/^])|(\s+)|([\s\S])/g;
+
+  function highlight(src) {
+    var out = "", m;
+    HL_TOKEN.lastIndex = 0;
+    while ((m = HL_TOKEN.exec(String(src))) !== null) {
+      var t = m[0], cls = "";
+      if (m[1]) cls = "n";
+      else if (m[2]) {
+        var w = m[2].toLowerCase();
+        if (FUNCS[w]) cls = "f";
+        else if (w === "pi" || w === "e" || w === "i" || w === "tau") cls = "c";
+        else cls = "v";
+      } else if (m[3]) cls = "o";
+      out += cls ? '<span class="' + cls + '">' + escHtml(t) + "</span>" : escHtml(t);
+    }
+    return out;
+  }
+
   return {
     CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
     applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
-    buildSeq: buildSeq, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, clamp: clamp
+    buildSeq: buildSeq, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, clamp: clamp
   };
 }));

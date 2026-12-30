@@ -18,6 +18,14 @@ H.ok("1/0 is infinite, not a number", !isFinite(ev("1/x", { x: CX(0, 0) }).re));
 H.ok("sqrt(-4) = 2i", near(ev("sqrt(-4)").im, 2, 1e-12));
 H.ok("the tokenizer reads the maths keys", near(ev("6÷2").re, 3) && near(ev("√(4)").re, 2) && near(ev("3×4").re, 12) && near(ev("5−2").re, 3) && near(ev("2π").re, 2 * Math.PI));
 
+var hlSin = EM.highlight("sin(x)");
+H.ok("the highlighter marks a function", hlSin.indexOf('<span class="f">sin</span>') === 0, hlSin);
+H.ok("the highlighter marks a variable", hlSin.indexOf('<span class="v">x</span>') > 0);
+H.ok("the highlighter marks a number and an operator", EM.highlight("2*3").indexOf('<span class="n">2</span><span class="o">*</span><span class="n">3</span>') === 0);
+H.ok("the highlighter marks a constant", EM.highlight("pi").indexOf('<span class="c">pi</span>') === 0);
+H.ok("the highlighter escapes markup", EM.highlight("<x>").indexOf("&lt;") === 0 && EM.highlight("<x>").indexOf("<x>") < 0);
+H.ok("the highlighter leaves an empty field empty", EM.highlight("") === "");
+
 H.ok("an unclosed bracket throws", (function () { try { EM.parse("sin("); return false; } catch (e) { return true; } })());
 H.ok("an unknown name throws", (function () { try { ev("q+1"); return false; } catch (e) { return true; } })());
 

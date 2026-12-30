@@ -39,7 +39,7 @@ Phases run in order; each ends with a check that can fail.
 - [x] Storage: the arrangement and the training deck survive a reload, through web-kit's `Loom.storage`
 - [ ] `web-kit`: light and dark theme tokens
 - [x] Offline: a service worker caching the app shell, plus a manifest
-- [ ] `code-kit`: syntax highlighting in the equation field
+- [x] Syntax highlighting in the equation field (our own tokeniser, not code-kit: the field is maths, not code)
 - [ ] `form-kit` controls in place of hand-built inputs
 - [x] A collapsible maths keyboard: 30 keys (digits, ÷ × + − ( ) ^, π e i x n, sin( cos( tan(
       exp( log( √ abs() that insert at the caret of the equation field, folded away by default
