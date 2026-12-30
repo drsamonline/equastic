@@ -24,7 +24,7 @@ to a scale, and a sequencer places it.</p>
   <img alt="version" src="https://img.shields.io/badge/version-0.3.0-176b55">
   <img alt="no dependencies at runtime" src="https://img.shields.io/badge/runtime%20deps-0-176b55">
   <img alt="no network calls" src="https://img.shields.io/badge/network%20calls-0-176b55">
-  <img alt="tests" src="https://img.shields.io/badge/tests-83%20passing-176b55">
+  <img alt="tests" src="https://img.shields.io/badge/tests-102%20passing-176b55">
   <img alt="audio" src="https://img.shields.io/badge/audio-WebAudio%2C%20no%20samples-176b55">
   <img alt="licence" src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-176b55">
 </p>
@@ -41,6 +41,7 @@ Type an expression the way it is written on paper — `tan(x)`, `e^(i*pi*x)`, `-
 | **Parse** | A recursive-descent parser over complex numbers: implicit multiplication, right-associative powers, `pi`, `e`, `i`, eighteen functions. No `eval`. |
 | **Sample** | A contour: the real axis, the imaginary axis, a circle, a spiral, or the integers 1…n. Each point is one step of the pattern. |
 | **Map** | The value is clipped, normalised across the span it actually covers, and quantised to one of twelve scales. A complex value swaps the roles: the phase is the pitch, the modulus is the loudness. A series in `n` becomes a Fourier timbre instead. |
+| **Take it away** | Export WAV (rendered offline through `OfflineAudioContext`) and MIDI (one track per part, chords and bass included), both handed to export-kit's `Export.blob`. |
 | **Start easy** | A collapsible maths keyboard inserts π, √, sin( and the rest at the caret; Beginner mode opens a four-step tour and plain-language hints. |
 | **Automate it** | A lane under the roll holds the level or pan of each bar; `Auto` on a track picks off, level or pan. |
 | **See it** | A graph above the piano roll: the sampled value as a curve, the scale degree each sample became as a staircase beneath it. |
@@ -93,7 +94,7 @@ Open `docs/play/index.html`. Nothing to install; the four scripts load from the 
 node test-node.js
 ```
 
-Eighty-three assertions: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
+102 assertions: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
 coefficients, poles, hydrogen levels), and a cross-check that the twelve scales here are the twelve
 scales in audio-kit, semitone for semitone.
 
@@ -102,8 +103,8 @@ scales in audio-kit, semitone for semitone.
 ```
 docs/index.html        the landing page
 docs/play/index.html   the app
-docs/play/js/          eq-core.js, eq-audio.js, eq-app.js
-docs/play/vendor/      audio-kit 1.2.0, unmodified
+docs/play/js/          eq-core.js, eq-audio.js, eq-export.js, eq-app.js
+docs/play/vendor/      audio-kit 1.2.0 and export-kit 2.0.0, unmodified
 tests/                 node tests
 docs/                  plan, architecture, reuse audit, enhancements
 PAGES.json             which file is the landing page and which is the app

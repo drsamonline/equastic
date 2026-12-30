@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.0 — 2026-12-30
+
+Phase 4, first half: the files leave the browser.
+
+- Export WAV: the eight bars are rendered through an `OfflineAudioContext` with the same
+  scheduling as playback, encoded to 16-bit stereo PCM by `js/eq-export.js`, and handed to
+  `Export.blob` from the vendored export-kit
+- Export MIDI: a type-1 file, one track per Equeastic track, with the notes, the chord pad,
+  the bass and the level automation written as events
+- `js/eq-export.js`: `encodeWav()` and `midiFile()`, pure functions with no DOM or audio
+  context, so the RIFF header and the MThd chunk are checked in Node
+- `vendor/export-kit.js` 2.0.0; 19 more assertions, 102 in the suite
+
 ## 0.8.0 — 2026-12-30
 
 Phase 5, first slice: a maths keyboard and a beginner mode.

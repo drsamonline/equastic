@@ -10,6 +10,7 @@
   var EM = window.EquasticCore;
   var AK = window.AudioKit;
   var AU = window.EquasticAudio;
+  var EX = window.EquasticExport;
 
   var PRESETS = [
     { cat: "Math", name: "Sine wave", expr: "sin(x)", contour: "real", from: 0, to: 6.2832, steps: 32, mode: "loop", voice: "sine" },
@@ -749,10 +750,80 @@
     });
   }
 
+  /* ------------------------------------------------------------ export */
+
+  function midiOf(freq) { return Math.round(69 + 12 * Math.log2(freq / 440)); }
+
+  /* The notes one track contributes to the MIDI file, over the whole loop. */
+  function midiEvents(tr, ti) {
+    var bar = (60 / state.bpm) * 4;
+    var out = [];
+    if (!tr.on || !tr.seq) return out;
+    var list = tr.play || tr.seq.notes;
+    var loop = bar * BARS;
+
+    for (var b = 0; b < BARS; b++) {
+      if (tr.mode === "loop") {
+        if (!EM.inSection(tr.sec, b, BARS) || !state.grid[ti][b]) continue;
+        var sd = bar / list.length;
+        var gm = EM.autoAt(tr.autoGain, b, 1);
+        for (var i = 0; i < list.length; i++) {
+          var n = list[i];
+          if (!n || !n.freq) continue;
+          out.push({ t: b * bar + i * sd, dur: sd * 0.9, midi: midiOf(n.freq), vel: n.amp * gm });
+        }
+        if (tr.harm && tr.harmony) {
+          for (var c = 0; c < tr.harmony.length; c++) {
+            var ch = tr.harmony[c];
+            if (!ch) continue;
+            var midis = AK.music.chord(state.root + ch.root, ch.quality);
+            for (var m = 0; m < midis.length; m++) {
+              out.push({ t: b * bar + ch.start * sd, dur: ch.span * sd, midi: midis[m], vel: 0.3 * gm });
+            }
+            out.push({ t: b * bar + ch.start * sd, dur: ch.span * sd, midi: state.root + ch.bass, vel: 0.45 * gm });
+          }
+        }
+      } else if (tr.mode === "track" && b === 0 && state.grid[ti][0]) {
+        var s2 = loop / list.length;
+        for (var j = 0; j < list.length; j++) {
+          var n2 = list[j];
+          if (!n2 || !n2.freq) continue;
+          out.push({ t: j * s2, dur: s2 * 0.95, midi: midiOf(n2.freq), vel: n2.amp });
+        }
+      }
+    }
+    return out;
+  }
+
+  function exportMidi() {
+    var tracks = state.tracks.map(function (tr, ti) {
+      return { name: tr.name, notes: midiEvents(tr, ti) };
+    });
+    var bytes = EX.midiFile({ bpm: state.bpm, tracks: tracks });
+    window.Export.blob("equastic-loop.mid", bytes, "audio/midi");
+  }
+
+  function exportWav() {
+    var btn = document.getElementById("wavBtn");
+    if (!window.Export || !EX) return;
+    btn.disabled = true;
+    btn.textContent = "Rendering…";
+    AU.renderLoop(state, BARS).then(function (buf) {
+      var wav = EX.encodeWav([buf.getChannelData(0), buf.getChannelData(1)], buf.sampleRate);
+      window.Export.blob("equastic-loop.wav", wav, "audio/wav");
+      btn.disabled = false;
+      btn.textContent = "Export WAV";
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = "Export WAV";
+      alert("Could not render the WAV: " + (err && err.message ? err.message : err));
+    });
+  }
+
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.8.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.9.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
@@ -792,6 +863,8 @@
     document.getElementById("intro").hidden = !state.beginner;
     this.classList.toggle("on", state.beginner);
   });
+  document.getElementById("wavBtn").addEventListener("click", exportWav);
+  document.getElementById("midiBtn").addEventListener("click", exportMidi);
   document.getElementById("playBtn").addEventListener("click", play);
   document.getElementById("stopBtn").addEventListener("click", stop);
   window.addEventListener("resize", function () { drawRoll(); });

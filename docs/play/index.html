@@ -119,6 +119,8 @@
     <div class="bar">
       <button class="btn on" id="playBtn">Play</button>
       <button class="btn" id="stopBtn">Stop</button>
+      <button class="btn" id="wavBtn" title="render the eight bars to a WAV file">Export WAV</button>
+      <button class="btn" id="midiBtn" title="write the notes as a MIDI file">Export MIDI</button>
       <span class="pos" id="pos">stopped</span>
       <span style="flex:1"></span>
       <span class="pos" id="seqInfo"></span>
@@ -133,8 +135,10 @@
 
 
 <script src="vendor/audio-kit.js"></script>
+<script src="vendor/export-kit.js"></script>
 <script src="js/eq-core.js"></script>
 <script src="js/eq-audio.js"></script>
+<script src="js/eq-export.js"></script>
 <script src="js/eq-app.js"></script>
 </body>
 </html>

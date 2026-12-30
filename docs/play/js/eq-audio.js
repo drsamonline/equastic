@@ -247,8 +247,44 @@
     for (var i = 0; i < notes.length; i++) note(tr, notes[i], t0 + i * sd, sd * 0.9);
   }
 
+  /* Render the whole loop offline: the same scheduling as playback, into an
+     OfflineAudioContext, so the WAV is the arrangement and not a recording. */
+  function renderLoop(st, bars) {
+    var Ctor = root.OfflineAudioContext || root.webkitOfflineAudioContext;
+    if (!Ctor) return Promise.reject(new Error("no OfflineAudioContext in this browser"));
+    var sr = 44100;
+    var bar = (60 / st.bpm) * 4;
+    var seconds = bar * bars + 0.6;
+    var off = new Ctor(2, Math.ceil(sr * seconds), sr);
+
+    var saved = { ctx: T.ctx, master: T.master, comp: T.comp };
+    T.ctx = off;
+    T.master = off.createGain();
+    T.master.gain.value = st.master;
+    var soft = AK.synth.softClip(off, true);
+    var comp = off.createDynamicsCompressor();
+    comp.threshold.value = -12;
+    comp.ratio.value = 6;
+    T.master.connect(soft);
+    soft.connect(comp);
+    comp.connect(off.destination);
+
+    for (var i = 0; i < bars; i++) scheduleBar(st, i, i * bar, bar);
+
+    return off.startRendering().then(function (buf) {
+      T.ctx = saved.ctx;
+      T.master = saved.master;
+      T.comp = saved.comp;
+      for (var k = 0; k < st.tracks.length; k++) {
+        st.tracks[k].wave = null;
+        st.tracks[k].waveId = -1;
+      }
+      return buf;
+    });
+  }
+
   root.EquasticAudio = {
     ensure: ensure, setMaster: setMaster, start: start, stop: stop,
-    position: position, fireOnce: fireOnce, note: note, isPlaying: function () { return T.playing; }
+    position: position, fireOnce: fireOnce, note: note, renderLoop: renderLoop, isPlaying: function () { return T.playing; }
   };
 }(typeof self !== "undefined" ? self : this));
