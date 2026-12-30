@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.13.0 — 2026-12-30
+
+Phase 5, second slice: three languages and offline.
+
+- `js/eq-strings.js`: one table, English, Hindi and Gujarati, 36 keys; a language select in the
+  toolbar repaints the whole interface, and a test fails if a language misses a key or leaves
+  one empty
+- `docs/play/sw.js`: a service worker that caches the ten files of the app shell and serves
+  them offline; registered only over http(s), so a file:// copy is unaffected
+- `docs/play/manifest.webmanifest` and a theme colour, so the app installs
+- 14 more assertions, 144 in the suite
+
 ## 0.12.0 — 2026-12-30
 
 Phase 6 finished: the ear-training deck.

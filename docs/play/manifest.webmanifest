@@ -1,0 +1,10 @@
+{
+  "name": "Equastic — equation music",
+  "short_name": "Equastic",
+  "description": "An equation becomes a melody, a timbre or a whole track, and a sequencer places it.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080b11",
+  "theme_color": "#0e1420"
+}

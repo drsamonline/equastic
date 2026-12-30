@@ -11,6 +11,8 @@
   var AK = window.AudioKit;
   var AU = window.EquasticAudio;
   var EX = window.EquasticExport;
+  var ST = window.EquasticStrings;
+  function T(k) { return ST ? ST.t(k) : k; }
 
   var PRESETS = [
     { cat: "Math", name: "Sine wave", expr: "sin(x)", contour: "real", from: 0, to: 6.2832, steps: 32, mode: "loop", voice: "sine" },
@@ -115,12 +117,12 @@
   }
 
   var MODS = [
-    { key: "bpm", label: "Tempo · BPM", min: 40, max: 200, step: 1, fmt: function (v) { return v + " bpm"; } },
-    { key: "octaves", label: "Octaves", min: 1, max: 4, step: 1, fmt: function (v) { return v + " oct"; } },
-    { key: "clamp", label: "Clip value at", min: 0.5, max: 64, step: 0.5, fmt: function (v) { return "±" + v; } },
-    { key: "chordEvery", label: "Chord every", min: 4, max: 32, step: 4, fmt: function (v) { return v + " steps"; } },
-    { key: "swing", label: "Swing", min: 0, max: 0.6, step: 0.05, fmt: function (v) { return Math.round(v * 100) + "%"; } },
-    { key: "master", label: "Master", min: 0, max: 1, step: 0.05, fmt: function (v) { return Math.round(v * 100) + "%"; } }
+    { key: "bpm", label: "tempo", min: 40, max: 200, step: 1, fmt: function (v) { return v + " bpm"; } },
+    { key: "octaves", label: "octaves", min: 1, max: 4, step: 1, fmt: function (v) { return v + " oct"; } },
+    { key: "clamp", label: "clipValue", min: 0.5, max: 64, step: 0.5, fmt: function (v) { return "±" + v; } },
+    { key: "chordEvery", label: "chordEvery", min: 4, max: 32, step: 4, fmt: function (v) { return v + " steps"; } },
+    { key: "swing", label: "swing", min: 0, max: 0.6, step: 0.05, fmt: function (v) { return Math.round(v * 100) + "%"; } },
+    { key: "master", label: "master", min: 0, max: 1, step: 0.05, fmt: function (v) { return Math.round(v * 100) + "%"; } }
   ];
 
   function selectCtl(label, options, value, onChange) {
@@ -147,7 +149,7 @@
       var d = document.createElement("div");
       d.className = "ctl";
       var lab = document.createElement("label");
-      lab.innerHTML = m.label + " <span class=\"val\">" + m.fmt(state[m.key]) + "</span>";
+      lab.innerHTML = T(m.label) + " <span class=\"val\">" + m.fmt(state[m.key]) + "</span>";
       var inp = document.createElement("input");
       inp.type = "range";
       inp.min = m.min; inp.max = m.max; inp.step = m.step; inp.value = state[m.key];
@@ -163,13 +165,13 @@
       host.appendChild(d);
     });
 
-    host.appendChild(selectCtl("Root note", rootOptions(), state.root, function (v) {
+    host.appendChild(selectCtl(T("rootNote"), rootOptions(), state.root, function (v) {
       state.root = parseInt(v, 10);
       recomputeAll();
     }));
 
     var scales = Object.keys(EM.SCALES).map(function (k) { return [k, EM.SCALES[k].name]; });
-    host.appendChild(selectCtl("Scale", scales, state.scale, function (v) {
+    host.appendChild(selectCtl(T("scale"), scales, state.scale, function (v) {
       state.scale = v;
       recomputeAll();
     }));
@@ -199,7 +201,7 @@
 
   function paintLibrary() {
     var host = document.getElementById("library");
-    host.innerHTML = "<h2>Equations</h2><div class=\"hint\">tap one to load it into the selected track</div>";
+    host.innerHTML = "<h2>" + T("equations") + "</h2><div class=\"hint\">" + T("tapOne") + "</div>";
     var cats = [];
     PRESETS.forEach(function (p) { if (cats.indexOf(p.cat) < 0) cats.push(p.cat); });
     cats.forEach(function (cat) {
@@ -295,25 +297,25 @@
         g2.appendChild(d);
       }
 
-      addSel("Map", [["pitch", "pitch"], ["timbre", "timbre"]], tr.map, function (v) {
+      addSel(T("map"), [["pitch", "pitch"], ["timbre", "timbre"]], tr.map, function (v) {
         tr.map = v; recompute(ti); paintTracks(); paintSeq(); drawRoll();
       });
-      addSel("Contour", [["real", "real axis"], ["imag", "imaginary axis"], ["circle", "circle"], ["spiral", "spiral"], ["int", "integers n"]], tr.contour, function (v) {
+      addSel(T("contour"), [["real", "real axis"], ["imag", "imaginary axis"], ["circle", "circle"], ["spiral", "spiral"], ["int", "integers n"]], tr.contour, function (v) {
         tr.contour = v; recompute(ti); paintTracks(); paintSeq(); drawRoll();
       });
-      addSel("Voice", [["sine", "sine"], ["saw", "saw"], ["square", "square"], ["triangle", "triangle"], ["fm", "fm"], ["pluck", "pluck"], ["timbre", "fourier wave"]], tr.voice, function (v) {
+      addSel(T("voice"), [["sine", "sine"], ["saw", "saw"], ["square", "square"], ["triangle", "triangle"], ["fm", "fm"], ["pluck", "pluck"], ["timbre", "fourier wave"]], tr.voice, function (v) {
         tr.voice = v; paintTracks();
       });
-      addSel("Mode", [["loop", "loop · 1 bar"], ["track", "track · 8 bars"], ["oneshot", "one shot"]], tr.mode, function (v) {
+      addSel(T("mode"), [["loop", "loop · 1 bar"], ["track", "track · 8 bars"], ["oneshot", "one shot"]], tr.mode, function (v) {
         tr.mode = v; paintTracks(); paintSeq();
       });
-      addSel("Harmony", [["on", "chord pad"], ["off", "off"]], tr.harm ? "on" : "off", function (v) {
+      addSel(T("harmony"), [["on", "chord pad"], ["off", "off"]], tr.harm ? "on" : "off", function (v) {
         tr.harm = v === "on"; paintTracks(); drawRoll();
       });
-      addSel("Sections", [["AB", "A + B"], ["A", "A only"], ["B", "B only"]], tr.sec, function (v) {
+      addSel(T("sections"), [["AB", "A + B"], ["A", "A only"], ["B", "B only"]], tr.sec, function (v) {
         tr.sec = v; paintTracks(); paintSeq();
       });
-      addSel("Auto", [["off", "off"], ["level", "level"], ["pan", "pan"]], tr.auto, function (v) {
+      addSel(T("auto"), [["off", "off"], ["level", "level"], ["pan", "pan"]], tr.auto, function (v) {
         tr.auto = v;
         if (v === "level" && !tr.autoGain) tr.autoGain = new Array(BARS).fill(1);
         if (v === "pan" && !tr.autoPan) tr.autoPan = new Array(BARS).fill(0);
@@ -321,11 +323,11 @@
         paintTracks(); drawLane();
       });
 
-      [["from", "From", 0.01], ["to", "To", 0.01], ["steps", "Steps", 1]].forEach(function (spec) {
+      [["from", "from", 0.01], ["to", "to", 0.01], ["steps", "steps", 1]].forEach(function (spec) {
         var key = spec[0];
         var d = document.createElement("div");
         d.className = "ctl";
-        d.innerHTML = "<label>" + spec[1] + "</label><input type=\"number\" value=\"" + tr[key] + "\" step=\"" + spec[2] + "\">";
+        d.innerHTML = "<label>" + T(spec[1]) + "</label><input type=\"number\" value=\"" + tr[key] + "\" step=\"" + spec[2] + "\">";
         d.querySelector("input").addEventListener("change", function (e) {
           var v = parseFloat(e.target.value);
           if (!isFinite(v)) return;
@@ -335,11 +337,11 @@
         g2.appendChild(d);
       });
 
-      [["gain", "Gain", 0, 1, 0.05], ["pan", "Pan", -1, 1, 0.05]].forEach(function (spec) {
+      [["gain", "gain", 0, 1, 0.05], ["pan", "pan", -1, 1, 0.05]].forEach(function (spec) {
         var key = spec[0];
         var d = document.createElement("div");
         d.className = "ctl";
-        d.innerHTML = "<label>" + spec[1] + " <span class=\"val\">" + tr[key].toFixed(2) + "</span></label><input type=\"range\" min=\"" + spec[2] + "\" max=\"" + spec[3] + "\" step=\"" + spec[4] + "\" value=\"" + tr[key] + "\">";
+        d.innerHTML = "<label>" + T(spec[1]) + " <span class=\"val\">" + tr[key].toFixed(2) + "</span></label><input type=\"range\" min=\"" + spec[2] + "\" max=\"" + spec[3] + "\" step=\"" + spec[4] + "\" value=\"" + tr[key] + "\">";
         d.querySelector("input").addEventListener("input", function (e) {
           tr[key] = parseFloat(e.target.value);
           d.querySelector(".val").textContent = tr[key].toFixed(2);
@@ -379,7 +381,7 @@
     });
     var save = document.createElement("button");
     save.className = "btn";
-    save.textContent = "+ save scene";
+    save.textContent = T("saveScene");
     save.title = "snapshot the grid as a new scene";
     save.addEventListener("click", function () {
       state.scenes.push({
@@ -901,8 +903,8 @@
       btn.addEventListener("click", function () { answer(name, btn); });
       host.appendChild(btn);
     });
-    document.getElementById("trainQ").textContent = "Which equation did you hear?";
-    document.getElementById("trainScore").textContent = right + " of " + asked + " right";
+    document.getElementById("trainQ").textContent = T("whichEquation");
+    document.getElementById("trainScore").textContent = right + " " + T("right") + " " + asked + " " + T("rightWord");
   }
 
   function answer(name, btn) {
@@ -917,7 +919,7 @@
     document.getElementById("trainQ").textContent = ok
       ? "Yes — " + quiz.name
       : "It was " + quiz.name;
-    document.getElementById("trainScore").textContent = right + " of " + asked + " right";
+    document.getElementById("trainScore").textContent = right + " " + T("right") + " " + asked + " " + T("rightWord");
     setTimeout(nextQuestion, 1400);
   }
 
@@ -1135,10 +1137,40 @@
     });
   }
 
+  /* ------------------------------------------------------------ language */
+
+  function applyStatic() {
+    var els = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < els.length; i++) {
+      els[i].textContent = T(els[i].getAttribute("data-i18n"));
+    }
+  }
+
+  function buildLangSel() {
+    var sel = document.getElementById("langSel");
+    if (!sel || !ST) return;
+    ST.langs.forEach(function (code) {
+      var o = document.createElement("option");
+      o.value = code;
+      o.textContent = ST.names[code];
+      if (code === ST.current()) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener("change", function () {
+      ST.setLang(sel.value);
+      applyStatic();
+      paintMods();
+      paintLibrary();
+      paintTracks();
+      paintSeq();
+      drawRoll();
+    });
+  }
+
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.12.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.13.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
@@ -1205,10 +1237,16 @@
 
   buildKeyboard();
   buildIntroChips();
+  buildLangSel();
+  applyStatic();
   paintMods();
   paintLibrary();
   recomputeAll();
   paintTracks();
   paintSeq();
   drawRoll();
+
+  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
+    navigator.serviceWorker.register("sw.js").catch(function () { /* offline is a bonus */ });
+  }
 })();

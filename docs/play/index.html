@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Equastic · equation music</title>
+<meta name="theme-color" content="#0e1420">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="An equation becomes a melody, a timbre or a whole track, and a sequencer places it.">
 <style>
   :root{
@@ -108,9 +110,10 @@
   <span class="stamp" id="stamp"></span>
 </header>
 <div class="tools" id="tools">
-  <button class="btn" id="keysBtn" title="show the maths keyboard">∑ maths keys</button>
-  <button class="btn" id="beginnerBtn" title="plain-language help">Beginner</button>
-  <button class="btn" id="trainBtn" title="hear an equation and name it">Ear training</button>
+  <button class="btn" id="keysBtn" title="show the maths keyboard" data-i18n="mathsKeys">∑ maths keys</button>
+  <button class="btn" id="beginnerBtn" title="plain-language help" data-i18n="beginner">Beginner</button>
+  <button class="btn" id="trainBtn" title="hear an equation and name it" data-i18n="earTraining">Ear training</button>
+  <select id="langSel" title="language" style="max-width:120px"></select>
 </div>
 <main>
   <section class="panel" style="margin-bottom:12px">
@@ -134,7 +137,7 @@
     <p class="tsub" id="trainQ">Which equation is this?</p>
     <div id="trainOpts" class="keys"></div>
     <div class="trow">
-      <button class="btn" id="trainPlay" type="button">▶ play again</button>
+      <button class="btn" id="trainPlay" type="button" data-i18n="playAgain">▶ play again</button>
       <span class="pos" id="trainScore"></span>
     </div>
   </section>
@@ -146,14 +149,14 @@
 
   <section class="panel" style="margin-top:12px">
     <div class="bar">
-      <button class="btn on" id="playBtn">Play</button>
-      <button class="btn" id="stopBtn">Stop</button>
-      <button class="btn" id="wavBtn" title="render the eight bars to a WAV file">Export WAV</button>
-      <button class="btn" id="midiBtn" title="write the notes as a MIDI file">Export MIDI</button>
-      <button class="btn" id="stemsBtn" title="one WAV per track, in a zip">Stems</button>
-      <button class="btn" id="saveBtn" title="save the whole arrangement as a JSON patch">Save patch</button>
-      <button class="btn" id="loadBtn" title="load a patch file">Load patch</button>
-      <button class="btn" id="printBtn" title="print a sheet of the arrangement">Print sheet</button>
+      <button class="btn on" id="playBtn" data-i18n="play">Play</button>
+      <button class="btn" id="stopBtn" data-i18n="stop">Stop</button>
+      <button class="btn" id="wavBtn" title="render the eight bars to a WAV file" data-i18n="exportWav">Export WAV</button>
+      <button class="btn" id="midiBtn" title="write the notes as a MIDI file" data-i18n="exportMidi">Export MIDI</button>
+      <button class="btn" id="stemsBtn" title="one WAV per track, in a zip" data-i18n="stems">Stems</button>
+      <button class="btn" id="saveBtn" title="save the whole arrangement as a JSON patch" data-i18n="savePatch">Save patch</button>
+      <button class="btn" id="loadBtn" title="load a patch file" data-i18n="loadPatch">Load patch</button>
+      <button class="btn" id="printBtn" title="print a sheet of the arrangement" data-i18n="printSheet">Print sheet</button>
       <input type="file" id="patchFile" accept=".json,application/json" hidden>
       <span class="pos" id="pos">stopped</span>
       <span style="flex:1"></span>
@@ -176,6 +179,7 @@
 <script src="js/eq-core.js"></script>
 <script src="js/eq-audio.js"></script>
 <script src="js/eq-export.js"></script>
+<script src="js/eq-strings.js"></script>
 <script src="js/eq-app.js"></script>
 </body>
 </html>

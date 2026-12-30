@@ -35,8 +35,9 @@ Phases run in order; each ends with a check that can fail.
 
 ## P5 — shell and access
 
-- [ ] `web-kit`: theme, storage, EN/HI/GU strings in one file with parity checked
-- [ ] `sw-kit`: offline service worker
+- [x] EN/HI/GU strings in one table, with a parity test (a missing or empty key fails the build)
+- [ ] `web-kit`: theme tokens and storage (scenes and cards still reset on reload)
+- [x] Offline: a service worker caching the app shell, plus a manifest
 - [ ] `code-kit`: syntax highlighting in the equation field
 - [ ] `form-kit` controls in place of hand-built inputs
 - [x] A collapsible maths keyboard: 30 keys (digits, ÷ × + − ( ) ^, π e i x n, sin( cos( tan(
