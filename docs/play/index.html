@@ -121,6 +121,10 @@
       <button class="btn" id="stopBtn">Stop</button>
       <button class="btn" id="wavBtn" title="render the eight bars to a WAV file">Export WAV</button>
       <button class="btn" id="midiBtn" title="write the notes as a MIDI file">Export MIDI</button>
+      <button class="btn" id="stemsBtn" title="one WAV per track, in a zip">Stems</button>
+      <button class="btn" id="saveBtn" title="save the whole arrangement as a JSON patch">Save patch</button>
+      <button class="btn" id="loadBtn" title="load a patch file">Load patch</button>
+      <input type="file" id="patchFile" accept=".json,application/json" hidden>
       <span class="pos" id="pos">stopped</span>
       <span style="flex:1"></span>
       <span class="pos" id="seqInfo"></span>

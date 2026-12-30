@@ -820,10 +820,97 @@
     });
   }
 
+
+  /* ------------------------------------------------------------- patch */
+
+  function snapshot() {
+    return {
+      version: 1,
+      bpm: state.bpm, root: state.root, scale: state.scale, octaves: state.octaves,
+      clamp: state.clamp, swing: state.swing, master: state.master, chordEvery: state.chordEvery,
+      grid: state.grid, scenes: state.scenes, scene: state.scene,
+      tracks: state.tracks.map(function (tr) {
+        return {
+          name: tr.name, expr: tr.expr, map: tr.map, contour: tr.contour, from: tr.from, to: tr.to,
+          steps: tr.steps, mode: tr.mode, voice: tr.voice, gain: tr.gain, pan: tr.pan,
+          harm: tr.harm, sec: tr.sec, auto: tr.auto, autoGain: tr.autoGain, autoPan: tr.autoPan,
+          mask: tr.mask, on: tr.on
+        };
+      })
+    };
+  }
+
+  function applyPatch(raw) {
+    var p = EM.normalisePatch(raw);
+    state.bpm = p.bpm; state.root = p.root; state.scale = p.scale; state.octaves = p.octaves;
+    state.clamp = p.clamp; state.swing = p.swing; state.master = p.master;
+    state.chordEvery = p.chordEvery;
+    state.grid = p.grid;
+    state.scenes = p.scenes.length ? p.scenes : [{ name: "Scene 1", grid: p.grid.map(function (r) { return r.slice(); }) }];
+    state.scene = p.scene;
+    state.tracks = p.tracks.map(function (t) {
+      var tr = makeTrack({ expr: t.expr }, t.name);
+      for (var k in t) if (k !== "name") tr[k] = t[k];
+      tr.seq = null; tr.err = ""; tr.seqId = 0; tr.wave = null; tr.waveId = -1;
+      return tr;
+    });
+    recomputeAll();
+    paintMods();
+    paintTracks();
+    paintSeq();
+    drawRoll();
+  }
+
+  function savePatch() {
+    window.Export.json("equastic-patch.json", snapshot());
+  }
+
+  function loadPatchFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        applyPatch(JSON.parse(String(reader.result)));
+      } catch (err) {
+        alert("That file is not an Equastic patch: " + (err && err.message ? err.message : err));
+      }
+    };
+    reader.onerror = function () { alert("Could not read that file."); };
+    reader.readAsText(file);
+  }
+
+  /* One WAV per track, zipped, so the mix can be finished somewhere else. */
+  function exportStems() {
+    var btn = document.getElementById("stemsBtn");
+    btn.disabled = true;
+    btn.textContent = "Rendering…";
+    var files = [];
+    var chain = Promise.resolve();
+    state.tracks.forEach(function (tr, i) {
+      chain = chain.then(function () {
+        return AU.renderLoop(state, BARS, i).then(function (buf) {
+          files.push({
+            name: "track-" + (i + 1) + ".wav",
+            data: EX.encodeWav([buf.getChannelData(0), buf.getChannelData(1)], buf.sampleRate)
+          });
+        });
+      });
+    });
+    chain.then(function () {
+      window.Export.saveZip("equastic-stems.zip", files);
+      btn.disabled = false;
+      btn.textContent = "Stems";
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = "Stems";
+      alert("Could not render the stems: " + (err && err.message ? err.message : err));
+    });
+  }
+
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.9.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.10.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
@@ -864,6 +951,15 @@
     this.classList.toggle("on", state.beginner);
   });
   document.getElementById("wavBtn").addEventListener("click", exportWav);
+  document.getElementById("stemsBtn").addEventListener("click", exportStems);
+  document.getElementById("saveBtn").addEventListener("click", savePatch);
+  document.getElementById("loadBtn").addEventListener("click", function () {
+    document.getElementById("patchFile").click();
+  });
+  document.getElementById("patchFile").addEventListener("change", function (e) {
+    loadPatchFile(e.target.files && e.target.files[0]);
+    e.target.value = "";
+  });
   document.getElementById("midiBtn").addEventListener("click", exportMidi);
   document.getElementById("playBtn").addEventListener("click", play);
   document.getElementById("stopBtn").addEventListener("click", stop);

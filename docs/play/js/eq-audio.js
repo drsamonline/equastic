@@ -249,7 +249,7 @@
 
   /* Render the whole loop offline: the same scheduling as playback, into an
      OfflineAudioContext, so the WAV is the arrangement and not a recording. */
-  function renderLoop(st, bars) {
+  function renderLoop(st, bars, only) {
     var Ctor = root.OfflineAudioContext || root.webkitOfflineAudioContext;
     if (!Ctor) return Promise.reject(new Error("no OfflineAudioContext in this browser"));
     var sr = 44100;
@@ -269,7 +269,19 @@
     soft.connect(comp);
     comp.connect(off.destination);
 
-    for (var i = 0; i < bars; i++) scheduleBar(st, i, i * bar, bar);
+    var sched = st;
+    if (only != null) {
+      sched = {};
+      for (var key in st) sched[key] = st[key];
+      sched.tracks = st.tracks.map(function (t, idx) {
+        if (idx === only) return t;
+        var copy = {};
+        for (var k in t) copy[k] = t[k];
+        copy.on = false;
+        return copy;
+      });
+    }
+    for (var i = 0; i < bars; i++) scheduleBar(sched, i, i * bar, bar);
 
     return off.startRendering().then(function (buf) {
       T.ctx = saved.ctx;

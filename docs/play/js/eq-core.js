@@ -436,9 +436,91 @@
     return true;
   }
 
+  /* ------------------------------------------------------------ patch */
+
+  var BARS = 8;
+
+  function num(v, dflt) { return (typeof v === "number" && isFinite(v)) ? v : dflt; }
+  function bool(v, dflt) { return typeof v === "boolean" ? v : dflt; }
+  function str(v, dflt) { return typeof v === "string" && v.length ? v : dflt; }
+  function oneOf(v, list, dflt) { return list.indexOf(v) >= 0 ? v : dflt; }
+
+  function cleanGrid(g) {
+    var out = [], r, c;
+    for (r = 0; r < 4; r++) {
+      var row = [];
+      for (c = 0; c < BARS; c++) row.push(g && g[r] && typeof g[r][c] === "boolean" ? g[r][c] : true);
+      out.push(row);
+    }
+    return out;
+  }
+
+  function cleanLane(arr, len, lo, hi, dflt) {
+    if (!Array.isArray(arr)) return null;
+    var out = [];
+    for (var i = 0; i < len; i++) out.push(clamp(num(arr[i], dflt), lo, hi));
+    return out;
+  }
+
+  /* A patch is plain JSON: the whole arrangement in one object. This keeps only
+     the fields the app knows and fills every default, so an old or hand-edited
+     file cannot break the page. */
+  function normalisePatch(p) {
+    if (!p || typeof p !== "object" || typeof p.tracks === "undefined") throw new Error("not an Equastic patch");
+
+    var tracks = [];
+    for (var i = 0; i < 4; i++) {
+      var t = (p.tracks && p.tracks[i]) || {};
+      tracks.push({
+        name: str(t.name, "Track " + (i + 1)),
+        expr: str(t.expr, "sin(x)"),
+        map: oneOf(t.map, ["pitch", "timbre"], "pitch"),
+        contour: oneOf(t.contour, ["real", "imag", "circle", "spiral", "int"], "real"),
+        from: num(t.from, 0),
+        to: num(t.to, 6.2832),
+        steps: clamp(Math.round(num(t.steps, 32)), 2, 64),
+        mode: oneOf(t.mode, ["loop", "track", "oneshot"], "loop"),
+        voice: oneOf(t.voice, ["sine", "saw", "square", "triangle", "fm", "pluck", "timbre"], "sine"),
+        gain: clamp(num(t.gain, 0.75), 0, 1),
+        pan: clamp(num(t.pan, 0), -1, 1),
+        harm: bool(t.harm, true),
+        sec: oneOf(t.sec, ["AB", "A", "B"], "AB"),
+        auto: oneOf(t.auto, ["off", "level", "pan"], "off"),
+        autoGain: cleanLane(t.autoGain, BARS, 0, 1, 1),
+        autoPan: cleanLane(t.autoPan, BARS, -1, 1, 0),
+        mask: Array.isArray(t.mask) ? t.mask.map(function (v) { return v ? 1 : 0; }) : null,
+        on: bool(t.on, true)
+      });
+    }
+
+    var scenes = [];
+    if (Array.isArray(p.scenes)) {
+      for (var s = 0; s < p.scenes.length && s < 12; s++) {
+        scenes.push({ name: str(p.scenes[s] && p.scenes[s].name, "Scene " + (s + 1)), grid: cleanGrid(p.scenes[s] && p.scenes[s].grid) });
+      }
+    }
+
+    return {
+      version: 1,
+      bpm: clamp(num(p.bpm, 96), 40, 200),
+      root: clamp(Math.round(num(p.root, 57)), 0, 127),
+      scale: SCALES[p.scale] ? p.scale : "majorPentatonic",
+      octaves: clamp(Math.round(num(p.octaves, 2)), 1, 4),
+      clamp: clamp(num(p.clamp, 4), 0.5, 64),
+      swing: clamp(num(p.swing, 0), 0, 0.6),
+      master: clamp(num(p.master, 0.8), 0, 1),
+      chordEvery: clamp(Math.round(num(p.chordEvery, 8)), 4, 32),
+      bars: BARS,
+      grid: cleanGrid(p.grid),
+      scenes: scenes,
+      scene: clamp(Math.round(num(p.scene, 0)), 0, Math.max(0, scenes.length - 1)),
+      tracks: tracks
+    };
+  }
+
   return {
     CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
     applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
-    buildSeq: buildSeq, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, clamp: clamp
+    buildSeq: buildSeq, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, clamp: clamp
   };
 }));

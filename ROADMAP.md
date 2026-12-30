@@ -8,9 +8,9 @@ Phases run in order; each ends with a check that can fail.
 | P1 | The equation engine and audio-kit behind it: 12 scales, oscillator voices, Fourier timbre, lookahead transport | done |
 | P2 | Music theory: chords under the melody, the function graph beside the roll | done |
 | P3 | Arrangement: sections, scenes, a pattern editor, per-track automation | done |
-| P4 | Output: WAV and MIDI export, stems, a shareable patch as a link | in progress |
+| P4 | Output: WAV and MIDI export, stems, a patch that saves and loads | done |
 | P5 | Shell and access: theme, EN/HI/GU, offline PWA, form controls, syntax highlighting, a collapsible maths keyboard, a beginner mode | in progress |
-| P6 | Learning: notation staff, a printable sheet, spaced repetition of equations | planned |
+| P6 | Learning: notation staff, a printable sheet, spaced repetition of equations | next |
 | P7 | Packaging: one-file build, Windows EXE and Android APK, gate-kit CI | planned |
 
 ## P2 — music theory
@@ -30,8 +30,8 @@ Phases run in order; each ends with a check that can fail.
 
 - [x] Offline render to WAV (`OfflineAudioContext`), then `Export.blob`
 - [ ] MIDI file from the note list, one track per Equastic track
-- [ ] Stems, one file per track
-- [ ] Patch save and load, versioned the way Eldervale's save system is
+- [x] Stems, one file per track, zipped
+- [x] Patch save and load: one JSON file, cleaned by `normalisePatch` before it is trusted
 
 ## P5 — shell and access
 

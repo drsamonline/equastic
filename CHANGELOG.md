@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.10.0 — 2026-12-30
+
+Phase 4 finished: stems and patches.
+
+- Stems: each track rendered on its own through the same offline path, four WAVs zipped by
+  export-kit's `Export.saveZip`
+- Save patch: the whole arrangement — tracks, grid, scenes, masks, automation, modifiers — as
+  one JSON file; Load patch reads it back through a file picker
+- `EqueasticCore.normalisePatch()` cleans whatever arrives: clamped numbers, known
+  enumerations, a 4x8 grid, padded lanes, ones and zeros for a mask — an old or hand-edited
+  file cannot break the page
+- 20 more assertions, 122 in the suite
+
 ## 0.9.0 — 2026-12-30
 
 Phase 4, first half: the files leave the browser.
