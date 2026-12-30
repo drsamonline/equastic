@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.0 — 2026-12-30
+
+Phase 6, first half: notation and paper.
+
+- a staff view under the piano roll: the selected track's notes on five lines, with stems,
+  ledger lines and accidentals, laid out by `AudioKit.notation.layout` and drawn on canvas
+- Print sheet: a print stylesheet that swaps the interface for a page of the arrangement —
+  tempo, root, scale, and every track with its equation, mode, contour and chord names
+- 4 more assertions in the reuse suite; 126 in all
+
 ## 0.10.0 — 2026-12-30
 
 Phase 4 finished: stems and patches.

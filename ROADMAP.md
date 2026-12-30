@@ -10,7 +10,7 @@ Phases run in order; each ends with a check that can fail.
 | P3 | Arrangement: sections, scenes, a pattern editor, per-track automation | done |
 | P4 | Output: WAV and MIDI export, stems, a patch that saves and loads | done |
 | P5 | Shell and access: theme, EN/HI/GU, offline PWA, form controls, syntax highlighting, a collapsible maths keyboard, a beginner mode | in progress |
-| P6 | Learning: notation staff, a printable sheet, spaced repetition of equations | next |
+| P6 | Learning: notation staff, a printable sheet, spaced repetition of equations | in progress |
 | P7 | Packaging: one-file build, Windows EXE and Android APK, gate-kit CI | planned |
 
 ## P2 — music theory
@@ -46,8 +46,8 @@ Phases run in order; each ends with a check that can fail.
 
 ## P6 — learning
 
-- [ ] Staff notation through `AudioKit.notation.layout`
-- [ ] Printable worksheet through `Print-kit`
+- [x] Staff notation through `AudioKit.notation.layout`, drawn on a canvas under the roll
+- [x] A printable sheet: a print stylesheet (Print-kit itself needs the typst binary, which a browser tab does not have)
 - [ ] `srs-kit` deck: hear the equation, name the function
 
 ## P7 — packaging

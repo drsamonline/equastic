@@ -65,6 +65,7 @@
   .bar .pos{font-variant-numeric:tabular-nums;color:var(--dim);font-size:11px;min-width:110px}
   #graph{height:104px}
   #lane{height:62px}
+  #staff{height:118px}
   canvas{width:100%;height:132px;display:block;border-radius:8px;background:#0e1420;border:1px solid var(--line);margin-top:8px}
   .foot{color:var(--dim);font-size:11px;margin-top:10px;display:flex;gap:12px;flex-wrap:wrap}
   .kbd{font-family:ui-monospace,monospace;color:var(--acc)}
@@ -81,6 +82,17 @@
   .intro code{color:var(--acc)}
   .bhint{display:none;color:var(--acc2);font-size:11px;margin:4px 0 0}
   body.beginner .bhint{display:block}
+  #sheet{display:none}
+  @media print{
+    html,body{background:#fff !important;color:#111}
+    body > *:not(#sheet){display:none !important}
+    #sheet{display:block;padding:24px;font:12pt/1.5 Georgia,serif}
+    #sheet h1{font-size:20pt;margin:0 0 4px}
+    #sheet h2{font-size:12pt;margin:16px 0 2px}
+    #sheet .meta{color:#444;font-size:10pt;margin:2px 0}
+    #sheet code{font-family:ui-monospace,monospace;font-size:10pt}
+    #sheet .shtrack{page-break-inside:avoid;border-top:1px solid #bbb;padding-top:6px;margin-top:10px}
+  }
 </style>
 </head>
 <body>
@@ -124,6 +136,7 @@
       <button class="btn" id="stemsBtn" title="one WAV per track, in a zip">Stems</button>
       <button class="btn" id="saveBtn" title="save the whole arrangement as a JSON patch">Save patch</button>
       <button class="btn" id="loadBtn" title="load a patch file">Load patch</button>
+      <button class="btn" id="printBtn" title="print a sheet of the arrangement">Print sheet</button>
       <input type="file" id="patchFile" accept=".json,application/json" hidden>
       <span class="pos" id="pos">stopped</span>
       <span style="flex:1"></span>
@@ -133,9 +146,11 @@
     <div id="seqGrid"></div>
     <canvas id="graph"></canvas>
     <canvas id="roll"></canvas>
+    <canvas id="staff"></canvas>
     <canvas id="lane"></canvas>
   </section>
 </main>
+<div id="sheet"></div>
 
 
 <script src="vendor/audio-kit.js"></script>

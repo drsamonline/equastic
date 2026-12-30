@@ -31,4 +31,11 @@ var evs = AK.seq.events(pat);
 H.ok("the kit schedules the equation's notes", evs.length > 0 && evs[0].time === 0);
 H.ok("row timing follows the tempo", Math.abs(evs[1].time - (60 / 96) / 4) < 1e-9, evs[1].time);
 
+/* Staff layout: the kit places notes on the staff, the app only draws them. */
+var lay = AK.notation.layout(["C4", "E4", "G4", "C5"], { clef: "treble", spacing: 1 });
+H.ok("the kit lays out a staff", lay.notes.length === 4 && lay.clef === "treble");
+H.ok("higher notes sit higher on the staff", lay.notes[0].step < lay.notes[3].step, lay.notes.map(function (n) { return n.step; }).join(","));
+H.ok("each note keeps its midi number", lay.notes[0].midi === 60 && lay.notes[3].midi === 72);
+H.ok("an accidental is reported", AK.notation.layout(["C#4"], {}).notes[0].accidental === 1);
+
 module.exports = H.done();

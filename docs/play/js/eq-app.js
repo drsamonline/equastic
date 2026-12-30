@@ -521,6 +521,7 @@
 
   function drawRoll() {
     drawGraph();
+    drawStaff();
     drawLane();
     var cv = document.getElementById("roll");
     var tr = state.tracks[state.sel];
@@ -605,6 +606,111 @@
       (chords ? " · " + chords.filter(Boolean).length + " chords" : " · harmony off"),
       10, h - 6
     );
+  }
+
+  /* --------------------------------------------------------- staff view */
+
+  /* The notes on a staff, laid out by audio-kit's notation module: it returns
+     the diatonic step of each note, and this only draws what it returns. */
+  function drawStaff() {
+    var cv = document.getElementById("staff");
+    if (!cv) return;
+    var tr = state.tracks[state.sel];
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth || 600, h = 118;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#0e1420";
+    ctx.fillRect(0, 0, w, h);
+
+    var mid = h / 2;
+    var gap = 8;
+
+    ctx.strokeStyle = "#2a3650";
+    ctx.lineWidth = 1;
+    for (var l = -2; l <= 2; l++) {
+      ctx.beginPath();
+      ctx.moveTo(8, mid + l * gap);
+      ctx.lineTo(w - 8, mid + l * gap);
+      ctx.stroke();
+    }
+
+    var list = tr && tr.seq ? (tr.play || tr.seq.notes) : null;
+    var names = [];
+    if (list) {
+      for (var i = 0; i < list.length; i++) {
+        var n = list[i];
+        if (!n || !n.freq || n.muted) continue;
+        names.push(AK.music.name(midiOf(n.freq)));
+      }
+    }
+
+    ctx.fillStyle = "#8b98b0";
+    ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
+    ctx.fillText("treble", 12, mid - gap * 2 - 6);
+
+    if (!names.length) {
+      ctx.fillText("no notes to write", 60, mid + 3);
+      return;
+    }
+
+    var lay = AK.notation.layout(names, { clef: "treble", spacing: 1 });
+    var padX = 46;
+    var step = Math.max(6, (w - padX - 12) / lay.notes.length);
+
+    for (var k = 0; k < lay.notes.length; k++) {
+      var nn = lay.notes[k];
+      var x = padX + k * step;
+      var y = mid - nn.step * (gap / 2);
+
+      /* ledger lines above and below the staff */
+      ctx.strokeStyle = "#2a3650";
+      if (nn.step > 5) {
+        for (var up = 6; up <= nn.step; up += 2) {
+          ctx.beginPath();
+          ctx.moveTo(x - 7, mid - up * (gap / 2));
+          ctx.lineTo(x + 7, mid - up * (gap / 2));
+          ctx.stroke();
+        }
+      } else if (nn.step < -5) {
+        for (var dn = -6; dn >= nn.step; dn -= 2) {
+          ctx.beginPath();
+          ctx.moveTo(x - 7, mid - dn * (gap / 2));
+          ctx.lineTo(x + 7, mid - dn * (gap / 2));
+          ctx.stroke();
+        }
+      }
+
+      /* the note head */
+      ctx.beginPath();
+      ctx.ellipse(x, y, 4.2, 3, -0.3, 0, Math.PI * 2);
+      ctx.fillStyle = "#5eead4";
+      ctx.fill();
+
+      /* its stem: up below the middle line, down above it */
+      ctx.strokeStyle = "#5eead4";
+      ctx.beginPath();
+      if (nn.step < 0) {
+        ctx.moveTo(x + 4, y);
+        ctx.lineTo(x + 4, y - 22);
+      } else {
+        ctx.moveTo(x - 4, y);
+        ctx.lineTo(x - 4, y + 22);
+      }
+      ctx.stroke();
+
+      if (nn.accidental) {
+        ctx.fillStyle = "#f0abfc";
+        ctx.font = "11px ui-sans-serif,system-ui,sans-serif";
+        ctx.fillText(nn.accidental === 1 ? "♯" : "♭", x - 12, y + 4);
+      }
+    }
+
+    ctx.fillStyle = "#8b98b0";
+    ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
+    ctx.fillText(names.length + " notes · " + (tr ? tr.name : ""), 12, h - 5);
   }
 
   /* --------------------------------------------------------- automation */
@@ -748,6 +854,44 @@
       btn.addEventListener("click", function () { applyPreset(p); });
       host.appendChild(btn);
     });
+  }
+
+  /* -------------------------------------------------------- print sheet */
+
+  function escHtml(t) {
+    return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function chordNames(tr) {
+    var out = [];
+    if (!tr.harmony) return out;
+    for (var i = 0; i < tr.harmony.length; i++) {
+      var c = tr.harmony[i];
+      if (!c) continue;
+      var nm = AK.music.name(state.root + c.root).replace(/-?\d+$/, "");
+      out.push(nm + (c.quality === "major" ? "" : c.quality === "minor" ? "m" : "dim"));
+    }
+    return out;
+  }
+
+  function buildSheet() {
+    var host = document.getElementById("sheet");
+    if (!host) return;
+    var html = "<h1>Equastic sheet</h1>";
+    html += "<p class='meta'>" + state.bpm + " bpm · root " + AK.music.name(state.root) +
+            " · " + EM.SCALES[state.scale].name + " · " + state.octaves + " octaves · " + BARS + " bars</p>";
+    state.tracks.forEach(function (tr) {
+      html += "<div class='shtrack'><h2>" + escHtml(tr.name) + " — <code>" + escHtml(tr.expr) + "</code></h2>";
+      html += "<p class='meta'>" + tr.mode + " · " + (tr.seq ? tr.seq.notes.length : 0) + " steps · " +
+              (tr.map === "timbre" ? "Fourier timbre" : tr.contour + " contour") +
+              (tr.harm ? " · chords: " + (chordNames(tr).join(" ") || "none") : "") + "</p></div>";
+    });
+    host.innerHTML = html;
+  }
+
+  function printSheet() {
+    buildSheet();
+    window.print();
   }
 
   /* ------------------------------------------------------------ export */
@@ -910,7 +1054,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.10.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.11.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
@@ -952,6 +1096,7 @@
   });
   document.getElementById("wavBtn").addEventListener("click", exportWav);
   document.getElementById("stemsBtn").addEventListener("click", exportStems);
+  document.getElementById("printBtn").addEventListener("click", printSheet);
   document.getElementById("saveBtn").addEventListener("click", savePatch);
   document.getElementById("loadBtn").addEventListener("click", function () {
     document.getElementById("patchFile").click();
