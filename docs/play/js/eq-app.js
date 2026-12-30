@@ -856,6 +856,90 @@
     });
   }
 
+  /* --------------------------------------------------------- ear training */
+
+  var deck = {};
+  var quiz = null;
+  var asked = 0, right = 0;
+
+  function presetByName(name) {
+    for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].name === name) return PRESETS[i];
+    return null;
+  }
+
+  function cardFor(name) {
+    if (!deck[name]) deck[name] = window.Srs.newCard({ id: name, front: name });
+    return deck[name];
+  }
+
+  /* Play one preset once, on a track of its own, without touching the arrangement. */
+  function playPresetOnce(p) {
+    var ctx = AU.ensure();
+    var tr = {
+      expr: p.expr, map: p.map || "pitch", contour: p.contour || "real",
+      from: p.from === undefined ? 0 : p.from, to: p.to === undefined ? 6.2832 : p.to,
+      steps: p.steps || 32, loops: 1, voice: p.voice || "sine",
+      gain: 0.85, pan: 0, wave: null, waveId: -1, seqId: 1
+    };
+    tr.seq = EM.buildSeq(tr, {
+      baseHz: baseHz(), scale: state.scale, octaves: state.octaves, clamp: p.clip || state.clamp
+    });
+    var bar = (60 / state.bpm) * 4;
+    var notes = tr.seq.notes;
+    var sd = bar / notes.length;
+    var t0 = ctx.currentTime + 0.12;
+    for (var i = 0; i < notes.length; i++) AU.note(tr, notes[i], t0 + i * sd, sd * 0.9);
+  }
+
+  function renderQuiz() {
+    var host = document.getElementById("trainOpts");
+    host.innerHTML = "";
+    quiz.options.forEach(function (name) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = name;
+      btn.addEventListener("click", function () { answer(name, btn); });
+      host.appendChild(btn);
+    });
+    document.getElementById("trainQ").textContent = "Which equation did you hear?";
+    document.getElementById("trainScore").textContent = right + " of " + asked + " right";
+  }
+
+  function answer(name, btn) {
+    if (!quiz || quiz.done) return;
+    quiz.done = true;
+    asked++;
+    var ok = name === quiz.name;
+    if (ok) right++;
+    var card = cardFor(quiz.name);
+    deck[quiz.name] = window.Srs.review(card, ok ? 4 : 1, Date.now());
+    btn.classList.add(ok ? "right" : "wrong");
+    document.getElementById("trainQ").textContent = ok
+      ? "Yes — " + quiz.name
+      : "It was " + quiz.name;
+    document.getElementById("trainScore").textContent = right + " of " + asked + " right";
+    setTimeout(nextQuestion, 1400);
+  }
+
+  function nextQuestion() {
+    if (document.getElementById("train").hidden) return;
+    var names = PRESETS.map(function (p) { return p.name; });
+    var due = names.filter(function (n) { return window.Srs.isDue(cardFor(n), Date.now()); });
+    var pool = due.length ? due : names;
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+
+    var others = names.filter(function (n) { return n !== pick; });
+    var opts = [pick];
+    while (opts.length < 4 && others.length) {
+      opts.push(others.splice(Math.floor(Math.random() * others.length), 1)[0]);
+    }
+    opts.sort(function () { return Math.random() - 0.5; });
+
+    quiz = { name: pick, options: opts, done: false };
+    renderQuiz();
+    playPresetOnce(presetByName(pick));
+  }
+
   /* -------------------------------------------------------- print sheet */
 
   function escHtml(t) {
@@ -1054,7 +1138,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.11.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.12.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
@@ -1096,6 +1180,15 @@
   });
   document.getElementById("wavBtn").addEventListener("click", exportWav);
   document.getElementById("stemsBtn").addEventListener("click", exportStems);
+  document.getElementById("trainBtn").addEventListener("click", function () {
+    var panel = document.getElementById("train");
+    panel.hidden = !panel.hidden;
+    this.classList.toggle("on", !panel.hidden);
+    if (!panel.hidden) nextQuestion();
+  });
+  document.getElementById("trainPlay").addEventListener("click", function () {
+    if (quiz) playPresetOnce(presetByName(quiz.name));
+  });
   document.getElementById("printBtn").addEventListener("click", printSheet);
   document.getElementById("saveBtn").addEventListener("click", savePatch);
   document.getElementById("loadBtn").addEventListener("click", function () {

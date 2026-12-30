@@ -82,6 +82,12 @@
   .intro code{color:var(--acc)}
   .bhint{display:none;color:var(--acc2);font-size:11px;margin:4px 0 0}
   body.beginner .bhint{display:block}
+  .train{border-color:var(--acc2);margin-bottom:12px}
+  .train h3{margin:0 0 6px;font-size:14px;color:var(--acc2)}
+  .train .tsub{margin:0 0 8px;color:var(--dim);font-size:13px}
+  .train .trow{display:flex;gap:10px;align-items:center;margin-top:10px}
+  .train .keys button.right{border-color:var(--acc);color:var(--acc)}
+  .train .keys button.wrong{border-color:var(--warn);color:var(--warn)}
   #sheet{display:none}
   @media print{
     html,body{background:#fff !important;color:#111}
@@ -104,6 +110,7 @@
 <div class="tools" id="tools">
   <button class="btn" id="keysBtn" title="show the maths keyboard">∑ maths keys</button>
   <button class="btn" id="beginnerBtn" title="plain-language help">Beginner</button>
+  <button class="btn" id="trainBtn" title="hear an equation and name it">Ear training</button>
 </div>
 <main>
   <section class="panel" style="margin-bottom:12px">
@@ -120,6 +127,16 @@
       <li>Tempo and Root note change the whole piece; Scale and Clip change how the numbers become notes.</li>
     </ol>
     <div id="introChips" class="keys"></div>
+  </section>
+
+  <section class="panel train" id="train" hidden>
+    <h3>Ear training</h3>
+    <p class="tsub" id="trainQ">Which equation is this?</p>
+    <div id="trainOpts" class="keys"></div>
+    <div class="trow">
+      <button class="btn" id="trainPlay" type="button">▶ play again</button>
+      <span class="pos" id="trainScore"></span>
+    </div>
   </section>
 
   <div class="cols">
@@ -155,6 +172,7 @@
 
 <script src="vendor/audio-kit.js"></script>
 <script src="vendor/export-kit.js"></script>
+<script src="vendor/srs-kit.js"></script>
 <script src="js/eq-core.js"></script>
 <script src="js/eq-audio.js"></script>
 <script src="js/eq-export.js"></script>

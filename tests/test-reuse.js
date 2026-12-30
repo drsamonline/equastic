@@ -38,4 +38,15 @@ H.ok("higher notes sit higher on the staff", lay.notes[0].step < lay.notes[3].st
 H.ok("each note keeps its midi number", lay.notes[0].midi === 60 && lay.notes[3].midi === 72);
 H.ok("an accidental is reported", AK.notation.layout(["C#4"], {}).notes[0].accidental === 1);
 
+/* Spaced repetition: srs-kit schedules the ear-training cards. */
+var Srs = require("../docs/play/vendor/srs-kit.js");
+var now = 1767225600000;                       // 2026-01-01, a fixed clock
+var card = Srs.newCard({ id: "Sine wave", front: "Sine wave" });
+var good = Srs.review(card, 4, now);
+H.ok("a card reviewed well comes back in a day", good.interval === 1 && good.reps === 1);
+H.ok("it is not due yet, and is due tomorrow", Srs.isDue(good, now) === false && Srs.isDue(good, now + 86400000) === true);
+var lapse = Srs.review(good, 1, now + 86400000);
+H.ok("a lapse lowers the ease and resets the reps", lapse.lapses === 1 && lapse.reps === 0 && lapse.ease < good.ease);
+H.ok("stats count the cards", Srs.stats([good, lapse]).total === 2);
+
 module.exports = H.done();

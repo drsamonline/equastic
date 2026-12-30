@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.0 — 2026-12-30
+
+Phase 6 finished: the ear-training deck.
+
+- Ear training: a question plays one preset and offers four names; the answer is scored and
+  scheduled by srs-kit's SM-2 (a right answer comes back tomorrow, a lapse sooner)
+- the deck is the preset list itself, so every equation in the library is a card
+- `vendor/srs-kit.js` 0.2.0; 4 more assertions, 130 in the suite
+
 ## 0.11.0 — 2026-12-30
 
 Phase 6, first half: notation and paper.
