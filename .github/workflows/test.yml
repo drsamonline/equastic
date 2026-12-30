@@ -18,3 +18,4 @@ jobs:
         with:
           node-version: "20"
       - run: node test-node.js
+      - run: node tools/build.mjs

@@ -1,0 +1,4387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Equastic · equation music</title>
+<meta name="theme-color" content="#0e1420">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="description" content="An equation becomes a melody, a timbre or a whole track, and a sequencer places it.">
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#131926; --panel2:#1a2233; --line:#26324a;
+    --txt:#e6ecf5; --dim:#8b98b0; --acc:#5eead4; --acc2:#f0abfc; --warn:#fca5a5;
+  }
+  [data-theme="light"]{
+    --bg:#eef2f8; --panel:#ffffff; --panel2:#f4f7fb; --line:#d3dcea;
+    --txt:#12202f; --dim:#5b6b80; --acc:#0d9488; --acc2:#a21caf; --warn:#b91c1c;
+  }
+  [data-theme="light"] .cell{background:#e3e9f2;border-color:#cbd5e1}
+  [data-theme="light"] .cell.on{background:linear-gradient(180deg,#2dd4bf,#0d9488);border-color:#0d9488}
+  [data-theme="light"] .preset{background:#f4f7fb}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--txt);
+    font:13px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  h1{font-size:15px;margin:0;letter-spacing:.02em}
+  h1 span{color:var(--acc)}
+  header{display:flex;align-items:baseline;gap:14px;padding:14px 18px 10px;flex-wrap:wrap}
+  header .sub{color:var(--dim);font-size:12px}
+  header .stamp{margin-left:auto;color:var(--dim);font-size:11px;font-variant-numeric:tabular-nums}
+  main{padding:0 18px 28px;max-width:1240px;margin:0 auto}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 16px;margin-bottom:12px}
+  .ctl{display:flex;flex-direction:column;gap:3px}
+  .ctl label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+  .ctl .val{color:var(--acc);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--acc);height:18px}
+  select,input[type=text]{background:var(--panel2);color:var(--txt);border:1px solid var(--line);
+    border-radius:6px;padding:4px 6px;font:inherit;width:100%}
+  input[type=text]{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  select{font-size:11px}
+  .cols{display:grid;grid-template-columns:230px 1fr;gap:12px;align-items:start}
+  @media (max-width:820px){.cols{grid-template-columns:1fr}.lib{order:2;max-height:none}#tracks{order:1}}
+  .lib{max-height:520px;overflow:auto}
+  .lib h2,.tracks h2{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
+  .lib .cat{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc2);margin:10px 0 4px}
+  .preset{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);
+    color:var(--txt);border-radius:6px;padding:5px 7px;margin-bottom:4px;cursor:pointer;font-size:11.5px}
+  .preset:hover{border-color:var(--acc);color:var(--acc)}
+  .preset small{color:var(--dim);display:block;font-family:ui-monospace,monospace;font-size:10px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .track{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:8px}
+  .track.sel{border-color:var(--acc);box-shadow:0 0 0 1px rgba(94,234,212,.25) inset}
+  .track .top{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+  .track .name{font-weight:600;font-size:12px}
+  .track .tag{font-size:10px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:1px 7px}
+  .track .err{color:var(--warn);font-size:11px;font-family:ui-monospace,monospace;margin-top:4px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin-top:6px}
+  .grid2 .ctl label{font-size:9px}
+  .btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;
+    padding:4px 9px;cursor:pointer;font:inherit;font-size:11px}
+  .btn:hover{border-color:var(--acc);color:var(--acc)}
+  .btn.on{background:var(--acc);color:#04120f;border-color:var(--acc);font-weight:600}
+  .btn.warn{border-color:#5b3a3a}
+  .scenes{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+  .seq{display:grid;grid-template-columns:130px repeat(8,1fr);gap:3px;margin-top:4px}
+  .seq .h{font-size:9px;color:var(--dim);text-align:center}
+  .seq .rname{font-size:11px;color:var(--dim);display:flex;align-items:center;gap:5px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cell{height:20px;border-radius:4px;background:#1b2334;border:1px solid #222c42;cursor:pointer}
+  .cell.on{background:linear-gradient(180deg,#2dd4bf,#0d9488);border-color:#2dd4bf}
+  .cell.cur{outline:2px solid var(--acc2);outline-offset:-1px}
+  .cell.mute{opacity:.25}
+  .bar{display:flex;gap:8px;align-items:center;margin:10px 0 4px;flex-wrap:wrap}
+  .bar .pos{font-variant-numeric:tabular-nums;color:var(--dim);font-size:11px;min-width:110px}
+  #graph{height:104px}
+  #lane{height:62px}
+  #staff{height:118px}
+  canvas{width:100%;height:132px;display:block;border-radius:8px;background:#0e1420;border:1px solid var(--line);margin-top:8px}
+  .foot{color:var(--dim);font-size:11px;margin-top:10px;display:flex;gap:12px;flex-wrap:wrap}
+  .kbd{font-family:ui-monospace,monospace;color:var(--acc)}
+
+  .hint{color:var(--dim);font-size:11px;margin-bottom:6px}
+  .eqwrap{position:relative}
+  .eqwrap .hl{position:absolute;inset:0;margin:0;padding:4px 6px;border-radius:6px;
+    background:var(--panel2);font:12px ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.45;
+    white-space:pre;overflow:hidden;pointer-events:none;color:var(--txt)}
+  .eqwrap input[type=text]{position:relative;background:transparent;color:transparent;caret-color:var(--acc)}
+  .eqwrap input[type=text]::selection{background:rgba(94,234,212,.28)}
+  .hl .n{color:#7dd3fc}
+  .hl .f{color:#5eead4}
+  .hl .c{color:#f0abfc}
+  .hl .v{color:#fbbf24}
+  .hl .o{color:#94a3b8}
+  .tools{display:flex;gap:8px;padding:0 18px 10px;max-width:1240px;margin:0 auto}
+  .keys{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+  .keys button{min-width:40px;padding:6px 9px;border-radius:7px;background:var(--panel2);
+    border:1px solid var(--line);color:var(--txt);font:13px ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer}
+  .keys button:hover{border-color:var(--acc);color:var(--acc)}
+  .intro{border-color:var(--acc);margin-bottom:12px}
+  .intro h3{margin:0 0 6px;font-size:14px;color:var(--acc)}
+  .intro ol{margin:0 0 10px 18px;padding:0;color:var(--dim);font-size:13px}
+  .intro code{color:var(--acc)}
+  .bhint{display:none;color:var(--acc2);font-size:11px;margin:4px 0 0}
+  body.beginner .bhint{display:block}
+  .train{border-color:var(--acc2);margin-bottom:12px}
+  .train h3{margin:0 0 6px;font-size:14px;color:var(--acc2)}
+  .train .tsub{margin:0 0 8px;color:var(--dim);font-size:13px}
+  .train .trow{display:flex;gap:10px;align-items:center;margin-top:10px}
+  .train .keys button.right{border-color:var(--acc);color:var(--acc)}
+  .train .keys button.wrong{border-color:var(--warn);color:var(--warn)}
+  #sheet{display:none}
+  @media print{
+    html,body{background:#fff !important;color:#111}
+    body > *:not(#sheet){display:none !important}
+    #sheet{display:block;padding:24px;font:12pt/1.5 Georgia,serif}
+    #sheet h1{font-size:20pt;margin:0 0 4px}
+    #sheet h2{font-size:12pt;margin:16px 0 2px}
+    #sheet .meta{color:#444;font-size:10pt;margin:2px 0}
+    #sheet code{font-family:ui-monospace,monospace;font-size:10pt}
+    #sheet .shtrack{page-break-inside:avoid;border-top:1px solid #bbb;padding-top:6px;margin-top:10px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Equa<span>stic</span></h1>
+  <span class="sub">an equation becomes a melody, a timbre or a whole track — then the sequencer places it</span>
+  <span class="stamp" id="stamp"></span>
+</header>
+<div class="tools" id="tools">
+  <button class="btn" id="keysBtn" title="show the maths keyboard" data-i18n="mathsKeys">∑ maths keys</button>
+  <button class="btn" id="beginnerBtn" title="plain-language help" data-i18n="beginner">Beginner</button>
+  <button class="btn" id="trainBtn" title="hear an equation and name it" data-i18n="earTraining">Ear training</button>
+  <button class="btn" id="themeBtn" title="switch between the dark and light interface">Light theme</button>
+  <select id="langSel" title="language" style="max-width:120px"></select>
+</div>
+<main>
+  <section class="panel" style="margin-bottom:12px">
+    <div class="mods" id="mods"></div>
+    <div id="keys" class="keys" hidden></div>
+  </section>
+
+  <section class="panel intro" id="intro" hidden>
+    <h3>How to use it</h3>
+    <ol>
+      <li>Pick an equation from the list on the left — or type one, like <code>sin(x)</code> or <code>tan(x)</code>.</li>
+      <li>Press <strong>Play</strong>. The equation becomes the notes; the eight boxes are the bars it plays in.</li>
+      <li>Click a note in the piano roll to silence it, or click a box to turn a track off for that bar.</li>
+      <li>Tempo and Root note change the whole piece; Scale and Clip change how the numbers become notes.</li>
+    </ol>
+    <div id="introChips" class="keys"></div>
+  </section>
+
+  <section class="panel train" id="train" hidden>
+    <h3>Ear training</h3>
+    <p class="tsub" id="trainQ">Which equation is this?</p>
+    <div id="trainOpts" class="keys"></div>
+    <div class="trow">
+      <button class="btn" id="trainPlay" type="button" data-i18n="playAgain">▶ play again</button>
+      <span class="pos" id="trainScore"></span>
+    </div>
+  </section>
+
+  <div class="cols">
+    <aside class="panel lib" id="library"></aside>
+    <section id="tracks"></section>
+  </div>
+
+  <section class="panel" style="margin-top:12px">
+    <div class="bar">
+      <button class="btn on" id="playBtn" data-i18n="play">Play</button>
+      <button class="btn" id="stopBtn" data-i18n="stop">Stop</button>
+      <button class="btn" id="wavBtn" title="render the eight bars to a WAV file" data-i18n="exportWav">Export WAV</button>
+      <button class="btn" id="midiBtn" title="write the notes as a MIDI file" data-i18n="exportMidi">Export MIDI</button>
+      <button class="btn" id="stemsBtn" title="one WAV per track, in a zip" data-i18n="stems">Stems</button>
+      <button class="btn" id="saveBtn" title="save the whole arrangement as a JSON patch" data-i18n="savePatch">Save patch</button>
+      <button class="btn" id="loadBtn" title="load a patch file" data-i18n="loadPatch">Load patch</button>
+      <button class="btn" id="printBtn" title="print a sheet of the arrangement" data-i18n="printSheet">Print sheet</button>
+      <button class="btn" id="resetBtn" title="forget everything saved in this browser">Reset</button>
+      <input type="file" id="patchFile" accept=".json,application/json" hidden>
+      <span class="pos" id="pos">stopped</span>
+      <span style="flex:1"></span>
+      <span class="pos" id="seqInfo"></span>
+    </div>
+    <div id="scenes" class="scenes"></div>
+    <div id="seqGrid"></div>
+    <canvas id="graph"></canvas>
+    <canvas id="roll"></canvas>
+    <canvas id="staff"></canvas>
+    <canvas id="lane"></canvas>
+  </section>
+</main>
+<div id="sheet"></div>
+
+
+<script>
+/* vendor/audio-kit.js */
+/* audio-kit — synthesis, theory, patterns and notation. Zero dependencies.
+ *
+ * WebAudio synthesis (oscillator, ADSR, filter, noise, mixer), music theory
+ * (notes, intervals, scales, chords, transposition), a pattern sequencer, a
+ * notation layout, data sonification and honest mastering helpers. No audio
+ * assets — everything is generated in code or stored as pattern data.
+ *
+ * THE RULE: game music is PATTERNS, NOT FILES. A Forge game ships as one file with
+ * no assets; a pattern is a few KB of data and plays through WebAudio.
+ *
+ * Audio must not autoplay: the browser starts it on a user gesture. Every node
+ * here is created from a context you pass in, on that gesture.
+ *
+ * PolyForm Noncommercial 1.0.0. (c) 2026 Dr Sohil Momin.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.AudioKit = factory();
+}(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var A = { version: "1.2.0" };
+
+  /* ============================================================ theory */
+
+  var LETTERS = "CDEFGAB";
+  var SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+  var Music = {};
+  A.music = Music;
+
+  Music.freq = function (midi) { return 440 * Math.pow(2, (midi - 69) / 12); };
+
+  Music.parse = function (name) {
+    var m = /^([A-Ga-g])([#b]?)(-?\d+)$/.exec(String(name).trim());
+    if (!m) return null;
+    var letter = m[1].toUpperCase();
+    var acc = m[2] === "#" ? 1 : (m[2] === "b" ? -1 : 0);
+    var oct = parseInt(m[3], 10);
+    var midi = 12 * (oct + 1) + SEMI[letter] + acc;
+    return { name: letter + m[2] + oct, letter: letter, accidental: acc, octave: oct, midi: midi, freq: Music.freq(midi) };
+  };
+
+  Music.midi = function (name) { var p = Music.parse(name); return p ? p.midi : null; };
+  Music.name = function (midi) {
+    var names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    return names[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+  };
+  Music.transpose = function (x, semitones) {
+    var midi = (typeof x === "string") ? Music.midi(x) : x;
+    return midi + semitones;
+  };
+  Music.interval = function (a, b) {
+    var x = (typeof a === "string") ? Music.midi(a) : a, y = (typeof b === "string") ? Music.midi(b) : b;
+    return y - x;
+  };
+
+  Music.scales = {
+    major: [0, 2, 4, 5, 7, 9, 11],
+    naturalMinor: [0, 2, 3, 5, 7, 8, 10],
+    harmonicMinor: [0, 2, 3, 5, 7, 8, 11],
+    melodicMinor: [0, 2, 3, 5, 7, 9, 11],
+    dorian: [0, 2, 3, 5, 7, 9, 10],
+    phrygian: [0, 1, 3, 5, 7, 8, 10],
+    lydian: [0, 2, 4, 6, 7, 9, 11],
+    mixolydian: [0, 2, 4, 5, 7, 9, 10],
+    majorPentatonic: [0, 2, 4, 7, 9],
+    minorPentatonic: [0, 3, 5, 7, 10],
+    blues: [0, 3, 5, 6, 7, 10],
+    wholeTone: [0, 2, 4, 6, 8, 10]
+  };
+  Music.scale = function (root, name) {
+    var iv = Music.scales[name] || Music.scales.major;
+    var r = (typeof root === "string") ? Music.midi(root) : root;
+    return iv.map(function (s) { return r + s; });
+  };
+
+  Music.chords = {
+    major: [0, 4, 7], minor: [0, 3, 7], dim: [0, 3, 6], aug: [0, 4, 8],
+    sus2: [0, 2, 7], sus4: [0, 5, 7], maj7: [0, 4, 7, 11], min7: [0, 3, 7, 10],
+    dom7: [0, 4, 7, 10], dim7: [0, 3, 6, 9], add9: [0, 4, 7, 14]
+  };
+  Music.chord = function (root, quality) {
+    var iv = Music.chords[quality] || Music.chords.major;
+    var r = (typeof root === "string") ? Music.midi(root) : root;
+    return iv.map(function (s) { return r + s; });
+  };
+
+  /* the diatonic step of a note, for placing it on a staff (letter + 7*octave) */
+  Music.step = function (p) { return LETTERS.indexOf(p.letter) + 7 * p.octave; };
+
+  /* ============================================================= synth */
+
+  var Synth = {};
+  A.synth = Synth;
+
+  // Nothing above Nyquist: harmonics that cross it fold back as aliasing,
+  // which is what "static" usually is. Ask before you add partials.
+  Synth.harmonics = function (sampleRate, freq, wanted) {
+    var limit = (sampleRate || 44100) * 0.45;
+    return Math.max(1, Math.min(wanted, Math.floor(limit / Math.max(20, freq))));
+  };
+
+  // A master safety curve: unity at low level, soft knee near full scale.
+  // tanh, not a clamp — a clamp is a corner, and a corner is a click.
+  Synth.softClipCurve = function (size) {
+    var n = size || 2048;
+    var curve = new Float32Array(n);
+    for (var i = 0; i < n; i++) {
+      var x = (i / (n - 1)) * 2 - 1;
+      curve[i] = Math.tanh(x);
+    }
+    return curve;
+  };
+
+  Synth.softClip = function (ctx, oversample) {
+    var ws = ctx.createWaveShaper();
+    ws.curve = Synth.softClipCurve(2048);
+    if (oversample) ws.oversample = "2x";
+    return ws;
+  };
+
+  /* The ADSR gain at time t, for a note held `dur` seconds. A pure function, so
+     the envelope's SHAPE can be tested with no audio context. */
+  Synth.adsr = function (env, t, dur) {
+    env = env || {};
+    var a = env.a == null ? 0.01 : env.a;
+    var d = env.d == null ? 0.10 : env.d;
+    var s = env.s == null ? 0.70 : env.s;
+    var r = env.r == null ? 0.20 : env.r;
+    if (t < 0) return 0;
+    if (a > 0 && t < a) return t / a;                                  // attack
+    if (d > 0 && t < a + d) return 1 - (1 - s) * ((t - a) / d);        // decay
+    if (t < dur) return s;                                             // sustain
+    if (r > 0 && t < dur + r) return s * (1 - (t - dur) / r);          // release
+    return 0;
+  };
+
+  /* Schedule that envelope on a gain node, from `t0`, for `dur` seconds. */
+  Synth.applyAdsr = function (gain, t0, dur, env) {
+    env = env || {};
+    var a = env.a == null ? 0.01 : env.a, d = env.d == null ? 0.10 : env.d;
+    var s = env.s == null ? 0.70 : env.s, r = env.r == null ? 0.20 : env.r;
+    var g = gain.gain;
+    g.cancelScheduledValues(t0);
+    g.setValueAtTime(0.0001, t0);
+    g.linearRampToValueAtTime(1, t0 + a);
+    g.linearRampToValueAtTime(s, t0 + a + d);
+    g.setValueAtTime(s, t0 + Math.max(a + d, dur));
+    g.linearRampToValueAtTime(0.0001, t0 + Math.max(a + d, dur) + r);
+    return gain;
+  };
+
+  /* An oscillator voice: osc -> [filter] -> gain -> dest. Everything from the
+     context you pass in; nothing starts until you call .start(t). */
+  Synth.voice = function (ctx, opts) {
+    opts = opts || {};
+    var osc = ctx.createOscillator();
+    osc.type = opts.type || "sine";
+    osc.frequency.value = opts.freq || 440;
+    var gain = ctx.createGain();
+    gain.gain.value = 0;
+    var tail = osc;
+    if (opts.filter) {
+      var f = ctx.createBiquadFilter();
+      f.type = opts.filter;
+      f.frequency.value = opts.cutoff || 1200;
+      f.Q.value = opts.q || 1;
+      osc.connect(f); tail = f;
+    }
+    tail.connect(gain);
+    gain.connect(opts.dest || ctx.destination);
+    return {
+      osc: osc, gain: gain,
+      start: function (t) { osc.start(t || 0); return this; },
+      stop: function (t) { osc.stop(t || 0); return this; },
+      play: function (t0, dur, env) { Synth.applyAdsr(gain, t0 || 0, dur || 0.5, env); this.start(t0); this.stop((t0 || 0) + (dur || 0.5) + (env && env.r != null ? env.r : 0.2)); return this; }
+    };
+  };
+
+  /* A noise source (white noise buffer, looping). */
+  Synth.noise = function (ctx, seconds, rng) {
+    var rate = ctx.sampleRate || 44100;
+    var len = Math.max(1, Math.floor(rate * (seconds || 1)));
+    var buf = ctx.createBuffer(1, len, rate);
+    var d = buf.getChannelData(0);
+    var r = rng || Math.random;
+    for (var i = 0; i < len; i++) d[i] = r() * 2 - 1;
+    var src = ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    return src;
+  };
+
+  /* A small mixer: a master gain and named channel gains. */
+  Synth.mixer = function (ctx, opts) {
+    opts = opts || {};
+    var master = ctx.createGain();
+    master.gain.value = opts.master == null ? 0.8 : opts.master;
+    master.connect(ctx.destination);
+    var channels = {};
+    return {
+      master: master,
+      channel: function (name, vol) {
+        var g = ctx.createGain();
+        g.gain.value = vol == null ? 1 : vol;
+        g.connect(master);
+        channels[name] = g;
+        return g;
+      },
+      set: function (name, vol) { if (channels[name]) channels[name].gain.value = vol; return this; },
+      channels: function () { return Object.keys(channels); }
+    };
+  };
+
+  /* ============================================================== seq */
+
+  var Seq = {};
+  A.seq = Seq;
+
+  /* A pattern: rows of cells across channels, a note name (or null/"."/"").
+     Played at bpm with rowsPerBeat rows to the beat. A few KB, not megabytes. */
+  Seq.pattern = function (rows, opts) {
+    opts = opts || {};
+    return {
+      name: opts.name || "pattern",
+      bpm: opts.bpm || 120,
+      rowsPerBeat: opts.rowsPerBeat || 4,
+      rows: rows.map(function (r) { return Array.isArray(r) ? r.slice() : [r]; })
+    };
+  };
+
+  /* Flatten a pattern to timed events. Pure arithmetic — the beats a note lands
+     on, with no audio context — so scheduling can be tested. */
+  Seq.events = function (pattern, opts) {
+    opts = opts || {};
+    var rowsPerBeat = pattern.rowsPerBeat || 4;
+    var spb = 60 / (pattern.bpm || 120);        // seconds per beat
+    var rowDur = spb / rowsPerBeat;             // seconds per row
+    var out = [];
+    pattern.rows.forEach(function (row, r) {
+      row.forEach(function (cell, ch) {
+        if (cell == null || cell === "" || cell === ".") return;
+        var p = Music.parse(cell);
+        if (!p) return;
+        out.push({ row: r, channel: ch, note: cell, midi: p.midi, freq: p.freq, beat: r / rowsPerBeat, time: r * rowDur, dur: rowDur });
+      });
+    });
+    return out;
+  };
+
+  /* Schedule the events through WebAudio from a start time. */
+  Seq.play = function (ctx, pattern, opts) {
+    opts = opts || {};
+    var t0 = opts.at == null ? ctx.currentTime : opts.at;
+    var dest = opts.dest || ctx.destination;
+    var voices = [];
+    Seq.events(pattern, opts).forEach(function (e) {
+      var v = Synth.voice(ctx, { type: opts.type || "square", freq: e.freq, dest: dest, filter: opts.filter, cutoff: opts.cutoff });
+      v.play(t0 + e.time, e.dur * (opts.hold == null ? 0.9 : opts.hold), opts.env);
+      voices.push(v);
+    });
+    return voices;
+  };
+
+  /* ========================================================= notation */
+
+  var Notation = {};
+  A.notation = Notation;
+
+  /* Lay notes out on a staff. y is in staff steps from the clef's middle line
+     (negative is up the page), so a renderer only multiplies by its own spacing. */
+  Notation.layout = function (notes, opts) {
+    opts = opts || {};
+    var clef = opts.clef || "treble";
+    var ref = Music.step(Music.parse(clef === "bass" ? "D3" : "B4"));
+    var spacing = opts.spacing == null ? 20 : opts.spacing;
+    var out = notes.map(function (n, i) {
+      var p = (typeof n === "string") ? Music.parse(n) : n;
+      var step = Music.step(p) - ref;
+      return { index: i, x: i * spacing, step: step, y: -step, midi: p.midi, letter: p.letter, octave: p.octave, accidental: p.accidental };
+    });
+    return { clef: clef, notes: out, width: notes.length * spacing, middleLine: ref };
+  };
+
+  /* ============================================================ sonify */
+  /* Map bytes to sound — the binary of any file, played. (Reference:
+     MaxAlyokhin/binary-synth, MIT.) */
+  A.sonify = function (bytes, opts) {
+    opts = opts || {};
+    var base = opts.base == null ? 57 : opts.base;   // A3
+    var range = opts.range == null ? 36 : opts.range;
+    var step = opts.step == null ? 0.1 : opts.step;
+    var arr = (bytes && bytes.length != null) ? Array.prototype.slice.call(bytes) : [];
+    return arr.map(function (b, i) {
+      var semi = Math.round((b / 255) * range);
+      return { index: i, byte: b, midi: base + semi, freq: Music.freq(base + semi), time: i * step, dur: step };
+    });
+  };
+
+  /* =========================================================== master */
+  /* Honest mastering HELPERS: a loudness measure, a match gain and a peak
+     limiter. This is a MATCHING AID, not a replacement for an engineer.
+     (Technique only; reference sergree/matchering, GPL-3.0.) */
+  A.master = {
+    rms: function (samples) {
+      var s = 0;
+      for (var i = 0; i < samples.length; i++) s += samples[i] * samples[i];
+      return samples.length ? Math.sqrt(s / samples.length) : 0;
+    },
+    peak: function (samples) {
+      var m = 0;
+      for (var i = 0; i < samples.length; i++) { var v = Math.abs(samples[i]); if (v > m) m = v; }
+      return m;
+    },
+    matchGain: function (source, reference) {
+      var rs = A.master.rms(source), rr = A.master.rms(reference);
+      return rs > 0 ? rr / rs : 1;
+    },
+    limit: function (samples, ceiling) {
+      ceiling = ceiling == null ? 0.98 : ceiling;
+      var out = new Float32Array(samples.length);
+      for (var i = 0; i < samples.length; i++) out[i] = Math.max(-ceiling, Math.min(ceiling, samples[i]));
+      return out;
+    }
+  };
+
+
+  /* ============================================================== time */
+  /* Deterministic time and randomness. Every generative feature in an
+   * offline app should be reproducible from a seed — that is what makes a
+   * shareable link honest. */
+
+  var Time = {};
+  A.time = Time;
+
+  // mulberry32: small, fast, good enough, and identical everywhere.
+  Time.seeded = function (seed) {
+    var s = (typeof seed === "number" ? seed : hash(seed)) >>> 0;
+    function next() {
+      s = (s + 0x6d2b79f5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    var api = {
+      float: next,
+      int: function (n) { return Math.floor(next() * n); },
+      range: function (a, b) { return a + next() * (b - a); },
+      pick: function (arr) { return arr[Math.floor(next() * arr.length)]; },
+      chance: function (p) { return next() < p; },
+      // a fork is stable per label, so changing one track cannot shift another
+      fork: function (label) { return Time.seeded(hash(String(seed) + "|" + label)); },
+    };
+    return api;
+  };
+
+  function hash(str) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  }
+  Time.hash = hash;
+
+  // A tempo map: [{ beat, bpm }, ...]. Everything that converts beats to
+  // seconds goes through secondsAt, so rubato and ritardando stay coherent.
+  Time.map = function (segments, base) {
+    var clean = (segments || []).map(function (s) {
+      return { beat: Math.max(0, s.beat), bpm: clampBpm(s.bpm) };
+    }).sort(function (a, b) { return a.beat - b.beat; });
+    if (!clean.length || clean[0].beat > 0) clean.unshift({ beat: 0, bpm: clampBpm(base || 100) });
+
+    var starts = [0];
+    for (var i = 1; i < clean.length; i++) {
+      starts[i] = starts[i - 1] + (clean[i].beat - clean[i - 1].beat) * 60 / clean[i - 1].bpm;
+    }
+
+    function find(arr, value) {
+      var lo = 0, hi = arr.length - 1;
+      while (lo < hi) {
+        var mid = (lo + hi + 1) >> 1;
+        if (arr[mid] <= value) lo = mid; else hi = mid - 1;
+      }
+      return lo;
+    }
+
+    return {
+      segments: clean,
+      secondsAt: function (beat) {
+        var b = Math.max(0, beat);
+        var i = find(clean.map(function (s) { return s.beat; }), b);
+        return starts[i] + (b - clean[i].beat) * 60 / clean[i].bpm;
+      },
+      beatAt: function (sec) {
+        var s = Math.max(0, sec);
+        var i = find(starts, s);
+        return clean[i].beat + (s - starts[i]) * clean[i].bpm / 60;
+      },
+      bpmAt: function (beat) {
+        var b = Math.max(0, beat), bpm = clean[0].bpm;
+        for (var j = 0; j < clean.length; j++) if (clean[j].beat <= b) bpm = clean[j].bpm;
+        return bpm;
+      },
+      min: Math.min.apply(null, clean.map(function (s) { return s.bpm; })),
+      max: Math.max.apply(null, clean.map(function (s) { return s.bpm; })),
+    };
+  };
+
+  function clampBpm(bpm) { return Math.max(20, Math.min(500, Math.round(bpm * 100) / 100)); }
+
+  // How much a human drifts off the grid, in seconds, at a given tempo.
+  Time.humane = function (rng, bpm) {
+    var beatSec = 60 / (bpm || 100);
+    var scale = Math.max(0.0015, Math.min(0.012, beatSec * 0.02));
+    return (rng.float() * 2 - 1) * scale;
+  };
+
+  /* ========================================================= scheduling */
+  /* A lookahead scheduler with a watchdog. setInterval jitters when the main
+   * thread is busy, and a throttled tab stops it entirely — the watchdog is
+   * what stops a song from simply ending halfway through. */
+
+  A.sched = function (ctx, opts) {
+    var o = opts || {};
+    var horizon = o.horizon || 0.2;
+    var interval = o.interval || 0.025;
+    var onTick = o.onTick;
+    var onLate = o.onLate || null;
+    var timer = null, watchdog = null, last = 0, running = false;
+
+    function tick() {
+      if (!running) return;
+      last = Date.now();
+      onTick(ctx.currentTime, horizon, onLate);
+    }
+
+    return {
+      start: function () {
+        if (running) return;
+        running = true;
+        last = Date.now();
+        timer = setInterval(tick, interval * 1000);
+        watchdog = setInterval(function () {
+          if (running && Date.now() - last > 700) tick();
+        }, 500);
+        tick();
+      },
+      stop: function () {
+        running = false;
+        if (timer) clearInterval(timer);
+        if (watchdog) clearInterval(watchdog);
+        timer = watchdog = null;
+      },
+      get running() { return running; },
+    };
+  };
+
+  /* ============================================================ textures */
+  /* Beds for ambient work: filtered noise with a slow LFO and sparse events.
+   * Same idea as a full ambient mixer, small enough to live in a kit. */
+
+  var TEXTURES = {
+    rain:     { level: 0.5,  lp: 5200, hp: 420, events: 6,  decay: 0.09 },
+    wind:     { level: 0.55, lp: 1400, hp: 120, lfo: [0.07, 900] },
+    fire:     { level: 0.4,  lp: 2200, hp: 90,  events: 14, decay: 0.06 },
+    vinyl:    { level: 0.32, lp: 9000, hp: 700, events: 3,  decay: 0.05 },
+    ocean:    { level: 0.6,  lp: 900,  hp: 60,  lfo: [0.045, 600] },
+    stream:   { level: 0.45, lp: 4200, hp: 500, lfo: [0.3, 300] },
+    hum:      { level: 0.3,  lp: 300,  hp: 40 },
+  };
+  A.textures = TEXTURES;
+
+  A.texture = function (ctx, dest, o) {
+    var spec = TEXTURES[o.kind] || TEXTURES.rain;
+    var when = o.when || ctx.currentTime;
+    var dur = Math.max(0.5, o.dur || 8);
+    var rng = Time.seeded(o.seed || 1);
+
+    var out = ctx.createGain();
+    out.gain.value = 0;
+    out.connect(dest);
+
+    var src = ctx.createBufferSource();
+    src.buffer = o.noise || A.synth.noiseBuffer(ctx, 3);
+    src.loop = true;
+
+    var lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = spec.lp;
+    var hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = spec.hp;
+    src.connect(lp); lp.connect(hp); hp.connect(out);
+
+    var peak = Math.max(0.01, spec.level * (o.level == null ? 1 : o.level));
+    var attack = Math.min(2.5, Math.max(0.4, dur * 0.2));
+    var release = Math.min(2.5, Math.max(0.6, dur * 0.25));
+    out.gain.setValueAtTime(0, when);
+    out.gain.linearRampToValueAtTime(peak, when + attack);
+    out.gain.setValueAtTime(peak, Math.max(when + attack, when + dur - release));
+    out.gain.linearRampToValueAtTime(0, when + dur);
+
+    if (spec.lfo) {
+      var lfo = ctx.createOscillator();
+      var depth = ctx.createGain();
+      lfo.frequency.value = spec.lfo[0];
+      depth.gain.value = spec.lfo[1];
+      lfo.connect(depth); depth.connect(lp.frequency);
+      lfo.start(when); lfo.stop(when + dur + 0.1);
+    }
+
+    if (spec.events) {
+      for (var i = 0; i < spec.events; i++) {
+        var at = when + 0.3 + rng.float() * Math.max(0.1, dur - 0.6);
+        var g = ctx.createGain();
+        var bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 1200 + rng.float() * 3600;
+        bp.Q.value = 2 + rng.float() * 4;
+        g.gain.setValueAtTime(0, at);
+        g.gain.linearRampToValueAtTime(peak * (0.5 + rng.float() * 0.8), at + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + spec.decay + rng.float() * 0.12);
+        var tickSrc = ctx.createBufferSource();
+        tickSrc.buffer = o.noise || A.synth.noiseBuffer(ctx, 0.2);
+        tickSrc.connect(bp); bp.connect(g); g.connect(out);
+        tickSrc.start(at); tickSrc.stop(at + 0.3);
+      }
+    }
+
+    src.start(when);
+    src.stop(when + dur + 0.2);
+    return out;
+  };
+
+  /* ============================================================ voices */
+  /* Polyphony for a game, not for a song. Two hundred bullets, forty footsteps
+     and a boss roar in the same second is normal in a game and impossible in
+     WebAudio: every voice is an oscillator pair, the mix clips, and the tab
+     stutters on the frame that spawned them.
+
+     Four rules, each one a sound that went wrong:
+
+     1. THE SAME SOUND WITHIN `minGap` DOES NOT RESTART. Thirty bullets leaving the
+        gun in one frame are one shot sound, not thirty summed 6 dB louder.
+     2. A VOICE NEVER STEALS ONE OF EQUAL OR HIGHER PRIORITY. Music and dialogue
+        outrank footsteps, so a step is refused rather than cutting the line the
+        player is listening to. Equal priority is refused too — stealing an equal
+        voice makes the two alternate at frame rate, which is a stutter, not a mix.
+     3. WHEN THE POOL IS FULL THE OLDEST LOWEST-PRIORITY VOICE GOES, and the caller
+        is told which one so it can stop that oscillator. Silence is not an option:
+        a slot that is never reclaimed is a sound the game can never play again.
+     4. TIME IS PASSED IN, NEVER READ. `request({ time })` and `expire(now)` take the
+        game's own clock, so the allocation is deterministic in a test and identical
+        in a replay. `Date.now()` inside an audio mixer is a desync.
+
+     A voice that is never released is reclaimed by `expire(now)` once its `duration`
+     has passed — the leak where every death cry permanently eats a slot. */
+
+  A.voices = function (opts) {
+    opts = opts || {};
+    var limit = opts.limit > 0 ? opts.limit | 0 : 24;
+    var minGap = opts.minGap >= 0 ? opts.minGap : 0.03;
+    var slots = [];
+    var stolen = 0, coalesced = 0, refused = 0, played = 0;
+
+    function live() {
+      var out = [], i;
+      for (i = 0; i < slots.length; i++) if (slots[i]) out.push(i);
+      return out;
+    }
+
+    return {
+      limit: limit,
+      /* Ask for a voice. `{ name, priority, time, duration }`; priority is higher =
+         more important (music 10, boss 8, weapon 5, footstep 1). */
+      request: function (req) {
+        req = req || {};
+        var name = req.name == null ? "sfx" : String(req.name);
+        var priority = req.priority == null ? 5 : req.priority;
+        var time = req.time || 0;
+        var i, v;
+
+        for (i = 0; i < slots.length; i++) {          // rule 1
+          v = slots[i];
+          if (!v || v.name !== name) continue;
+          if (time - v.time < minGap) {
+            coalesced++;
+            return { ok: false, reason: "coalesced", slot: i };
+          }
+        }
+
+        if (live().length < limit) {
+          for (i = 0; i < slots.length; i++) if (!slots[i]) break;
+          slots[i] = { name: name, priority: priority, time: time, ends: time + (req.duration || 0) };
+          played++;
+          return { ok: true, slot: i, stolen: null };
+        }
+
+        var victim = -1;                               // rule 3
+        for (i = 0; i < slots.length; i++) {
+          v = slots[i];
+          if (!v) continue;
+          if (victim < 0) { victim = i; continue; }
+          var w = slots[victim];
+          if (v.priority < w.priority || (v.priority === w.priority && v.time < w.time)) victim = i;
+        }
+        var old = slots[victim];
+        if (old && old.priority >= priority) {         // rule 2
+          refused++;
+          return { ok: false, reason: "priority", slot: -1 };
+        }
+        stolen++;
+        played++;
+        slots[victim] = { name: name, priority: priority, time: time, ends: time + (req.duration || 0) };
+        return { ok: true, slot: victim, stolen: old ? old.name : null };
+      },
+      /** Free a slot the moment its sound is over. */
+      release: function (slot) {
+        if (slot >= 0 && slot < slots.length) slots[slot] = null;
+        return this;
+      },
+      /** Reclaim every voice whose duration has run out by `now`. */
+      expire: function (now) {
+        var n = 0, i;
+        for (i = 0; i < slots.length; i++) {
+          if (slots[i] && slots[i].ends > 0 && now >= slots[i].ends) { slots[i] = null; n++; }
+        }
+        return n;
+      },
+      setLimit: function (n) {
+        if (n > 0) {
+          limit = n | 0;
+          this.limit = limit;
+          if (slots.length > limit) slots.length = limit;
+        }
+        return this;
+      },
+      setGap: function (s) { if (s >= 0) minGap = s; return this; },
+      active: function () { return live().length; },
+      /* What was refused and why, so a mix is tuned from evidence. */
+      stats: function () {
+        return { limit: limit, active: live().length, played: played, stolen: stolen, coalesced: coalesced, refused: refused };
+      }
+    };
+  };
+
+  return A;
+}));
+
+</script>
+<script>
+/* vendor/export-kit.js */
+/* export-kit — get bytes and files off the device, in the browser.
+ * One file. No build step. No CDN. No dependencies. Works from file:// and Pages.
+ * PolyForm Noncommercial 1.0.0. (c) 2026 Dr Sohil Momin.
+ *
+ * Exposes window.Export with: save, text, json, csv, blob, zip, saveZip,
+ * crc32, toBytes, blobUrl, revoke.
+ *
+ * The gap it fills: web-kit's `csv.download` writes CSV text only, and
+ * `compress-kit` is gzip/deflate (not an archive writer). Every app was
+ * re-implementing Blob -> createObjectURL -> <a download>, and one hand-wrote a
+ * ZIP. This is that code, once.
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.Export = api;
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var VERSION = "2.0.0";
+
+  /* ---------- normalise anything to a Uint8Array ---------- */
+  function toBytes(data) {
+    if (data == null) return new Uint8Array(0);
+    if (data instanceof Uint8Array) return data;
+    if (typeof ArrayBuffer !== "undefined" && data instanceof ArrayBuffer) return new Uint8Array(data);
+    if (typeof ArrayBuffer !== "undefined" && ArrayBuffer.isView && ArrayBuffer.isView(data))
+      return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+    if (typeof data === "string") return utf8Encode(data);
+    throw new TypeError("export-kit: cannot convert " + (typeof data) + " to bytes");
+  }
+
+  /* ---------- UTF-8 (no TextEncoder dependency) ---------- */
+  function utf8Encode(str) {
+    if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(str);
+    var out = [], i, c;
+    for (i = 0; i < str.length; i++) {
+      c = str.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) { out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f)); }
+      else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+        var c2 = str.charCodeAt(++i);
+        c = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+        out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      } else { out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f)); }
+    }
+    return new Uint8Array(out);
+  }
+
+  /* ---------- CRC-32 (IEEE 802.3) — required by the ZIP writer ---------- */
+  var CRC_TABLE = (function () {
+    var t = new Uint32Array(256), c, n, k;
+    for (n = 0; n < 256; n++) {
+      c = n;
+      for (k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(data) {
+    var bytes = toBytes(data), c = 0xffffffff, i;
+    for (i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  /* ---------- byte writer ---------- */
+  function ByteWriter() { this.chunks = []; this.len = 0; }
+  ByteWriter.prototype.u16 = function (v) { this.chunks.push([v & 0xff, (v >>> 8) & 0xff]); this.len += 2; return this; };
+  ByteWriter.prototype.u32 = function (v) {
+    this.chunks.push([v & 0xff, (v >>> 8) & 0xff, (v >>> 16) & 0xff, (v >>> 24) & 0xff]); this.len += 4; return this;
+  };
+  ByteWriter.prototype.bytes = function (b) { this.chunks.push(b); this.len += b.length; return this; };
+  ByteWriter.prototype.done = function () {
+    var out = new Uint8Array(this.len), off = 0, i, j, ch;
+    for (i = 0; i < this.chunks.length; i++) {
+      ch = this.chunks[i];
+      if (ch instanceof Uint8Array) { out.set(ch, off); off += ch.length; }
+      else for (j = 0; j < ch.length; j++) out[off++] = ch[j];
+    }
+    return out;
+  };
+
+  /* ---------- DOS date/time ---------- */
+  function dosTime(d) {
+    return ((d.getHours() & 0x1f) << 11) | ((d.getMinutes() & 0x3f) << 5) | ((d.getSeconds() / 2) & 0x1f);
+  }
+  function dosDate(d) {
+    return (((d.getFullYear() - 1980) & 0x7f) << 9) | (((d.getMonth() + 1) & 0x0f) << 5) | (d.getDate() & 0x1f);
+  }
+
+  /* ---------- store-only (method 0) ZIP writer ---------- */
+  /* files: [{ name, data (string|Uint8Array|ArrayBuffer), date? }] -> Uint8Array */
+  function zip(files) {
+    files = files || [];
+    var w = new ByteWriter(), central = [], offset = 0, now = new Date(), i;
+
+    for (i = 0; i < files.length; i++) {
+      var f = files[i];
+      var name = utf8Encode(f.name || ("file" + i));
+      var data = toBytes(f.data);
+      var crc = crc32(data);
+      var when = f.date || now;
+      var t = dosTime(when), dt = dosDate(when);
+
+      var local = new ByteWriter();
+      local.u32(0x04034b50).u16(20).u16(0x0800).u16(0)   // sig, version, UTF-8 flag, method=store
+        .u16(t).u16(dt).u32(crc).u32(data.length).u32(data.length)
+        .u16(name.length).u16(0).bytes(name).bytes(data);
+      var lh = local.done();
+      w.bytes(lh);
+      central.push({ name: name, crc: crc, size: data.length, t: t, dt: dt, offset: offset });
+      offset += lh.length;
+    }
+
+    var cdStart = offset, cdSize = 0;
+    for (i = 0; i < central.length; i++) {
+      var e = central[i];
+      var c = new ByteWriter();
+      c.u32(0x02014b50).u16(20).u16(20).u16(0x0800).u16(0)
+        .u16(e.t).u16(e.dt).u32(e.crc).u32(e.size).u32(e.size)
+        .u16(e.name.length).u16(0).u16(0).u16(0).u16(0).u32(0).u32(e.offset).bytes(e.name);
+      var ch = c.done();
+      w.bytes(ch); cdSize += ch.length;
+    }
+
+    var eocd = new ByteWriter();
+    eocd.u32(0x06054b50).u16(0).u16(0).u16(central.length).u16(central.length)
+      .u32(cdSize).u32(cdStart).u16(0);
+    w.bytes(eocd.done());
+    return w.done();
+  }
+
+  /* ---------- browser save (Blob -> object URL -> <a download>) ---------- */
+  function isBrowser() {
+    return typeof document !== "undefined" && typeof Blob !== "undefined";
+  }
+  function blobUrl(blob) {
+    if (typeof URL === "undefined" || !URL.createObjectURL) throw new Error("export-kit: URL.createObjectURL unavailable");
+    return URL.createObjectURL(blob);
+  }
+  function revoke(url) {
+    try { if (typeof URL !== "undefined" && URL.revokeObjectURL) URL.revokeObjectURL(url); } catch (e) {}
+  }
+  function toBlob(data, mime) {
+    if (typeof Blob === "undefined") throw new Error("export-kit: Blob unavailable in this environment");
+    if (data instanceof Blob) return data;
+    return new Blob([toBytes(data)], { type: mime || "application/octet-stream" });
+  }
+  function save(filename, data, mime) {
+    if (!isBrowser()) throw new Error("export-kit: save() needs a browser (no document/Blob here)");
+    var blob = toBlob(data, mime);
+    var url = blobUrl(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename || "download";
+    a.rel = "noopener";
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { revoke(url); }, 1000);
+    return blob;
+  }
+
+  /* ---------- typed convenience ---------- */
+  function text(name, str, mime) { return save(name, str, mime || "text/plain;charset=utf-8"); }
+  function json(name, obj, pretty) { return save(name, JSON.stringify(obj, null, pretty === false ? 0 : 2), "application/json"); }
+  function csv(name, csvText) { return save(name, csvText, "text/csv;charset=utf-8"); }
+  function blob(name, data, mime) { return save(name, data, mime || "application/octet-stream"); }
+  function saveZip(name, files) { return save(name, zip(files), "application/zip"); }
+
+/* ---------------------------------------------------------------------------
+ * A small dataframe over an array of plain objects.
+ *
+ * export-kit already parses and writes CSV, but had nothing to do with the rows
+ * afterwards, so every data-heavy app hand-rolled the same loops: group these rows,
+ * total that column, sort by this. danfojs is the reference (a pandas-like library),
+ * but it is large and we are zero-dependency, so this is only the small useful core.
+ *
+ *   df(rows)
+ *     .filter(pred)          .sortBy(key, dir)     .groupBy(key)
+ *     .sum(key) .count() .mean(key) .min(key) .max(key)
+ *     .select(keys)          .unique(key)
+ *     .toCSV()               df.fromCSV(text)
+ *
+ * A NOTE ON NUMBERS, learned the hard way elsewhere in this system: our own data
+ * does not always have the shape a name suggests. `releases` turned out to be a URL,
+ * not a count. So every numeric function here SKIPS a value it cannot read rather
+ * than producing NaN - a total of NaN is worse than a total that quietly omits a
+ * value, and far worse than a crash nobody expected. `sum()` also reports how many
+ * values it used, so an omission is visible rather than silent.
+ * ------------------------------------------------------------------------- */
+
+function _num(v) {
+  if (typeof v === "number") return isFinite(v) ? v : null;
+  if (typeof v === "string" && v.trim() !== "") {
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  return null;
+}
+
+function _cmp(a, b) {
+  if (a === b) return 0;
+  if (a == null) return 1;                 // missing sorts last, in both directions
+  if (b == null) return -1;
+  if (typeof a === "number" && typeof b === "number") return a < b ? -1 : 1;
+  var as = String(a), bs = String(b);
+  return as < bs ? -1 : (as > bs ? 1 : 0);
+}
+
+function df(rows) {
+  if (!Array.isArray(rows)) rows = [];
+  var self = { rows: rows.slice() };
+
+  self.filter = function (pred) { return df(self.rows.filter(pred)); };
+
+  // STABLE by construction, not by relying on the engine: equal elements keep the
+  // order they came in with, which is what makes a second sort meaningful.
+  self.sortBy = function (key, dir) {
+    var sign = (dir === "desc" || dir === -1) ? -1 : 1;
+    var idx = self.rows.map(function (r, i) { return [r, i]; });
+    idx.sort(function (x, y) {
+      var c = _cmp(x[0] ? x[0][key] : null, y[0] ? y[0][key] : null) * sign;
+      return c !== 0 ? c : x[1] - y[1];
+    });
+    return df(idx.map(function (p) { return p[0]; }));
+  };
+
+  self.groupBy = function (key) {
+    var out = {}, order = [];
+    self.rows.forEach(function (r) {
+      var k = r ? r[key] : undefined;
+      var ks = String(k);
+      if (!Object.prototype.hasOwnProperty.call(out, ks)) { out[ks] = []; order.push(ks); }
+      out[ks].push(r);
+    });
+    var g = { keys: order, groups: out };
+    g.get = function (k) { return df(out[String(k)] || []); };
+    return g;
+  };
+
+  // { value, used, skipped } - an omission is REPORTED, never silent
+  self.sum = function (key) {
+    var t = 0, used = 0, skipped = 0;
+    self.rows.forEach(function (r) {
+      var n = _num(r ? r[key] : null);
+      if (n === null) { if (r && r[key] !== undefined && r[key] !== null && r[key] !== "") skipped++; return; }
+      t += n; used++;
+    });
+    return { value: t, used: used, skipped: skipped };
+  };
+
+  self.mean = function (key) {
+    var s = self.sum(key);
+    return { value: s.used ? s.value / s.used : 0, used: s.used, skipped: s.skipped };
+  };
+
+  function extreme(key, pick) {
+    var best = null, used = 0;
+    self.rows.forEach(function (r) {
+      var n = _num(r ? r[key] : null);
+      if (n === null) return;
+      used++;
+      if (best === null || pick(n, best)) best = n;
+    });
+    return { value: best, used: used };
+  }
+  self.min = function (key) { return extreme(key, function (n, b) { return n < b; }); };
+  self.max = function (key) { return extreme(key, function (n, b) { return n > b; }); };
+
+  self.count = function () { return self.rows.length; };
+
+  self.select = function (keys) {
+    return df(self.rows.map(function (r) {
+      var o = {};
+      keys.forEach(function (k) { o[k] = r ? r[k] : undefined; });
+      return o;
+    }));
+  };
+
+  self.unique = function (key) {
+    var seen = {}, out = [];
+    self.rows.forEach(function (r) {
+      var v = r ? r[key] : undefined;
+      var ks = String(v);
+      if (!Object.prototype.hasOwnProperty.call(seen, ks)) { seen[ks] = 1; out.push(v); }
+    });
+    return out;
+  };
+
+  // THE SPEC SAID to reuse export-kit's existing CSV code. There was nothing to reuse:
+  // the kit's `csv(name, csvText)` DOWNLOADS a csv, it does not serialise rows. So the
+  // other half of the round-trip had to be written - which is the honest reason this
+  // function is here rather than a call to something that already existed.
+  self.toCSV = function () { return _toCSV(self.rows); };
+
+  self.first = function (n) { return df(self.rows.slice(0, n === undefined ? 1 : n)); };
+  self.last = function (n) { return df(self.rows.slice(-(n === undefined ? 1 : n))); };
+
+  return self;
+}
+
+// CSV injection guard. Excel and Sheets treat a cell starting with = + - @ (or a
+// leading TAB/CR) as a FORMULA, so a value like `=cmd|'/c calc'!A0` becomes an
+// executable cell when the CSV is opened. Prefix it with an apostrophe so it stays
+// text - but leave a NUMBER alone, so "-5" does not become "'-5".
+// The apps had this guard before the kit did; folded back here, and made
+// number-aware, which the apps' version was not.
+function csvSafe(s) {
+  return (/^[=+\-@\t\r]/.test(s) && !/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s)) ? "'" + s : s;
+}
+
+// An RFC4180 writer - the inverse of the reader below, and the half that did not exist.
+// A field is quoted only when it must be (a comma, a quote, a newline), quotes are
+// doubled, and the header is the union of the keys in first-seen order so two rows with
+// different shapes do not silently lose a column.
+function _toCSV(rows) {
+  if (!rows || !rows.length) return "";
+  var head = [], seen = {};
+  rows.forEach(function (r) {
+    if (!r) return;
+    Object.keys(r).forEach(function (k) {
+      if (!Object.prototype.hasOwnProperty.call(seen, k)) { seen[k] = 1; head.push(k); }
+    });
+  });
+  function cell(v) {
+    if (v === undefined || v === null) return "";
+    var s = csvSafe(String(v));
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  var out = [head.map(cell).join(",")];
+  rows.forEach(function (r) {
+    out.push(head.map(function (h) { return cell(r ? r[h] : ""); }).join(","));
+  });
+  return out.join("\r\n") + "\r\n";
+}
+
+
+// A small RFC4180 reader. export-kit could WRITE csv and not read it, so the
+// round-trip the spec asks for had no other half.
+df.fromCSV = function (text) {
+  text = String(text == null ? "" : text).replace(/^\uFEFF/, "");
+  var rows = [], row = [], field = "", q = false, i = 0;
+  while (i < text.length) {
+    var c = text[i];
+    if (q) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+        q = false; i++; continue;
+      }
+      field += c; i++; continue;
+    }
+    if (c === '"') { q = true; i++; continue; }
+    if (c === ",") { row.push(field); field = ""; i++; continue; }
+    if (c === "\r") { i++; continue; }
+    if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; i++; continue; }
+    field += c; i++;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  if (!rows.length) return df([]);
+  var head = rows.shift().map(function (h) { return h.trim(); });
+  return df(rows.filter(function (r) { return r.length > 1 || (r[0] || "") !== ""; })
+    .map(function (r) {
+      var o = {};
+      head.forEach(function (h, j) { o[h] = r[j] === undefined ? "" : r[j]; });
+      return o;
+    }));
+};
+
+/* ------------------------------------------------------------------------- */
+
+
+
+
+  /* =====================================================================
+   * Compression, merged in from compress-kit on 2026-11-12.
+   *
+   * compress-kit was gzip/deflate over the platform's Compression Streams, and this kit
+   * wrote a STORE-ONLY zip because it had no compressor — an archive with no compression in
+   * it, in a kit whose whole job is getting files off the device. The compressor lives here
+   * now: `zipCompressed` writes method 8, and every name compress-kit exported is exported
+   * from here too.
+   * ===================================================================== */
+
+  var G = typeof globalThis !== "undefined" ? globalThis : self;
+  var _enc = typeof TextEncoder !== "undefined" ? new TextEncoder() : null;
+  var _dec = typeof TextDecoder !== "undefined" ? new TextDecoder() : null;
+
+  function compressionAvailable() {
+    return typeof G.CompressionStream !== "undefined" &&
+           typeof G.DecompressionStream !== "undefined";
+  }
+
+  function transform(bytes, format, kind) {
+    if (!compressionAvailable()) {
+      return Promise.reject(new Error("export-kit compression needs Compression Streams (a modern browser or Node 18+)"));
+    }
+    var stream = (kind === "compress")
+      ? new G.CompressionStream(format)
+      : new G.DecompressionStream(format);
+    var writer = stream.writable.getWriter();
+    var reader = stream.readable.getReader();
+    var chunks = [], total = 0;
+    var done = writer.write(bytes).then(function () { return writer.close(); });
+    return new Promise(function (resolve, reject) {
+      done.catch(reject);
+      (function pump() {
+        reader.read().then(function (r) {
+          if (r.done) {
+            var out = new Uint8Array(total), off = 0, i;
+            for (i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].length; }
+            resolve(out);
+          } else {
+            chunks.push(r.value); total += r.value.length; pump();
+          }
+        }, reject);
+      })();
+    });
+  }
+
+  function gzip(b) { return transform(b, "gzip", "compress"); }
+  function gunzip(b) { return transform(b, "gzip", "decompress"); }
+  function deflate(b) { return transform(b, "deflate", "compress"); }
+  function inflate(b) { return transform(b, "deflate", "decompress"); }
+  function deflateRaw(b) { return transform(b, "deflate-raw", "compress"); }
+  function inflateRaw(b) { return transform(b, "deflate-raw", "decompress"); }
+
+  function compressString(text, format) {
+    var bytes = _enc ? _enc.encode(text)
+      : Uint8Array.from(unescape(encodeURIComponent(text)), function (c) { return c.charCodeAt(0); });
+    return transform(bytes, format || "gzip", "compress").then(function (b) { return toBase64(b); });
+  }
+  function decompressString(b64, format) {
+    return transform(fromBase64(b64), format || "gzip", "decompress").then(function (b) {
+      return _dec ? _dec.decode(b) : decodeURIComponent(escape(String.fromCharCode.apply(null, b)));
+    });
+  }
+  function toBase64(b) {
+    var s = "", i;
+    for (i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return (typeof btoa !== "undefined") ? btoa(s) : Buffer.from(b).toString("base64");
+  }
+  function fromBase64(str) {
+    if (typeof atob !== "undefined") {
+      var bin = atob(str), a = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+      return a;
+    }
+    return new Uint8Array(Buffer.from(str, "base64"));
+  }
+  function compressionRatio(original, compressed) { return original ? (compressed / original) : 0; }
+  function human(n) {
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+    return (n / 1048576).toFixed(1) + " MB";
+  }
+
+  /**
+   * A ZIP that compresses (method 8). Async, because deflate is.
+   * Each entry keeps whichever of stored/deflated is smaller, so a tiny file never grows.
+   * Without Compression Streams it falls back to the store-only zip() above.
+   */
+  function zipCompressed(files) {
+    files = files || [];
+    if (!compressionAvailable()) return Promise.resolve(zip(files));
+    return Promise.all(files.map(function (f, i) {
+      var data = toBytes(f.data);
+      return transform(data, "deflate-raw", "compress").then(function (deflated) {
+        var useDeflate = deflated.length < data.length;
+        return {
+          name: f.name || ("file" + i),
+          date: f.date,
+          method: useDeflate ? 8 : 0,
+          payload: useDeflate ? deflated : data,
+          stored: data
+        };
+      });
+    })).then(function (entries) {
+      var w = new ByteWriter(), central = [], offset = 0, now = new Date(), i;
+      for (i = 0; i < entries.length; i++) {
+        var e = entries[i];
+        var name = utf8Encode(e.name);
+        var crc = crc32(e.stored);
+        var when = e.date || now;
+        var t = dosTime(when), dt = dosDate(when);
+        var local = new ByteWriter();
+        local.u32(0x04034b50).u16(20).u16(0x0800).u16(e.method)
+          .u16(t).u16(dt).u32(crc).u32(e.payload.length).u32(e.stored.length)
+          .u16(name.length).u16(0).bytes(name).bytes(e.payload);
+        var lh = local.done();
+        w.bytes(lh);
+        central.push({ name: name, crc: crc, size: e.payload.length, raw: e.stored.length,
+                       method: e.method, t: t, dt: dt, offset: offset });
+        offset += lh.length;
+      }
+      var cdStart = offset, cdSize = 0;
+      for (i = 0; i < central.length; i++) {
+        var c = central[i], ce = new ByteWriter();
+        ce.u32(0x02014b50).u16(20).u16(20).u16(0x0800).u16(c.method)
+          .u16(c.t).u16(c.dt).u32(c.crc).u32(c.size).u32(c.raw)
+          .u16(c.name.length).u16(0).u16(0).u16(0).u16(0).u32(0).u32(c.offset).bytes(c.name);
+        var cb = ce.done();
+        w.bytes(cb); cdSize += cb.length;
+      }
+      var end = new ByteWriter();
+      end.u32(0x06054b50).u16(0).u16(0).u16(central.length).u16(central.length)
+         .u32(cdSize).u32(cdStart).u16(0);
+      w.bytes(end.done());
+      return w.done();
+    });
+  }
+
+  function saveZipCompressed(name, files) {
+    return zipCompressed(files).then(function (bytes) { return save(name, bytes, "application/zip"); });
+  }
+
+  return {
+    version: VERSION, df: df, fromCSV: df.fromCSV,
+    csvSafe: csvSafe,
+    save: save, text: text, json: json, csv: csv, blob: blob,
+    zip: zip, saveZip: saveZip,
+    zipCompressed: zipCompressed, saveZipCompressed: saveZipCompressed,
+    gzip: gzip, gunzip: gunzip, deflate: deflate, inflate: inflate,
+    deflateRaw: deflateRaw, inflateRaw: inflateRaw,
+    compressString: compressString, decompressString: decompressString,
+    compressionAvailable: compressionAvailable,
+    toBase64: toBase64, fromBase64: fromBase64,
+    compressionRatio: compressionRatio, human: human,
+    crc32: crc32, toBytes: toBytes, utf8Encode: utf8Encode,
+    blobUrl: blobUrl, revoke: revoke
+  };
+});
+
+</script>
+<script>
+/* vendor/srs-kit.js */
+/* srs-kit — spaced repetition (SM-2). Zero dependencies.
+ *
+ * The shared scheduling behind every study/companion app: given a card and how
+ * well it was recalled, decide when to show it again.
+ *
+ *   var c = Srs.newCard();
+ *   c = Srs.review(c, 5, Date.now());   // recalled easily
+ *   c = Srs.review(c, 2, Date.now());   // forgot -> resets
+ *
+ * PolyForm Noncommercial 1.0.0. (c) 2026 Dr Sohil Momin.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.Srs = factory();
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+  var S = { version: "0.2.0" };
+  var DAY = 86400000;
+
+  /* The two numbers SM-2 hardcodes are 1 and 6 - but a scheduler that cannot
+     change them is wrong for anyone whose cadence is not "tomorrow, then in six
+     days". conqueror-os had made all of these configurable; folded back here, and
+     every one is OPT-IN so an existing caller keeps the old behaviour exactly. */
+  S.DEFAULTS = { firstInterval: 1, secondInterval: 6, lapseInterval: 1, dailyCap: 0 };
+
+  function pick(a, b, d) { return a == null ? (b == null ? d : b) : a; }
+
+  S.newCard = function (extra) {
+    var c = { ease: 2.5, interval: 0, reps: 0, lapses: 0, due: 0, last: 0 };
+    if (extra) for (var k in extra) c[k] = extra[k];
+    return c;
+  };
+
+  /* quality 0..5 (SM-2). <3 is a lapse and resets the interval.
+     opts (all optional): firstInterval, secondInterval, lapseInterval. Each may
+     also live on the card, so a deck can carry its own cadence. */
+  S.review = function (card, quality, now, opts) {
+    now = now == null ? Date.now() : now;
+    opts = opts || {};
+    var first = Math.max(1, pick(opts.firstInterval, card.firstInterval, S.DEFAULTS.firstInterval));
+    var second = Math.max(1, pick(opts.secondInterval, card.secondInterval, S.DEFAULTS.secondInterval));
+    var lapseIvl = Math.max(0, pick(opts.lapseInterval, card.lapseInterval, S.DEFAULTS.lapseInterval));
+    var q = Math.max(0, Math.min(5, quality | 0));
+    var ease = card.ease || 2.5;
+    var interval = card.interval || 0;
+    var reps = card.reps || 0;
+    var lapses = card.lapses || 0;
+
+    if (q < 3) {
+      reps = 0;
+      lapses += 1;
+      interval = lapseIvl;                // default 1: see it again tomorrow
+    } else {
+      reps += 1;
+      interval = reps === 1 ? first : reps === 2 ? second : Math.round(interval * ease);
+    }
+    ease = ease + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
+    if (ease < 1.3) ease = 1.3;
+
+    return { ease: Math.round(ease * 1000) / 1000, interval: interval, reps: reps, lapses: lapses,
+             last: now, due: now + interval * DAY };
+  };
+
+  S.isDue = function (card, now) { now = now == null ? Date.now() : now; return (card.due || 0) <= now; };
+  /* The due queue, optionally CAPPED for the day (opts.cap, 0 = no cap). A cap is
+     what stops a backlog turning a daily review into a wall. (From conqueror-os.) */
+  S.dueCards = function (cards, now, opts) {
+    // Most overdue first. The queue used to be the storage order, so a card due
+    // today came before one thirty days overdue, and a cap took whichever cards
+    // happened to be first in the array rather than the ones most in need of the
+    // session.
+    var due = (cards || []).filter(function (c) { return S.isDue(c, now); })
+      .sort(function (a, b) { return (a.due || 0) - (b.due || 0); });
+    var cap = pick(opts && opts.cap, null, S.DEFAULTS.dailyCap);
+    return cap > 0 ? due.slice(0, cap) : due;
+  };
+
+  S.stats = function (cards, now) {
+    now = now == null ? Date.now() : now;
+    var out = { total: (cards || []).length, due: 0, young: 0, mature: 0, lapses: 0 };
+    (cards || []).forEach(function (c) {
+      if (S.isDue(c, now)) out.due++;
+      if ((c.interval || 0) >= 21) out.mature++; else out.young++;
+      out.lapses += c.lapses || 0;
+    });
+    return out;
+  };
+
+  return S;
+});
+
+</script>
+<script>
+/* vendor/web-kit.js */
+/* web-kit — the shared offline-first runtime for drsamonline apps.
+ * One file. No build step. No CDN. Works from file:// and GitHub Pages.
+ * PolyForm Noncommercial 1.0.0. (c) 2026 Dr Sohil Momin.
+ *
+ * Exposes window.Loom with: storage, i18n, csv, theme, a11y, pwa, seo, ui, screen.
+ */
+(function (root) {
+  "use strict";
+  var VERSION = "1.1.0";
+  var Loom = { version: VERSION };
+
+  /* ---------- storage (localStorage + a tiny IndexedDB wrapper) ---------- */
+  Loom.storage = (function () {
+    var PREFIX = "loom:";
+    function key(k) { return PREFIX + k; }
+    function idb(dbName, store) {
+      return new Promise(function (res, rej) {
+        var req = indexedDB.open(dbName, 1);
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains(store)) db.createObjectStore(store);
+        };
+        req.onsuccess = function () { res(req.result); };
+        req.onerror = function () { rej(req.error); };
+      });
+    }
+    function tx(dbName, store, mode, fn) {
+      return idb(dbName, store).then(function (db) {
+        return new Promise(function (res, rej) {
+          var t = db.transaction(store, mode);
+          var out = fn(t.objectStore(store));
+          t.oncomplete = function () { res(out && out.result); };
+          t.onerror = function () { rej(t.error); };
+        });
+      });
+    }
+    return {
+      get: function (name, fallback) {
+        try { var v = localStorage.getItem(key(name)); return v == null ? fallback : JSON.parse(v); }
+        catch (e) { return fallback; }
+      },
+      set: function (name, value) {
+        try { localStorage.setItem(key(name), JSON.stringify(value)); return true; }
+        catch (e) { return false; }
+      },
+      remove: function (name) { try { localStorage.removeItem(key(name)); } catch (e) {} },
+      clear: function () {
+        try {
+          Object.keys(localStorage).filter(function (x) { return x.indexOf(PREFIX) === 0; })
+            .forEach(function (x) { localStorage.removeItem(x); });
+        } catch (e) {}
+      },
+      put: function (db, store, k, v) { return tx(db, store, "readwrite", function (s) { return s.put(v, k); }); },
+      getItem: function (db, store, k) { return tx(db, store, "readonly", function (s) { return s.get(k); }); },
+      all: function (db, store) { return tx(db, store, "readonly", function (s) { return s.getAll(); }); },
+
+      /* ---------- namespace (opt-in, default unchanged) ----------
+       * An app that already has keys under its OWN prefix cannot adopt this store
+       * without orphaning what its users have saved: every read would miss. Until
+       * now the prefix was fixed at "loom:", so three repos that vendor this kit
+       * and never call it (kent-repertory-explorer, offline-pdf-toolkit,
+       * remedy-relationship-explorer) had no way across.
+       *
+       * Call it ONCE, before the first read, and the store uses that prefix:
+       *
+       *     Loom.storage.namespace("rre").get("cases")   // reads "rre:cases"
+       *
+       * The default is untouched: an app that never calls this sees exactly the
+       * keys it saw before, which is why this is safe to ship to every consumer.
+       * Pass "" or null to go back to "loom:". The name is stripped to
+       * [A-Za-z0-9_.-] so a namespace cannot smuggle in a separator of its own.
+       */
+      namespace: function (name) {
+        if (name == null || name === "") { PREFIX = "loom:"; return this; }
+        var s = String(name).replace(/[^A-Za-z0-9_.-]/g, "");
+        PREFIX = s ? s + ":" : "loom:";
+        return this;
+      },
+      /* what prefix the store is writing under right now - so a migration script
+         can prove which key a value lives at instead of assuming */
+      prefix: function () { return PREFIX; }
+    };
+  })();
+
+  /* ---------- i18n (English / Hindi / Gujarati) ---------- */
+  Loom.i18n = (function () {
+    var dict = {
+      en: { app_ready: "Ready. Your data stays on this device.", save: "Save", cancel: "Cancel",
+            search: "Search", export: "Export", import: "Import", settings: "Settings", language: "Language" },
+      hi: { app_ready: "तैयार। आपका डेटा इस डिवाइस पर ही रहता है।", save: "सहेजें", cancel: "रद्द करें",
+            search: "खोजें", export: "निर्यात", import: "आयात", settings: "सेटिंग्स", language: "भाषा" },
+      gu: { app_ready: "તૈયાર. તમારો ડેટા આ ઉપકરણ પર જ રહે છે.", save: "સાચવો", cancel: "રદ કરો",
+            search: "શોધો", export: "નિકાસ", import: "આયાત", settings: "સેટિંગ્સ", language: "ભાષા" }
+    };
+    var lang = Loom.storage.get("lang", "en");
+    return {
+      get lang() { return lang; },
+      langs: function () { return Object.keys(dict); },
+      setLang: function (l) { if (dict[l]) { lang = l; Loom.storage.set("lang", l); try { document.documentElement.lang = l; } catch (e) {} } },
+      t: function (key, fallback) { return (dict[lang] && dict[lang][key]) || (dict.en && dict.en[key]) || fallback || key; },
+      extend: function (l, obj) { dict[l] = Object.assign(dict[l] || {}, obj); }
+    };
+  })();
+
+  /* ---------- csv ---------- */
+  Loom.csv = (function () {
+    // CSV injection guard: a leading = + - @ (or TAB/CR) is a FORMULA to Excel and
+    // Sheets. Prefix it with an apostrophe - but leave a NUMBER alone, so "-5"
+    // does not become "'-5". (The apps had this guard before the kit did.)
+    function csvSafe(v) { v = v == null ? "" : String(v); return (/^[=+\-@\t\r]/.test(v) && !/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(v)) ? "'" + v : v; }
+    function esc(v) { v = csvSafe(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+    function parseLine(line) {
+      var out = [], cur = "", q = false;
+      for (var i = 0; i < line.length; i++) {
+        var ch = line[i];
+        if (q) {
+          if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else { q = false; } }
+          else { cur += ch; }
+        } else {
+          if (ch === '"') q = true;
+          else if (ch === ",") { out.push(cur); cur = ""; }
+          else cur += ch;
+        }
+      }
+      out.push(cur);
+      return out;
+    }
+    /* The whole text at once: a quoted field may contain commas, doubled quotes
+       and newlines, so a row is only ended by a newline outside quotes. */
+    function parseRows(text) {
+      var rows = [], row = [], cur = "", q = false, i, ch;
+      for (i = 0; i < text.length; i++) {
+        ch = text[i];
+        if (q) {
+          if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else { q = false; } }
+          else { cur += ch; }
+        } else if (ch === '"') { q = true; }
+        else if (ch === ",") { row.push(cur); cur = ""; }
+        else if (ch === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+        else { cur += ch; }
+      }
+      if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+      return rows;
+    }
+    return {
+      csvSafe: csvSafe,
+      toCSV: function (rows) {
+        if (!rows || !rows.length) return "";
+        var cols = Object.keys(rows[0]);
+        return cols.map(esc).join(",") + "\n" +
+          rows.map(function (r) { return cols.map(function (c) { return esc(r[c]); }).join(","); }).join("\n");
+      },
+      fromCSV: function (text) {
+        // Split on newlines only where the newline is NOT inside a quoted field.
+        // The old version split the whole text first, so a note with a line break
+        // - which toCSV writes correctly, quoted - came back as two rows with the
+        // rest of the fields lost.
+        var rows = parseRows(String(text).replace(/\r\n?/g, "\n"));
+        if (!rows.length) return [];
+        var cols = rows[0];
+        return rows.slice(1).filter(function (r) { return !(r.length === 1 && r[0] === ""); })
+          .map(function (v) {
+            var o = {};
+            cols.forEach(function (c, i) { o[c] = v[i]; });
+            return o;
+          });
+      },
+      download: function (filename, text) {
+        var blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      }
+    };
+  })();
+
+  /* ---------- theme ---------- */
+  Loom.theme = (function () {
+    var dark = { "--bg": "#0f1115", "--card": "#171a21", "--ink": "#e7e9ee", "--mut": "#9aa3b2", "--line": "#252a34", "--acc": "#22c55e" };
+    var light = { "--bg": "#ffffff", "--card": "#f6f7f9", "--ink": "#12151b", "--mut": "#5b6472", "--line": "#e3e6ea", "--acc": "#15803d" };
+    function applyTokens(t) {
+      Object.keys(t).forEach(function (k) { document.documentElement.style.setProperty(k, t[k]); });
+    }
+    return {
+      tokens: dark,
+      apply: function (mode) {
+        mode = mode || Loom.storage.get("theme", "system");
+        var isDark = mode === "dark" ||
+          (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        applyTokens(isDark ? dark : light);
+        document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+      },
+      set: function (mode) { Loom.storage.set("theme", mode); this.apply(mode); },
+      toggle: function () { this.set(Loom.storage.get("theme", "system") === "dark" ? "light" : "dark"); }
+    };
+  })();
+
+  /* ---------- a11y ---------- */
+  Loom.a11y = (function () {
+    return {
+      trapFocus: function (el) {
+        var sel = 'a[href],button:not([disabled]),textarea,input,select,[tabindex]:not([tabindex="-1"])';
+        function h(e) {
+          if (e.key !== "Tab") return;
+          var f = el.querySelectorAll(sel); if (!f.length) return;
+          var first = f[0], last = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+          else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+        }
+        el.addEventListener("keydown", h);
+        return function () { el.removeEventListener("keydown", h); };
+      },
+      announce: function (msg) {
+        var r = document.getElementById("loom-live");
+        if (!r) {
+          r = document.createElement("div"); r.id = "loom-live";
+          r.setAttribute("aria-live", "polite");
+          r.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)";
+          document.body.appendChild(r);
+        }
+        r.textContent = msg;
+      }
+    };
+  })();
+
+  /* ---------- pwa ---------- */
+  Loom.pwa = (function () {
+    return {
+      register: function (swPath) {
+        if ("serviceWorker" in navigator && location.protocol !== "file:") {
+          navigator.serviceWorker.register(swPath || "./sw.js").catch(function () {});
+        }
+      },
+      themeColor: function (color) {
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (!m) { m = document.createElement("meta"); m.name = "theme-color"; document.head.appendChild(m); }
+        m.content = color;
+      }
+    };
+  })();
+
+  /* ---------- seo ---------- */
+  Loom.seo = (function () {
+    function meta(name, content, attr) {
+      attr = attr || "name";
+      var m = document.querySelector("meta[" + attr + '="' + name + '"]');
+      if (!m) { m = document.createElement("meta"); m.setAttribute(attr, name); document.head.appendChild(m); }
+      m.content = content;
+    }
+    return {
+      title: function (t) { document.title = t; meta("og:title", t, "property"); },
+      description: function (d) { meta("description", d); meta("og:description", d, "property"); },
+      jsonld: function (obj) {
+        var s = document.createElement("script"); s.type = "application/ld+json";
+        s.textContent = JSON.stringify(obj); document.head.appendChild(s);
+      }
+    };
+  })();
+
+  /* ---------- ui (tiny DOM helper) ---------- */
+  Loom.ui = (function () {
+    return {
+      el: function (tag, props, children) {
+        var e = document.createElement(tag);
+        if (props) {
+          for (var k in props) {
+            if (k === "class") e.className = props[k];
+            else if (k === "html") e.innerHTML = props[k];
+            else if (k === "text") e.textContent = props[k];
+            else if (k.indexOf("on") === 0 && typeof props[k] === "function") e.addEventListener(k.slice(2).toLowerCase(), props[k]);
+            else e.setAttribute(k, props[k]);
+          }
+        }
+        (children || []).forEach(function (c) {
+          e.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+        });
+        return e;
+      }
+    };
+  })();
+
+  /* ---------- screen (canvas sizing, tab visibility, wake lock, fullscreen) ----------
+     The five things every canvas app gets wrong once, and a phone game gets wrong
+     every release. Each function takes an optional `{ win }` so it can be tested
+     in Node; in a page it uses the real window.
+
+     1. THE BACKING STORE IS CSS SIZE x A CAPPED DPR. A 3x phone is nine times the
+        pixels for one and a half times the sharpness, and the frame rate is what
+        pays. Uncapped is a game that runs at 30 fps on exactly the phones that
+        have the best screens.
+     2. ASSIGNING canvas.width CLEARS THE CANVAS — even when the value is the same.
+        So `fit` writes the size only when it changed and reports `changed: true`,
+        because the caller has to redraw whatever it prerendered. The bug it
+        prevents: rotate the phone, the prerendered floor plan is blank, and the
+        game looks broken on every resize.
+     3. devicePixelRatio CHANGES WHILE THE PAGE IS OPEN — dragging the window to a
+        second monitor, or zooming. A ratio read once at boot is wrong the moment
+        the user does either, and `observe` watches the media query, not just
+        `resize`.
+     4. A HIDDEN TAB IS NOT A RUNNING GAME. `visible(cb)` says so, so the loop can
+        pause instead of burning battery and drifting.
+     5. THE WAKE LOCK IS RELEASED BY THE BROWSER WHEN THE TAB HIDES, silently. The
+        lock must be re-acquired on the way back, or the phone dims mid-run. And
+        where the API does not exist (older Safari, every desktop browser without
+        it) it reports `false` instead of throwing. */
+  Loom.screen = (function () {
+    function winOf(o) {
+      if (o && o.win) return o.win;
+      if (typeof window !== "undefined") return window;
+      return root || {};
+    }
+
+    function ratio(cap) {
+      var w = winOf();
+      var dpr = (w && w.devicePixelRatio) || 1;
+      var max = cap == null ? 2 : cap;
+      if (!(dpr > 0)) dpr = 1;
+      /* never below 1: a zoomed-out page still draws one pixel per pixel */
+      return Math.max(1, Math.min(dpr, max));
+    }
+
+    /* Size the backing store to the CSS box. Returns what it did, and whether the
+       caller must redraw. */
+    function fit(canvas, opts) {
+      var o = opts || {};
+      var w = winOf(o);
+      var dpr = o.dpr > 0 ? o.dpr : ratio(o.cap);
+      var cssW = o.width > 0 ? o.width : (canvas.clientWidth || canvas.width || 0);
+      var cssH = o.height > 0 ? o.height : (canvas.clientHeight || canvas.height || 0);
+      if (!(cssW > 0) || !(cssH > 0)) return { w: canvas.width | 0, h: canvas.height | 0, dpr: dpr, changed: false };
+      var bw = Math.round(cssW * dpr);
+      var bh = Math.round(cssH * dpr);
+      var changed = false;
+      if (canvas.width !== bw) { canvas.width = bw; changed = true; }
+      if (canvas.height !== bh) { canvas.height = bh; changed = true; }
+      if (canvas.style) {
+        canvas.style.width = cssW + "px";
+        canvas.style.height = cssH + "px";
+      }
+      if (o.scale !== false && canvas.getContext) {
+        var ctx = canvas.getContext("2d");
+        /* draw in CSS pixels; the backing store is the only thing that is bigger */
+        if (ctx && ctx.setTransform) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      return { w: bw, h: bh, dpr: dpr, changed: changed, cssW: cssW, cssH: cssH };
+    }
+
+    /* Keep a canvas fitted through resizes AND through a devicePixelRatio change.
+       Returns a function that stops watching. */
+    function observe(canvas, cb, opts) {
+      var o = opts || {};
+      var w = winOf(o);
+      var last = ratio(o.cap);
+      function run() {
+        var r = fit(canvas, o);
+        if (cb) cb(r);
+      }
+      function onResize() {
+        last = ratio(o.cap);
+        run();
+      }
+      if (w && w.addEventListener) {
+        w.addEventListener("resize", onResize);
+        w.addEventListener("orientationchange", onResize);
+      }
+      if (w && w.matchMedia) {
+        /* the dpr query fires on zoom and on a monitor change; `resize` does not */
+        var mq = w.matchMedia("(resolution: " + last + "dppx)");
+        if (mq && mq.addEventListener) mq.addEventListener("change", onResize);
+      }
+      run();
+      return function stop() {
+        if (w && w.removeEventListener) {
+          w.removeEventListener("resize", onResize);
+          w.removeEventListener("orientationchange", onResize);
+        }
+      };
+    }
+
+    /* cb(isVisible), called once immediately. Returns an unsubscribe. */
+    function visible(cb, opts) {
+      var o = opts || {};
+      var w = winOf(o);
+      var doc = o.doc || (w && w.document) || (typeof document !== "undefined" ? document : null);
+      function hidden() {
+        if (doc && typeof doc.hidden === "boolean") return doc.hidden;
+        if (doc && typeof doc.visibilityState === "string") return doc.visibilityState === "hidden";
+        return false;
+      }
+      function fire() { if (cb) cb(!hidden()); }
+      if (doc && doc.addEventListener) doc.addEventListener("visibilitychange", fire);
+      fire();
+      return function () { if (doc && doc.removeEventListener) doc.removeEventListener("visibilitychange", fire); };
+    }
+
+    var lock = null;
+    var wantLock = false;
+
+    /* Ask for a screen wake lock and keep it: re-acquired whenever the tab comes
+       back, because the browser drops it on hide. Resolves to whether one is held. */
+    function wake(opts) {
+      var o = opts || {};
+      var w = winOf(o);
+      var nav = o.navigator || (w && w.navigator) || (typeof navigator !== "undefined" ? navigator : null);
+      wantLock = true;
+      if (!nav || !nav.wakeLock || typeof nav.wakeLock.request !== "function") {
+        return Promise.resolve(false);
+      }
+      return nav.wakeLock.request("screen").then(function (sentinel) {
+        lock = sentinel || null;
+        if (lock && lock.addEventListener) {
+          lock.addEventListener("release", function () { if (lock === sentinel) lock = null; });
+        }
+        return true;
+      }).catch(function () { return false; });
+    }
+
+    function sleep() {
+      wantLock = false;
+      var l = lock;
+      lock = null;
+      if (l && l.release) { try { l.release(); } catch (e) {} }
+      return true;
+    }
+
+    /* Re-acquire after a hide: call it from the visible callback, or use `keepAwake`. */
+    function keepAwake(opts) {
+      var off = visible(function (isVisible) {
+        if (!wantLock) return;
+        if (isVisible) wake(opts);
+      }, opts);
+      wake(opts);
+      return function () { off(); sleep(); };
+    }
+
+    function fullscreen(el, opts) {
+      var o = opts || {};
+      var w = winOf(o);
+      var doc = o.doc || (w && w.document) || (typeof document !== "undefined" ? document : null);
+      var target = el || (doc && doc.documentElement);
+      if (!target || !target.requestFullscreen) return Promise.resolve(false);
+      return target.requestFullscreen().then(function () { return true; }).catch(function () { return false; });
+    }
+
+    function exitFullscreen(opts) {
+      var o = opts || {};
+      var w = winOf(o);
+      var doc = o.doc || (w && w.document) || (typeof document !== "undefined" ? document : null);
+      if (!doc || !doc.exitFullscreen) return Promise.resolve(false);
+      return doc.exitFullscreen().then(function () { return true; }).catch(function () { return false; });
+    }
+
+    return {
+      ratio: ratio,
+      fit: fit,
+      observe: observe,
+      visible: visible,
+      wake: wake,
+      sleep: sleep,
+      keepAwake: keepAwake,
+      fullscreen: fullscreen,
+      exitFullscreen: exitFullscreen
+    };
+  })();
+
+  root.Loom = Loom;
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+<script>
+/* js/eq-core.js */
+/* Equastic core — complex arithmetic, an expression parser, a contour sampler
+ * and the value-to-pitch quantiser. No dependencies, no audio context: the
+ * whole mapping from an equation to a list of notes is pure arithmetic, so it
+ * runs in Node for the tests and in the browser for the app.
+ *
+ * PolyForm Noncommercial 1.0.0. (c) 2026 Dr Sohil Momin.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.EquasticCore = factory();
+}(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  /* ---------------------------------------------------------- complex */
+
+  function CX(re, im) { return { re: re, im: im || 0 }; }
+  function cabs(a) { return Math.hypot(a.re, a.im); }
+  function carg(a) { return Math.atan2(a.im, a.re); }
+  function cAdd(a, b) { return CX(a.re + b.re, a.im + b.im); }
+  function cSub(a, b) { return CX(a.re - b.re, a.im - b.im); }
+  function cMul(a, b) { return CX(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re); }
+  function cDiv(a, b) {
+    var d = b.re * b.re + b.im * b.im;
+    if (d === 0) return CX(NaN, NaN);
+    return CX((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d);
+  }
+  function cExp(a) { var r = Math.exp(a.re); return CX(r * Math.cos(a.im), r * Math.sin(a.im)); }
+  function cLog(a) { return CX(Math.log(cabs(a)), carg(a)); }
+  function cSqrt(a) {
+    if (a.im === 0 && a.re >= 0) return CX(Math.sqrt(a.re), 0);
+    var r = Math.sqrt(cabs(a)), th = carg(a) / 2;
+    return CX(r * Math.cos(th), r * Math.sin(th));
+  }
+  function cPow(a, b) {
+    if (b.im === 0) {
+      var e = b.re;
+      if (Math.floor(e) === e && Math.abs(e) <= 64) {
+        var neg = e < 0, n = Math.abs(e), r = CX(1, 0), base = a;
+        while (n > 0) { if (n & 1) r = cMul(r, base); base = cMul(base, base); n >>= 1; }
+        if (neg) {
+          var d = cabs(r);
+          if (d === 0) return CX(NaN, NaN);
+          r = CX(r.re / (d * d), -r.im / (d * d));
+        }
+        return r;
+      }
+      if (a.im === 0 && a.re > 0) return CX(Math.pow(a.re, e), 0);
+      if (a.im === 0 && a.re === 0) return CX(e === 0 ? 1 : 0, 0);
+    }
+    if (cabs(a) === 0) return CX(0, 0);
+    return cExp(cMul(b, cLog(a)));
+  }
+  function cSin(a) { return CX(Math.sin(a.re) * Math.cosh(a.im), Math.cos(a.re) * Math.sinh(a.im)); }
+  function cCos(a) { return CX(Math.cos(a.re) * Math.cosh(a.im), -Math.sin(a.re) * Math.sinh(a.im)); }
+  function cTan(a) { return cDiv(cSin(a), cCos(a)); }
+  var I = CX(0, 1);
+
+  var FUNCS = {
+    sin: 1, cos: 1, tan: 1, exp: 1, log: 1, ln: 1, sqrt: 1, abs: 1,
+    asin: 1, acos: 1, atan: 1, sinh: 1, cosh: 1, tanh: 1,
+    floor: 1, ceil: 1, round: 1, sign: 1
+  };
+
+  function applyFunc(name, a) {
+    switch (name) {
+      case 'sin': return cSin(a);
+      case 'cos': return cCos(a);
+      case 'tan': return cTan(a);
+      case 'exp': return cExp(a);
+      case 'log': case 'ln': return cLog(a);
+      case 'sqrt': return cSqrt(a);
+      case 'abs': return CX(cabs(a), 0);
+      case 'asin':
+        if (a.im === 0) return CX(Math.asin(a.re), 0);
+        return cMul(CX(0, -1), cLog(cAdd(cMul(I, a), cSqrt(cSub(CX(1, 0), cMul(a, a))))));
+      case 'acos':
+        if (a.im === 0) return CX(Math.acos(a.re), 0);
+        return cMul(CX(0, -1), cLog(cAdd(a, cMul(I, cSqrt(cSub(CX(1, 0), cMul(a, a)))))));
+      case 'atan':
+        if (a.im === 0) return CX(Math.atan(a.re), 0);
+        return cMul(CX(0, 0.5), cLog(cDiv(cAdd(I, a), cSub(I, a))));
+      case 'sinh': return CX(Math.sinh(a.re) * Math.cos(a.im), Math.cosh(a.re) * Math.sin(a.im));
+      case 'cosh': return CX(Math.cosh(a.re) * Math.cos(a.im), Math.sinh(a.re) * Math.sin(a.im));
+      case 'tanh': return cDiv(applyFunc('sinh', a), applyFunc('cosh', a));
+      case 'floor': return CX(Math.floor(a.re), Math.floor(a.im));
+      case 'ceil': return CX(Math.ceil(a.re), Math.ceil(a.im));
+      case 'round': return CX(Math.round(a.re), Math.round(a.im));
+      case 'sign': return CX(Math.sign(a.re), 0);
+    }
+    throw new Error('Unknown function ' + name);
+  }
+
+  /* ------------------------------------------------- tokeniser, parser */
+
+  function tokenize(src) {
+    var s = String(src)
+      .replace(/[\u00d7\u00b7]/g, '*')
+      .replace(/\u2212/g, '-')
+      .replace(/\u03c0/g, 'pi')
+      .replace(/\u00f7/g, '/')
+      .replace(/\u221a/g, 'sqrt');
+    var out = [], i = 0, n = s.length;
+    while (i < n) {
+      var c = s[i];
+      if (c === ' ' || c === '\t' || c === '\n' || c === '\r') { i++; continue; }
+      if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(s[i + 1] || ''))) {
+        var j = i;
+        while (j < n && /[0-9]/.test(s[j])) j++;
+        if (s[j] === '.') { j++; while (j < n && /[0-9]/.test(s[j])) j++; }
+        if ((s[j] === 'e' || s[j] === 'E') &&
+            (/[0-9]/.test(s[j + 1] || '') || ((s[j + 1] === '+' || s[j + 1] === '-') && /[0-9]/.test(s[j + 2] || '')))) {
+          j++;
+          if (s[j] === '+' || s[j] === '-') j++;
+          while (j < n && /[0-9]/.test(s[j])) j++;
+        }
+        out.push({ k: 'num', v: parseFloat(s.slice(i, j)) });
+        i = j;
+        continue;
+      }
+      if (/[a-zA-Z_]/.test(c)) {
+        var j2 = i;
+        while (j2 < n && /[a-zA-Z_0-9]/.test(s[j2])) j2++;
+        out.push({ k: 'id', v: s.slice(i, j2).toLowerCase() });
+        i = j2;
+        continue;
+      }
+      if (c === '(') { out.push({ k: 'lp', v: '(' }); i++; continue; }
+      if (c === ')') { out.push({ k: 'rp', v: ')' }); i++; continue; }
+      if ('+-*/^'.indexOf(c) >= 0) { out.push({ k: 'op', v: c }); i++; continue; }
+      throw new Error('Unexpected character "' + c + '"');
+    }
+    return out;
+  }
+
+  function parse(src) {
+    var toks = tokenize(src);
+    if (!toks.length) throw new Error('Empty equation');
+    var p = 0;
+    function peek() { return toks[p]; }
+    function next() { return toks[p++]; }
+
+    function parseExpr() {
+      var a = parseTerm();
+      for (;;) {
+        var t = peek();
+        if (t && t.k === 'op' && (t.v === '+' || t.v === '-')) {
+          next();
+          a = { t: 'bin', op: t.v, a: a, b: parseTerm() };
+        } else break;
+      }
+      return a;
+    }
+    function parseTerm() {
+      var a = parseUnary();
+      for (;;) {
+        var t = peek();
+        if (!t) break;
+        if (t.k === 'op' && (t.v === '*' || t.v === '/')) {
+          next();
+          a = { t: 'bin', op: t.v, a: a, b: parseUnary() };
+        } else if (t.k === 'num' || t.k === 'id' || t.k === 'lp') {
+          a = { t: 'bin', op: '*', a: a, b: parseUnary() };
+        } else break;
+      }
+      return a;
+    }
+    function parseUnary() {
+      var t = peek();
+      if (t && t.k === 'op' && (t.v === '-' || t.v === '+')) {
+        next();
+        var a = parseUnary();
+        return t.v === '-' ? { t: 'neg', a: a } : a;
+      }
+      return parsePow();
+    }
+    function parsePow() {
+      var base = parsePrimary();
+      var t = peek();
+      if (t && t.k === 'op' && t.v === '^') {
+        next();
+        return { t: 'bin', op: '^', a: base, b: parseUnary() };
+      }
+      return base;
+    }
+    function parsePrimary() {
+      var t = next();
+      if (!t) throw new Error('Unexpected end of equation');
+      if (t.k === 'num') return { t: 'num', v: t.v };
+      if (t.k === 'id') {
+        if (FUNCS[t.v]) {
+          var nxt = peek();
+          if (nxt && nxt.k === 'lp') {
+            next();
+            var arg = parseExpr();
+            var cl = next();
+            if (!cl || cl.k !== 'rp') throw new Error('Missing ) after ' + t.v);
+            return { t: 'call', name: t.v, arg: arg };
+          }
+          throw new Error('Expected ( after ' + t.v);
+        }
+        return { t: 'var', name: t.v };
+      }
+      if (t.k === 'lp') {
+        var e = parseExpr();
+        var cl2 = next();
+        if (!cl2 || cl2.k !== 'rp') throw new Error('Missing )');
+        return e;
+      }
+      throw new Error('Unexpected "' + t.v + '"');
+    }
+
+    var ast = parseExpr();
+    if (p < toks.length) throw new Error('Unexpected "' + toks[p].v + '"');
+    return ast;
+  }
+
+  function evalNode(node, env) {
+    switch (node.t) {
+      case 'num': return CX(node.v, 0);
+      case 'var': {
+        var nm = node.name;
+        if (nm === 'i') return I;
+        if (nm === 'pi') return CX(Math.PI, 0);
+        if (nm === 'tau') return CX(Math.PI * 2, 0);
+        if (nm === 'e') return CX(Math.E, 0);
+        if (Object.prototype.hasOwnProperty.call(env, nm)) return env[nm];
+        throw new Error('Unknown name "' + nm + '"');
+      }
+      case 'neg': { var a = evalNode(node.a, env); return CX(-a.re, -a.im); }
+      case 'bin': {
+        var x = evalNode(node.a, env), y = evalNode(node.b, env);
+        switch (node.op) {
+          case '+': return cAdd(x, y);
+          case '-': return cSub(x, y);
+          case '*': return cMul(x, y);
+          case '/': return cDiv(x, y);
+          case '^': return cPow(x, y);
+        }
+        break;
+      }
+      case 'call': return applyFunc(node.name, evalNode(node.arg, env));
+    }
+    throw new Error('Bad expression node');
+  }
+
+  /* ------------------------------------------------------- music theory */
+
+  /* Scale ids and degree sets are audio-kit's (AudioKit.music.scales): the app
+     hands the same names to the kit for note names and frequencies, and the
+     cross-check test proves the two tables agree semitone for semitone. */
+  var SCALES = {
+    major: { name: 'Major', deg: [0, 2, 4, 5, 7, 9, 11] },
+    naturalMinor: { name: 'Natural minor', deg: [0, 2, 3, 5, 7, 8, 10] },
+    harmonicMinor: { name: 'Harmonic minor', deg: [0, 2, 3, 5, 7, 8, 11] },
+    melodicMinor: { name: 'Melodic minor', deg: [0, 2, 3, 5, 7, 9, 11] },
+    dorian: { name: 'Dorian', deg: [0, 2, 3, 5, 7, 9, 10] },
+    phrygian: { name: 'Phrygian', deg: [0, 1, 3, 5, 7, 8, 10] },
+    lydian: { name: 'Lydian', deg: [0, 2, 4, 6, 7, 9, 11] },
+    mixolydian: { name: 'Mixolydian', deg: [0, 2, 4, 5, 7, 9, 10] },
+    majorPentatonic: { name: 'Major pentatonic', deg: [0, 2, 4, 7, 9] },
+    minorPentatonic: { name: 'Minor pentatonic', deg: [0, 3, 5, 7, 10] },
+    blues: { name: 'Blues', deg: [0, 3, 5, 6, 7, 10] },
+    wholeTone: { name: 'Whole tone', deg: [0, 2, 4, 6, 8, 10] }
+  };
+
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+  /* A normalised value u in [0,1] to semitones above the root, inside `octaves`. */
+  function quantise(u, scaleId, octaves) {
+    var sc = SCALES[scaleId] || SCALES.majorPentatonic;
+    var total = sc.deg.length * Math.max(1, octaves);
+    var idx = Math.round(clamp(u, 0, 1) * (total - 1));
+    var o = Math.floor(idx / sc.deg.length);
+    var s = sc.deg[idx % sc.deg.length];
+    return o * 12 + s;
+  }
+
+  /* ---------------------------------------------------------- contours */
+
+  function contourPoints(kind, from, to, steps, loops) {
+    var pts = [], n = Math.max(2, steps | 0);
+    for (var k = 0; k < n; k++) {
+      var u = k / (n - 1);
+      if (kind === 'int') pts.push(CX(k + 1, 0));
+      else if (kind === 'real') pts.push(CX(from + (to - from) * u, 0));
+      else if (kind === 'imag') pts.push(CX(0, from + (to - from) * u));
+      else if (kind === 'circle') {
+        var th = 2 * Math.PI * (loops || 1) * u;
+        pts.push(CX(from * Math.cos(th), from * Math.sin(th)));
+      } else if (kind === 'spiral') {
+        var th2 = 2 * Math.PI * (loops || 1) * u;
+        var r = from + (to - from) * u;
+        pts.push(CX(r * Math.cos(th2), r * Math.sin(th2)));
+      }
+    }
+    return pts;
+  }
+
+  /* ------------------------------------------------------- the mapping */
+
+  /* Build the note sequence for one track.
+     g = { baseHz, scale, octaves, clamp }  (baseHz is the root note's frequency)
+     A track is { expr, map:'pitch'|'timbre', contour, from, to, steps, loops }. */
+  function buildSeq(tr, g) {
+    var ast = parse(tr.expr);
+
+    if (tr.map === 'timbre') {
+      var N = clamp(tr.steps | 0, 2, 64);
+      var real = new Float32Array(N + 1), imag = new Float32Array(N + 1);
+      var any = false;
+      for (var n = 1; n <= N; n++) {
+        var v = evalNode(ast, { x: CX(0, 0), n: CX(n, 0), t: CX(0, 0) });
+        if (!isFinite(v.re) || !isFinite(v.im)) continue;
+        real[n] = v.re; imag[n] = v.im;
+        if (Math.abs(v.re) > 1e-9 || Math.abs(v.im) > 1e-9) any = true;
+      }
+      if (!any) throw new Error('Every partial came out zero');
+      return {
+        notes: [{ freq: g.baseHz, amp: 0.9, deg: 0, u: 0.5 }],
+        partials: { real: real, imag: imag },
+        timbre: true
+      };
+    }
+
+    var pts = contourPoints(tr.contour, tr.from, tr.to, tr.steps, tr.loops || 1);
+    var lim = Math.max(0.01, g.clamp);
+    var raw = [], k;
+    for (k = 0; k < pts.length; k++) {
+      raw.push(evalNode(ast, { x: pts[k], n: CX(k + 1, 0), t: CX(k + 1, 0) }));
+    }
+    var complexOut = false;
+    for (k = 0; k < raw.length; k++) if (Math.abs(raw[k].im) > 1e-9) { complexOut = true; break; }
+
+    // pass 1: soft-limit the values, then find the span they actually cover
+    var vals = [], mn = Infinity, mx = -Infinity, absMax = 0;
+    for (k = 0; k < raw.length; k++) {
+      var vv = raw[k];
+      if (!isFinite(vv.re) || !isFinite(vv.im)) { vals.push(null); continue; }
+      if (complexOut) {
+        var mm = cabs(vv);
+        if (!isFinite(mm)) { vals.push(null); continue; }
+        vals.push(mm);
+        if (mm > absMax) absMax = mm;
+      } else {
+        var c = clamp(vv.re, -lim, lim);
+        vals.push(c);
+        if (c < mn) mn = c;
+        if (c > mx) mx = c;
+        if (Math.abs(c) > absMax) absMax = Math.abs(c);
+      }
+    }
+    if (absMax === 0) absMax = 1;
+
+    // pass 2: map to the scale
+    var notes = [];
+    for (k = 0; k < raw.length; k++) {
+      if (vals[k] === null) { notes.push({ freq: null, amp: 0, deg: null, u: null }); continue; }
+      var u, amp;
+      if (complexOut) {
+        u = (carg(raw[k]) + Math.PI) / (2 * Math.PI);
+        amp = clamp(vals[k] / absMax, 0.15, 1);
+      } else {
+        u = (mx - mn) < 1e-12 ? 0.5 : (vals[k] - mn) / (mx - mn);
+        amp = clamp(Math.abs(vals[k]) / absMax, 0.15, 1);
+      }
+      var deg = quantise(u, g.scale, g.octaves);
+      var freq = Math.min(8000, g.baseHz * Math.pow(2, deg / 12));
+      notes.push({ freq: freq, amp: amp, deg: deg, u: u });
+    }
+    return { notes: notes, partials: null, timbre: false, complexOut: complexOut, vals: notes.map(function (n) { return n.u; }) };
+  }
+
+  /* ---------------------------------------------------------- harmony */
+
+  /* A chord for every span of the tune, chosen from the same value stream
+     that made the notes: the span's mean value picks the root, its shape
+     picks the quality. Deterministic, so a patch is still a recording. */
+  function harmony(notes, opts) {
+    opts = opts || {};
+    var every = Math.max(2, opts.every || 8);
+    var scale = opts.scale || "majorPentatonic";
+    var octaves = opts.octaves || 2;
+    var out = [], s, k;
+
+    for (s = 0; s < notes.length; s += every) {
+      var seg = notes.slice(s, s + every);
+      var vals = [];
+      for (k = 0; k < seg.length; k++) if (seg[k] && seg[k].u !== null && seg[k].u !== undefined) vals.push(seg[k].u);
+      if (!vals.length) { out.push(null); continue; }
+
+      var sum = 0;
+      for (k = 0; k < vals.length; k++) sum += vals[k];
+      var mean = sum / vals.length;
+
+      var changes = 0;
+      for (k = 1; k < vals.length; k++) {
+        if ((vals[k] - 0.5) * (vals[k - 1] - 0.5) < 0) changes++;
+      }
+      var rising = vals[vals.length - 1] > vals[0];
+      var quality = changes >= 2 ? "dim" : (rising ? "major" : "minor");
+      var root = quantise(mean, scale, octaves);
+
+      out.push({
+        start: s, span: seg.length, root: root, quality: quality,
+        bass: root - 12, changes: changes
+      });
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------------- arrangement */
+
+  /* The pattern editor: a mask over a generated sequence. A 0 mutes that step
+     without touching the equation, and the sample is kept so the graph and the
+     roll still show where the note would have been. */
+  function maskNotes(notes, mask) {
+    if (!mask) return notes.slice();
+    return notes.map(function (n, i) {
+      if (mask[i] !== 0) return n;
+      return { freq: null, amp: 0, deg: n.deg, u: n.u, muted: true };
+    });
+  }
+
+  /* The value of an automation lane at one bar, or the default when the lane
+     is empty or short. */
+  function autoAt(lane, bar, dflt) {
+    if (!lane || lane[bar] === undefined || lane[bar] === null) return dflt;
+    return lane[bar];
+  }
+
+  /* Two sections: the first half of the loop is A, the second half is B. */
+  function inSection(sec, bar, bars) {
+    var half = bars / 2;
+    if (sec === "A") return bar < half;
+    if (sec === "B") return bar >= half;
+    return true;
+  }
+
+  /* ------------------------------------------------------------ patch */
+
+  var BARS = 8;
+
+  function num(v, dflt) { return (typeof v === "number" && isFinite(v)) ? v : dflt; }
+  function bool(v, dflt) { return typeof v === "boolean" ? v : dflt; }
+  function str(v, dflt) { return typeof v === "string" && v.length ? v : dflt; }
+  function oneOf(v, list, dflt) { return list.indexOf(v) >= 0 ? v : dflt; }
+
+  function cleanGrid(g) {
+    var out = [], r, c;
+    for (r = 0; r < 4; r++) {
+      var row = [];
+      for (c = 0; c < BARS; c++) row.push(g && g[r] && typeof g[r][c] === "boolean" ? g[r][c] : true);
+      out.push(row);
+    }
+    return out;
+  }
+
+  function cleanLane(arr, len, lo, hi, dflt) {
+    if (!Array.isArray(arr)) return null;
+    var out = [];
+    for (var i = 0; i < len; i++) out.push(clamp(num(arr[i], dflt), lo, hi));
+    return out;
+  }
+
+  /* A patch is plain JSON: the whole arrangement in one object. This keeps only
+     the fields the app knows and fills every default, so an old or hand-edited
+     file cannot break the page. */
+  function normalisePatch(p) {
+    if (!p || typeof p !== "object" || typeof p.tracks === "undefined") throw new Error("not an Equastic patch");
+
+    var tracks = [];
+    for (var i = 0; i < 4; i++) {
+      var t = (p.tracks && p.tracks[i]) || {};
+      tracks.push({
+        name: str(t.name, "Track " + (i + 1)),
+        expr: str(t.expr, "sin(x)"),
+        map: oneOf(t.map, ["pitch", "timbre"], "pitch"),
+        contour: oneOf(t.contour, ["real", "imag", "circle", "spiral", "int"], "real"),
+        from: num(t.from, 0),
+        to: num(t.to, 6.2832),
+        steps: clamp(Math.round(num(t.steps, 32)), 2, 64),
+        mode: oneOf(t.mode, ["loop", "track", "oneshot"], "loop"),
+        voice: oneOf(t.voice, ["sine", "saw", "square", "triangle", "fm", "pluck", "timbre"], "sine"),
+        gain: clamp(num(t.gain, 0.75), 0, 1),
+        pan: clamp(num(t.pan, 0), -1, 1),
+        harm: bool(t.harm, true),
+        sec: oneOf(t.sec, ["AB", "A", "B"], "AB"),
+        auto: oneOf(t.auto, ["off", "level", "pan"], "off"),
+        autoGain: cleanLane(t.autoGain, BARS, 0, 1, 1),
+        autoPan: cleanLane(t.autoPan, BARS, -1, 1, 0),
+        mask: Array.isArray(t.mask) ? t.mask.map(function (v) { return v ? 1 : 0; }) : null,
+        on: bool(t.on, true)
+      });
+    }
+
+    var scenes = [];
+    if (Array.isArray(p.scenes)) {
+      for (var s = 0; s < p.scenes.length && s < 12; s++) {
+        scenes.push({ name: str(p.scenes[s] && p.scenes[s].name, "Scene " + (s + 1)), grid: cleanGrid(p.scenes[s] && p.scenes[s].grid) });
+      }
+    }
+
+    return {
+      version: 1,
+      bpm: clamp(num(p.bpm, 96), 40, 200),
+      root: clamp(Math.round(num(p.root, 57)), 0, 127),
+      scale: SCALES[p.scale] ? p.scale : "majorPentatonic",
+      octaves: clamp(Math.round(num(p.octaves, 2)), 1, 4),
+      clamp: clamp(num(p.clamp, 4), 0.5, 64),
+      swing: clamp(num(p.swing, 0), 0, 0.6),
+      master: clamp(num(p.master, 0.8), 0, 1),
+      chordEvery: clamp(Math.round(num(p.chordEvery, 8)), 4, 32),
+      bars: BARS,
+      grid: cleanGrid(p.grid),
+      scenes: scenes,
+      scene: clamp(Math.round(num(p.scene, 0)), 0, Math.max(0, scenes.length - 1)),
+      tracks: tracks
+    };
+  }
+
+  /* --------------------------------------------------------- highlighting */
+
+  function escHtml(t) {
+    return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  /* Colour an equation for the field behind the caret: the same token
+     classes the parser sees, as spans. Pure string in, string out. */
+  var HL_TOKEN = /(\d+\.?\d*(?:e[+-]?\d+)?)|([a-zA-Z_][a-zA-Z_0-9]*)|([+\-*/^])|(\s+)|([\s\S])/g;
+
+  function highlight(src) {
+    var out = "", m;
+    HL_TOKEN.lastIndex = 0;
+    while ((m = HL_TOKEN.exec(String(src))) !== null) {
+      var t = m[0], cls = "";
+      if (m[1]) cls = "n";
+      else if (m[2]) {
+        var w = m[2].toLowerCase();
+        if (FUNCS[w]) cls = "f";
+        else if (w === "pi" || w === "e" || w === "i" || w === "tau") cls = "c";
+        else cls = "v";
+      } else if (m[3]) cls = "o";
+      out += cls ? '<span class="' + cls + '">' + escHtml(t) + "</span>" : escHtml(t);
+    }
+    return out;
+  }
+
+  return {
+    CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
+    applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
+    buildSeq: buildSeq, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, clamp: clamp
+  };
+}));
+
+</script>
+<script>
+/* js/eq-audio.js */
+/* Equastic audio — the WebAudio side, built on audio-kit.
+ *
+ * audio-kit (vendor/audio-kit.js, v1.2.0) supplies the oscillator voice and its
+ * ADSR, the soft-clip master curve, the harmonics-under-Nyquist guard and the
+ * lookahead scheduler with a watchdog. This file supplies only what the kit
+ * does not have: the equation timbre (a PeriodicWave built from a Fourier
+ * series) and the bar-by-bar transport that places note lists on a grid.
+ *
+ * PolyForm Noncommercial 1.0.0. (c) 2026 Dr Sohil Momin.
+ */
+(function (root) {
+  "use strict";
+
+  var AK = root.AudioKit;
+  if (!AK) throw new Error("equastic: audio-kit.js must load first");
+
+  var T = {
+    ctx: null, master: null, comp: null, sched: null,
+    next: 0, bar: 0, playing: false, marks: []
+  };
+
+  var VOICE = {
+    sine: "sine", saw: "sawtooth", square: "square", triangle: "triangle",
+    pluck: "triangle", fm: "sine", timbre: "sine"
+  };
+  var ENV = { a: 0.012, d: 0.18, s: 0.35, r: 0.08 };
+  var PLUCK = { a: 0.004, d: 0.09, s: 0.04, r: 0.05 };
+
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+  function autoAt(lane, bar, dflt) {
+    if (!lane || lane[bar] === undefined || lane[bar] === null) return dflt;
+    return lane[bar];
+  }
+
+  function inSection(sec, bar, bars) {
+    var half = bars / 2;
+    if (sec === "A") return bar < half;
+    if (sec === "B") return bar >= half;
+    return true;
+  }
+
+  /* The context, the master chain and the soft clip are made on the first
+     gesture: a browser will not start audio before one. */
+  function ensure() {
+    if (!T.ctx) {
+      var Ctor = root.AudioContext || root.webkitAudioContext;
+      T.ctx = new Ctor();
+      T.master = T.ctx.createGain();
+      T.master.gain.value = 0.8;
+      var soft = AK.synth.softClip(T.ctx, true);
+      T.comp = T.ctx.createDynamicsCompressor();
+      T.comp.threshold.value = -12;
+      T.comp.ratio.value = 6;
+      T.master.connect(soft);
+      soft.connect(T.comp);
+      T.comp.connect(T.ctx.destination);
+    }
+    if (T.ctx.state === "suspended") T.ctx.resume();
+    return T.ctx;
+  }
+
+  function setMaster(v) { if (T.master) T.master.gain.value = clamp(v, 0, 1); }
+
+  /* One note. The voice comes from the kit; this only wires the per-note gain
+     and pan, and picks the timbre. */
+  function note(tr, nt, t0, dur, gainMul, panAt) {
+    if (!nt || nt.freq == null || !isFinite(nt.freq) || nt.freq <= 0) return;
+    var ctx = T.ctx;
+    var t = Math.max(t0, ctx.currentTime + 0.005);
+    var end = t + Math.max(0.06, Math.min(dur, 3));
+    var amp = clamp(nt.amp * tr.gain * (gainMul == null ? 1 : gainMul), 0.0005, 1.4);
+
+    var g = ctx.createGain();
+    g.gain.value = amp;
+    if (ctx.createStereoPanner) {
+      var p = ctx.createStereoPanner();
+      p.pan.value = clamp(panAt == null ? tr.pan : panAt, -1, 1);
+      g.connect(p);
+      p.connect(T.master);
+    } else {
+      g.connect(T.master);
+    }
+
+    if (tr.voice === "timbre" && tr.seq && tr.seq.partials) {
+      if (tr.waveId !== tr.seqId || !tr.wave) {
+        var want = tr.seq.partials.real.length - 1;
+        var n = AK.synth.harmonics(ctx.sampleRate, nt.freq, want);
+        tr.wave = ctx.createPeriodicWave(
+          tr.seq.partials.real.subarray(0, n + 1),
+          tr.seq.partials.imag.subarray(0, n + 1)
+        );
+        tr.waveId = tr.seqId;
+      }
+      var tv = AK.synth.voice(ctx, { type: "sine", freq: nt.freq, dest: g });
+      tv.osc.setPeriodicWave(tr.wave);
+      tv.play(t, end - t, { a: 0.02, d: 0.2, s: 0.8, r: 0.25 });
+      return;
+    }
+
+    if (tr.voice === "fm") {
+      var carrier = AK.synth.voice(ctx, { type: "sine", freq: nt.freq, dest: g });
+      var mg = ctx.createGain();
+      mg.gain.value = nt.freq * 1.5;
+      var mod = AK.synth.voice(ctx, { type: "sine", freq: nt.freq * 2, dest: mg });
+      mg.connect(carrier.osc.frequency);
+      carrier.play(t, end - t, ENV);
+      mod.play(t, end - t, ENV);
+      return;
+    }
+
+    var v = AK.synth.voice(ctx, {
+      type: VOICE[tr.voice] || "sine",
+      freq: nt.freq,
+      dest: g,
+      filter: tr.filter || null,
+      cutoff: tr.cutoff || 1200
+    });
+    v.play(t, end - t, tr.voice === "pluck" ? PLUCK : ENV);
+  }
+
+  var PAD = { a: 0.06, d: 0.25, s: 0.55, r: 0.35 };
+
+  /* One voice of a chord: a soft sine through a low-pass, no envelope of its
+     own beyond the slow attack the harmony wants. */
+  function pad(freq, amp, t0, dur, type) {
+    if (!isFinite(freq) || freq <= 0) return;
+    var ctx = T.ctx;
+    var t = Math.max(t0, ctx.currentTime + 0.005);
+    var g = ctx.createGain();
+    g.gain.value = clamp(amp, 0.0005, 1);
+    g.connect(T.master);
+    var v = AK.synth.voice(ctx, {
+      type: type || "sine", freq: freq, dest: g,
+      filter: "lowpass", cutoff: Math.min(2400, freq * 5)
+    });
+    v.play(t, Math.max(0.18, dur), PAD);
+  }
+
+  /* A chord from audio-kit's own table, with the bass an octave under its root. */
+  function chordPad(st, tr, chord, t0, dur, gainMul) {
+    var gm = gainMul == null ? 1 : gainMul;
+    var midis = AK.music.chord(st.root + chord.root, chord.quality);
+    var i;
+    for (i = 0; i < midis.length; i++) pad(AK.music.freq(midis[i]), 0.15 * tr.gain * gm, t0, dur, "sine");
+    pad(AK.music.freq(st.root + chord.bass), 0.3 * tr.gain * gm, t0, dur, "triangle");
+  }
+
+  function swingAt(i, stepDur, swing) {
+    return (swing > 0 && i % 2 === 1) ? swing * stepDur * 0.5 : 0;
+  }
+
+  /* Every chord of a track, placed on the same grid as its notes. */
+  function chordsAt(st, tr, t0, stepDur, gainMul) {
+    if (!tr.harm || !tr.harmony) return;
+    for (var c = 0; c < tr.harmony.length; c++) {
+      var ch = tr.harmony[c];
+      if (!ch) continue;
+      chordPad(st, tr, ch, t0 + ch.start * stepDur, ch.span * stepDur, gainMul);
+    }
+  }
+
+  /* One bar of the arrangement. Loop tracks play their pattern in every bar
+     whose cell is lit; track-mode tracks lay their whole sequence across the
+     loop and start on its first bar. */
+  function scheduleBar(st, barIndex, t0, barDur) {
+    var bi = barIndex % st.bars;
+    for (var ti = 0; ti < st.tracks.length; ti++) {
+      var tr = st.tracks[ti];
+      if (!tr.on || !tr.seq) continue;
+      var notes = tr.play || tr.seq.notes;
+      if (!notes.length) continue;
+      var i;
+      var gm = autoAt(tr.autoGain, bi, 1);
+      var panAt = clamp(tr.pan + autoAt(tr.autoPan, bi, 0), -1, 1);
+      if (tr.mode === "track") {
+        if (bi !== 0 || !st.grid[ti][0]) continue;
+        var loop = barDur * st.bars;
+        var sd = loop / notes.length;
+        for (i = 0; i < notes.length; i++) note(tr, notes[i], t0 + i * sd, sd * 0.95, gm, panAt);
+        chordsAt(st, tr, t0, sd, gm);
+      } else if (tr.mode === "loop") {
+        if (!inSection(tr.sec, bi, st.bars)) continue;
+        if (!st.grid[ti][bi]) continue;
+        var s = barDur / notes.length;
+        for (i = 0; i < notes.length; i++) {
+          note(tr, notes[i], t0 + i * s + swingAt(i, s, st.swing), s * 0.9, gm, panAt);
+        }
+        chordsAt(st, tr, t0, s, gm);
+      }
+    }
+  }
+
+  function start(getState) {
+    var ctx = ensure();
+    if (T.playing) return;
+    T.playing = true;
+    T.next = ctx.currentTime + 0.12;
+    T.bar = 0;
+    T.marks = [];
+    T.sched = AK.sched(ctx, {
+      horizon: 0.6,
+      interval: 0.03,
+      onTick: function (now) {
+        var st = getState();
+        var bar = (60 / st.bpm) * 4;
+        var guard = 0;
+        while (T.next < now + 0.4 + bar && guard++ < 16) {
+          T.marks.push({ t: T.next, bar: T.bar });
+          scheduleBar(st, T.bar, T.next, bar);
+          T.next += bar;
+          T.bar++;
+        }
+        while (T.marks.length > 2 && T.marks[1].t <= now) T.marks.shift();
+      }
+    });
+    T.sched.start();
+  }
+
+  function stop() {
+    T.playing = false;
+    if (T.sched) { T.sched.stop(); T.sched = null; }
+    if (T.ctx) { T.ctx.close(); T.ctx = null; T.master = null; }
+    T.marks = [];
+  }
+
+  /* The bar and beat sounding right now, or null when stopped. */
+  function position(st) {
+    if (!T.playing || !T.ctx || !T.marks.length) return null;
+    var now = T.ctx.currentTime;
+    var m = T.marks[0];
+    for (var i = 0; i < T.marks.length; i++) if (T.marks[i].t <= now) m = T.marks[i];
+    var barDur = (60 / st.bpm) * 4;
+    var frac = clamp((now - m.t) / barDur, 0, 1);
+    return { bar: m.bar % st.bars, beat: Math.min(4, Math.floor(frac * 4) + 1) };
+  }
+
+  /* Play one track once, from now, over a single bar. */
+  function fireOnce(st, ti) {
+    var ctx = ensure();
+    var tr = st.tracks[ti];
+    if (!tr.seq) return;
+    var notes = tr.seq.notes;
+    var bar = (60 / st.bpm) * 4;
+    var sd = bar / notes.length;
+    var t0 = ctx.currentTime + 0.06;
+    for (var i = 0; i < notes.length; i++) note(tr, notes[i], t0 + i * sd, sd * 0.9);
+  }
+
+  /* Render the whole loop offline: the same scheduling as playback, into an
+     OfflineAudioContext, so the WAV is the arrangement and not a recording. */
+  function renderLoop(st, bars, only) {
+    var Ctor = root.OfflineAudioContext || root.webkitOfflineAudioContext;
+    if (!Ctor) return Promise.reject(new Error("no OfflineAudioContext in this browser"));
+    var sr = 44100;
+    var bar = (60 / st.bpm) * 4;
+    var seconds = bar * bars + 0.6;
+    var off = new Ctor(2, Math.ceil(sr * seconds), sr);
+
+    var saved = { ctx: T.ctx, master: T.master, comp: T.comp };
+    T.ctx = off;
+    T.master = off.createGain();
+    T.master.gain.value = st.master;
+    var soft = AK.synth.softClip(off, true);
+    var comp = off.createDynamicsCompressor();
+    comp.threshold.value = -12;
+    comp.ratio.value = 6;
+    T.master.connect(soft);
+    soft.connect(comp);
+    comp.connect(off.destination);
+
+    var sched = st;
+    if (only != null) {
+      sched = {};
+      for (var key in st) sched[key] = st[key];
+      sched.tracks = st.tracks.map(function (t, idx) {
+        if (idx === only) return t;
+        var copy = {};
+        for (var k in t) copy[k] = t[k];
+        copy.on = false;
+        return copy;
+      });
+    }
+    for (var i = 0; i < bars; i++) scheduleBar(sched, i, i * bar, bar);
+
+    return off.startRendering().then(function (buf) {
+      T.ctx = saved.ctx;
+      T.master = saved.master;
+      T.comp = saved.comp;
+      for (var k = 0; k < st.tracks.length; k++) {
+        st.tracks[k].wave = null;
+        st.tracks[k].waveId = -1;
+      }
+      return buf;
+    });
+  }
+
+  root.EquasticAudio = {
+    ensure: ensure, setMaster: setMaster, start: start, stop: stop,
+    position: position, fireOnce: fireOnce, note: note, renderLoop: renderLoop, isPlaying: function () { return T.playing; }
+  };
+}(typeof self !== "undefined" ? self : this));
+
+</script>
+<script>
+/* js/eq-export.js */
+/* Equastic export — the encoders. Pure: bytes in, bytes out, no DOM and no
+ * audio context, so the WAV header and the MIDI chunk can be checked in Node.
+ *
+ * PolyForm Noncommercial 1.0.0. (c) 2026 Dr Sohil Momin.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.EquasticExport = factory();
+}(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  /* ------------------------------------------------------------- WAV */
+
+  function writeStr(dv, off, str) {
+    for (var i = 0; i < str.length; i++) dv.setUint8(off + i, str.charCodeAt(i));
+  }
+
+  /* 16-bit PCM, interleaved. channels is an array of Float32Array, all the
+     same length: one for mono, two for stereo. */
+  function encodeWav(channels, sampleRate) {
+    var ch = channels.length;
+    var frames = channels[0].length;
+    var dataBytes = frames * ch * 2;
+    var out = new Uint8Array(44 + dataBytes);
+    var dv = new DataView(out.buffer);
+
+    writeStr(dv, 0, "RIFF");
+    dv.setUint32(4, 36 + dataBytes, true);
+    writeStr(dv, 8, "WAVE");
+    writeStr(dv, 12, "fmt ");
+    dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true);                 // PCM
+    dv.setUint16(22, ch, true);
+    dv.setUint32(24, sampleRate, true);
+    dv.setUint32(28, sampleRate * ch * 2, true);
+    dv.setUint16(32, ch * 2, true);
+    dv.setUint16(34, 16, true);
+    writeStr(dv, 36, "data");
+    dv.setUint32(40, dataBytes, true);
+
+    var off = 44;
+    for (var i = 0; i < frames; i++) {
+      for (var c = 0; c < ch; c++) {
+        var s = channels[c][i];
+        if (!isFinite(s)) s = 0;
+        s = s < -1 ? -1 : (s > 1 ? 1 : s);
+        dv.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        off += 2;
+      }
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------------------ MIDI */
+
+  var DIVISION = 480;   // ticks per quarter note
+
+  function vlq(n) {
+    var bytes = [n & 0x7f];
+    n >>= 7;
+    while (n > 0) { bytes.unshift((n & 0x7f) | 0x80); n >>= 7; }
+    return bytes;
+  }
+
+  function u32(n) {
+    return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+  }
+
+  function u16(n) {
+    return [(n >>> 8) & 255, n & 255];
+  }
+
+  function chunk(id, body) {
+    var out = [];
+    for (var i = 0; i < 4; i++) out.push(id.charCodeAt(i));
+    return out.concat(u32(body.length), body);
+  }
+
+  function nameMeta(name) {
+    var bytes = [];
+    for (var i = 0; i < name.length; i++) {
+      var c = name.charCodeAt(i);
+      if (c < 128) bytes.push(c);
+    }
+    return [0xff, 0x03, bytes.length].concat(bytes);
+  }
+
+  /* A type-1 file: one tempo track, then one track per part.
+     opts = { bpm, tracks: [{ name, notes: [{ t, dur, midi, vel }] }] }
+     t and dur are seconds from the start; midi is a note number; vel is 0..1. */
+  function midiFile(opts) {
+    opts = opts || {};
+    var bpm = opts.bpm || 120;
+    var tracks = opts.tracks || [];
+    var ticksPerSecond = DIVISION * bpm / 60;
+
+    var tempo = Math.round(60000000 / bpm);
+    var tempoTrack = chunk("MTrk", [].concat(
+      vlq(0), [0xff, 0x51, 0x03], u32(tempo).slice(1),   // 3 bytes of microseconds
+      vlq(0), [0xff, 0x2f, 0x00]
+    ));
+
+    var body = chunk("MThd", [].concat(u16(1), u16(tracks.length + 1), u16(DIVISION)));
+    body = body.concat(tempoTrack);
+
+    tracks.forEach(function (tr, ti) {
+      var events = [];
+      var ch = ti % 16;
+      events.push({ tick: 0, order: 0, bytes: nameMeta(tr.name || ("track " + (ti + 1))) });
+
+      (tr.notes || []).forEach(function (n) {
+        if (n.midi == null || !isFinite(n.midi)) return;
+        var on = Math.max(0, Math.round((n.t || 0) * ticksPerSecond));
+        var len = Math.max(1, Math.round((n.dur || 0.1) * ticksPerSecond));
+        var vel = Math.max(1, Math.min(127, Math.round((n.vel == null ? 0.8 : n.vel) * 127)));
+        events.push({ tick: on, order: 1, bytes: [0x90 | ch, Math.round(n.midi) & 127, vel] });
+        events.push({ tick: on + len, order: 0, bytes: [0x80 | ch, Math.round(n.midi) & 127, 0] });
+      });
+
+      events.sort(function (a, b) { return a.tick - b.tick || a.order - b.order; });
+
+      var bytes = [], last = 0;
+      events.forEach(function (e) {
+        bytes = bytes.concat(vlq(e.tick - last), e.bytes);
+        last = e.tick;
+      });
+      bytes = bytes.concat(vlq(0), [0xff, 0x2f, 0x00]);
+      body = body.concat(chunk("MTrk", bytes));
+    });
+
+    return new Uint8Array(body);
+  }
+
+  return { encodeWav: encodeWav, midiFile: midiFile, DIVISION: DIVISION };
+}));
+
+</script>
+<script>
+/* js/eq-strings.js */
+/* Equastic strings — English, Hindi and Gujarati, one table.
+ * Every label the interface shows comes from here, so a missing word shows as
+ * its English key rather than as an empty button.
+ *
+ * PolyForm Noncommercial 1.0.0. (c) 2026 Dr Sohil Momin.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.EquasticStrings = factory();
+}(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var TABLE = {
+    en: {
+      play: "Play", stop: "Stop",
+      exportWav: "Export WAV", exportMidi: "Export MIDI", stems: "Stems",
+      savePatch: "Save patch", loadPatch: "Load patch", printSheet: "Print sheet",
+      mathsKeys: "∑ maths keys", beginner: "Beginner", earTraining: "Ear training",
+      language: "Language",
+      tempo: "Tempo · BPM", octaves: "Octaves", clipValue: "Clip value at",
+      chordEvery: "Chord every", swing: "Swing", master: "Master",
+      rootNote: "Root note", scale: "Scale",
+      equations: "Equations", tapOne: "tap one to load it into the selected track",
+      map: "Map", contour: "Contour", voice: "Voice", mode: "Mode",
+      harmony: "Harmony", sections: "Sections", auto: "Auto",
+      from: "From", to: "To", steps: "Steps", gain: "Gain", pan: "Pan",
+      saveScene: "+ save scene",
+      whichEquation: "Which equation did you hear?",
+      playAgain: "▶ play again",
+      right: "of", rightWord: "right"
+    },
+    hi: {
+      play: "चलाएँ", stop: "रोकें",
+      exportWav: "WAV निर्यात", exportMidi: "MIDI निर्यात", stems: "स्टेम्स",
+      savePatch: "पैच सहेजें", loadPatch: "पैच खोलें", printSheet: "शीट छापें",
+      mathsKeys: "∑ गणित कुंजियाँ", beginner: "शुरुआती", earTraining: "कान की ट्रेनिंग",
+      language: "भाषा",
+      tempo: "गति · BPM", octaves: "ऑक्टेव", clipValue: "मान की सीमा",
+      chordEvery: "हर N स्टेप पर कॉर्ड", swing: "स्विंग", master: "मास्टर",
+      rootNote: "मूल स्वर", scale: "स्केल",
+      equations: "समीकरण", tapOne: "चुनें और चयनित ट्रैक में लोड करें",
+      map: "मैप", contour: "कॉन्टूर", voice: "आवाज़", mode: "मोड",
+      harmony: "हार्मनी", sections: "खंड", auto: "ऑटो",
+      from: "से", to: "तक", steps: "स्टेप", gain: "गेन", pan: "पैन",
+      saveScene: "+ दृश्य सहेजें",
+      whichEquation: "आपने कौन-सा समीकरण सुना?",
+      playAgain: "▶ फिर चलाएँ",
+      right: "में से", rightWord: "सही"
+    },
+    gu: {
+      play: "ચલાવો", stop: "અટકાવો",
+      exportWav: "WAV નિકાસ", exportMidi: "MIDI નિકાસ", stems: "સ્ટેમ્સ",
+      savePatch: "પેચ સાચવો", loadPatch: "પેચ ખોલો", printSheet: "શીટ છાપો",
+      mathsKeys: "∑ ગણિત કી", beginner: "શરૂઆત", earTraining: "કાનની તાલીમ",
+      language: "ભાષા",
+      tempo: "ગતિ · BPM", octaves: "ઓક્ટેવ", clipValue: "મૂલ્યની મર્યાદા",
+      chordEvery: "દર N સ્ટેપે કોર્ડ", swing: "સ્વિંગ", master: "માસ્ટર",
+      rootNote: "મૂળ સૂર", scale: "સ્કેલ",
+      equations: "સમીકરણો", tapOne: "પસંદ કરો અને પસંદ કરેલા ટ્રેકમાં લાવો",
+      map: "મેપ", contour: "કોન્ટૂર", voice: "અવાજ", mode: "મોડ",
+      harmony: "હાર્મની", sections: "વિભાગ", auto: "ઓટો",
+      from: "થી", to: "સુધી", steps: "સ્ટેપ", gain: "ગેઇન", pan: "પેન",
+      saveScene: "+ દ્રશ્ય સાચવો",
+      whichEquation: "તમે કયું સમીકરણ સાંભળ્યું?",
+      playAgain: "▶ ફરી ચલાવો",
+      right: "માંથી", rightWord: "સાચા"
+    }
+  };
+
+  var lang = "en";
+
+  function t(key) {
+    var row = TABLE[lang] || TABLE.en;
+    if (row && row[key] != null) return row[key];
+    return TABLE.en[key] != null ? TABLE.en[key] : key;
+  }
+
+  function setLang(next) {
+    if (TABLE[next]) lang = next;
+    return lang;
+  }
+
+  function current() { return lang; }
+
+  return {
+    t: t, setLang: setLang, current: current,
+    langs: ["en", "hi", "gu"], names: { en: "English", hi: "हिन्दी", gu: "ગુજરાતી" },
+    table: TABLE
+  };
+}));
+
+</script>
+<script>
+/* js/eq-app.js */
+/* Equastic app — the interface: library, four tracks, the sequencer grid and
+ * the piano roll. Audio and theory come from audio-kit, the equation mapping
+ * from eq-core, the transport from eq-audio.
+ *
+ * PolyForm Noncommercial 1.0.0. (c) 2026 Dr Sohil Momin.
+ */
+(function () {
+  "use strict";
+
+  var EM = window.EquasticCore;
+  var AK = window.AudioKit;
+  var AU = window.EquasticAudio;
+  var EX = window.EquasticExport;
+  var ST = window.EquasticStrings;
+  function T(k) { return ST ? ST.t(k) : k; }
+
+  var PRESETS = [
+    { cat: "Math", name: "Sine wave", expr: "sin(x)", contour: "real", from: 0, to: 6.2832, steps: 32, mode: "loop", voice: "sine" },
+    { cat: "Math", name: "Tangent", expr: "tan(x)", contour: "real", from: -2, to: 2, steps: 48, mode: "loop", voice: "saw", clip: 4 },
+    { cat: "Math", name: "Euler rotation", expr: "e^(i*pi*x)", contour: "real", from: 0, to: 2, steps: 32, mode: "loop", voice: "sine" },
+    { cat: "Math", name: "Parabola", expr: "x^2", contour: "real", from: -2, to: 2, steps: 32, mode: "track", voice: "triangle" },
+    { cat: "Math", name: "Reciprocal 1/x", expr: "1/x", contour: "real", from: -2, to: 2, steps: 48, mode: "loop", voice: "sine" },
+    { cat: "Math", name: "Complex square z²", expr: "x^2", contour: "circle", from: 1, to: 1, steps: 48, mode: "loop", voice: "sine" },
+    { cat: "Math", name: "Fourier · square", expr: "sin(n*pi/2)*4/(n*pi)", map: "timbre", steps: 24, mode: "loop", voice: "timbre" },
+    { cat: "Math", name: "Fourier · sawtooth", expr: "2*(-1)^(n+1)/(n*pi)", map: "timbre", steps: 24, mode: "loop", voice: "timbre" },
+    { cat: "Math", name: "Fourier · triangle", expr: "8*sin(n*pi/2)/(n*n*pi*pi)", map: "timbre", steps: 24, mode: "loop", voice: "timbre" },
+
+    { cat: "Physics", name: "Hydrogen levels", expr: "-13.6/n^2", contour: "int", steps: 8, mode: "loop", voice: "sine", clip: 14 },
+    { cat: "Physics", name: "Harmonic oscillator", expr: "n + 0.5", contour: "int", steps: 8, mode: "loop", voice: "sine", clip: 9 },
+    { cat: "Physics", name: "Infinite well", expr: "n^2", contour: "int", steps: 8, mode: "loop", voice: "triangle", clip: 64 },
+    { cat: "Physics", name: "Damped pendulum", expr: "sin(x)*e^(-0.1*x)", contour: "real", from: 0, to: 24, steps: 48, mode: "track", voice: "sine" },
+    { cat: "Physics", name: "Wave packet", expr: "sin(3*x)*e^(-x^2/8)", contour: "real", from: -6, to: 6, steps: 48, mode: "loop", voice: "sine" },
+
+    { cat: "Chemistry", name: "Arrhenius rate", expr: "e^(-1/x)", contour: "real", from: 0.1, to: 4, steps: 32, mode: "loop", voice: "sine" },
+    { cat: "Chemistry", name: "Benzene ring", expr: "cos(6*x)", contour: "real", from: 0, to: 6.2832, steps: 48, mode: "loop", voice: "sine" },
+    { cat: "Chemistry", name: "Morse well", expr: "(1-e^(-x))^2 - 1", contour: "real", from: 0, to: 5, steps: 32, mode: "loop", voice: "triangle" },
+    { cat: "Chemistry", name: "pH curve", expr: "-log(x)", contour: "real", from: 0.001, to: 1, steps: 32, mode: "loop", voice: "sine" },
+
+    { cat: "Quantum", name: "Tunnelling", expr: "e^(-x^2)", contour: "real", from: -3, to: 3, steps: 32, mode: "loop", voice: "sine" },
+    { cat: "Quantum", name: "Spin flip", expr: "sin(x)^2", contour: "real", from: 0, to: 3.1416, steps: 32, mode: "loop", voice: "sine" },
+    { cat: "Quantum", name: "Probability cloud", expr: "e^(-x^2/2)*cos(4*x)", contour: "real", from: -4, to: 4, steps: 48, mode: "loop", voice: "sine" }
+  ];
+
+  var BARS = 8;
+
+  var state = {
+    bpm: 96, root: 57, scale: "majorPentatonic", octaves: 2, clamp: 4, swing: 0, master: 0.8, chordEvery: 8,
+    bars: BARS, playing: false, sel: 0, grid: [], tracks: [], beginner: false
+  };
+  for (var gi = 0; gi < 4; gi++) {
+    var row = [];
+    for (var bj = 0; bj < BARS; bj++) row.push(gi === 3 ? bj % 2 === 0 : true);
+    state.grid.push(row);
+  }
+
+  state.scenes = [{ name: "Scene 1", grid: state.grid.map(function (r) { return r.slice(); }) }];
+  state.scene = 0;
+
+  function baseHz() { return AK.music.freq(state.root); }
+
+
+  function makeTrack(p, name) {
+    return {
+      name: name, expr: p.expr, map: p.map || "pitch",
+      contour: p.contour || "real", from: p.from === undefined ? 0 : p.from,
+      to: p.to === undefined ? 6.2832 : p.to, steps: p.steps || 32, loops: 1,
+      voice: p.voice || "sine", gain: 0.75, pan: 0, mode: p.mode || "loop",
+      filter: null, cutoff: 1200,
+      harm: true, harmony: null, sec: "AB", mask: null, play: null,
+      auto: "off", autoGain: null, autoPan: null,
+      on: true, seq: null, err: "", seqId: 0, wave: null, waveId: -1
+    };
+  }
+
+  state.tracks = [
+    makeTrack(PRESETS[0], "Track 1"),
+    makeTrack(PRESETS[1], "Track 2"),
+    makeTrack(PRESETS[7], "Track 3"),
+    makeTrack(PRESETS[9], "Track 4")
+  ];
+
+  /* ------------------------------------------------------------ compute */
+
+  function recompute(ti) {
+    saveSoon();
+    var tr = state.tracks[ti];
+    tr.err = "";
+    tr.seq = null;
+    tr.harmony = null;
+    try {
+      tr.seq = EM.buildSeq(tr, {
+        baseHz: baseHz(), scale: state.scale, octaves: state.octaves, clamp: state.clamp
+      });
+      tr.seqId++;
+      if (!tr.seq.timbre) {
+        tr.harmony = EM.harmony(tr.seq.notes, {
+          every: state.chordEvery, scale: state.scale, octaves: state.octaves
+        });
+      }
+      if (tr.mask && tr.mask.length !== tr.seq.notes.length) tr.mask = null;
+      tr.play = tr.mask ? EM.maskNotes(tr.seq.notes, tr.mask) : null;
+    } catch (e) {
+      tr.err = e.message || String(e);
+    }
+  }
+
+  function recomputeAll() {
+    for (var i = 0; i < state.tracks.length; i++) recompute(i);
+    paintTracks(); paintSeq(); drawRoll();
+  }
+
+  /* -------------------------------------------------------- modifiers */
+
+  function rootOptions() {
+    var out = [];
+    for (var m = 48; m <= 72; m++) out.push([m, AK.music.name(m) + " · " + AK.music.freq(m).toFixed(0) + " Hz"]);
+    return out;
+  }
+
+  var MODS = [
+    { key: "bpm", label: "tempo", min: 40, max: 200, step: 1, fmt: function (v) { return v + " bpm"; } },
+    { key: "octaves", label: "octaves", min: 1, max: 4, step: 1, fmt: function (v) { return v + " oct"; } },
+    { key: "clamp", label: "clipValue", min: 0.5, max: 64, step: 0.5, fmt: function (v) { return "±" + v; } },
+    { key: "chordEvery", label: "chordEvery", min: 4, max: 32, step: 4, fmt: function (v) { return v + " steps"; } },
+    { key: "swing", label: "swing", min: 0, max: 0.6, step: 0.05, fmt: function (v) { return Math.round(v * 100) + "%"; } },
+    { key: "master", label: "master", min: 0, max: 1, step: 0.05, fmt: function (v) { return Math.round(v * 100) + "%"; } }
+  ];
+
+  function selectCtl(label, options, value, onChange) {
+    var d = document.createElement("div");
+    d.className = "ctl";
+    var lab = document.createElement("label");
+    lab.textContent = label;
+    var sel = document.createElement("select");
+    options.forEach(function (o) {
+      var op = document.createElement("option");
+      op.value = o[0]; op.textContent = o[1];
+      if (String(o[0]) === String(value)) op.selected = true;
+      sel.appendChild(op);
+    });
+    sel.addEventListener("change", function () { onChange(sel.value); });
+    d.appendChild(lab); d.appendChild(sel);
+    return d;
+  }
+
+  function paintMods() {
+    var host = document.getElementById("mods");
+    host.innerHTML = "";
+    MODS.forEach(function (m) {
+      var d = document.createElement("div");
+      d.className = "ctl";
+      var lab = document.createElement("label");
+      lab.innerHTML = T(m.label) + " <span class=\"val\">" + m.fmt(state[m.key]) + "</span>";
+      var inp = document.createElement("input");
+      inp.type = "range";
+      inp.min = m.min; inp.max = m.max; inp.step = m.step; inp.value = state[m.key];
+      inp.addEventListener("input", function () {
+        state[m.key] = parseFloat(inp.value);
+        lab.querySelector(".val").textContent = m.fmt(state[m.key]);
+        if (m.key === "master") AU.setMaster(state.master);
+        if (m.key === "bpm" || m.key === "swing") paintSeq();
+        else recomputeAll();
+      });
+      d.appendChild(lab);
+      d.appendChild(inp);
+      host.appendChild(d);
+    });
+
+    host.appendChild(selectCtl(T("rootNote"), rootOptions(), state.root, function (v) {
+      state.root = parseInt(v, 10);
+      recomputeAll();
+    }));
+
+    var scales = Object.keys(EM.SCALES).map(function (k) { return [k, EM.SCALES[k].name]; });
+    host.appendChild(selectCtl(T("scale"), scales, state.scale, function (v) {
+      state.scale = v;
+      recomputeAll();
+    }));
+
+    var mhint = document.createElement("div");
+    mhint.className = "bhint";
+    mhint.textContent = "Tempo is how fast the loop plays. Root note is the pitch everything is measured from. Scale picks the notes the equation is allowed to land on. Clip stops a value running away (it is what holds tan(x) at the top).";
+    host.appendChild(mhint);
+  }
+
+  /* --------------------------------------------------------- library */
+
+  function applyPreset(p) {
+    var tr = state.tracks[state.sel];
+    tr.expr = p.expr;
+    tr.map = p.map || "pitch";
+    tr.contour = p.contour || "real";
+    tr.from = p.from === undefined ? 0 : p.from;
+    tr.to = p.to === undefined ? 6.2832 : p.to;
+    tr.steps = p.steps || 32;
+    tr.mode = p.mode || "loop";
+    tr.voice = p.voice || "sine";
+    if (p.clip) { state.clamp = p.clip; paintMods(); }
+    recompute(state.sel);
+    paintTracks(); paintSeq(); drawRoll();
+  }
+
+  function paintLibrary() {
+    var host = document.getElementById("library");
+    host.innerHTML = "<h2>" + T("equations") + "</h2><div class=\"hint\">" + T("tapOne") + "</div>";
+    var cats = [];
+    PRESETS.forEach(function (p) { if (cats.indexOf(p.cat) < 0) cats.push(p.cat); });
+    cats.forEach(function (cat) {
+      var h = document.createElement("div");
+      h.className = "cat";
+      h.textContent = cat;
+      host.appendChild(h);
+      PRESETS.forEach(function (p) {
+        if (p.cat !== cat) return;
+        var btn = document.createElement("button");
+        btn.className = "preset";
+        btn.innerHTML = p.name + "<small>" + p.expr.replace(/</g, "&lt;") + "</small>";
+        btn.addEventListener("click", function () { applyPreset(p); });
+        host.appendChild(btn);
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------- tracks */
+
+  function opts(pairs, cur) {
+    return pairs.map(function (o) {
+      return "<option value=\"" + o[0] + "\"" + (o[0] === cur ? " selected" : "") + ">" + o[1] + "</option>";
+    }).join("");
+  }
+
+  function paintTracks() {
+    var host = document.getElementById("tracks");
+    host.innerHTML = "";
+    state.tracks.forEach(function (tr, ti) {
+      var card = document.createElement("div");
+      card.className = "track" + (ti === state.sel ? " sel" : "");
+
+      var top = document.createElement("div");
+      top.className = "top";
+      var name = document.createElement("span");
+      name.className = "name";
+      name.textContent = tr.name;
+      name.title = "select this track";
+      name.addEventListener("click", function () { state.sel = ti; paintTracks(); drawRoll(); });
+      top.appendChild(name);
+
+      var onBtn = document.createElement("button");
+      onBtn.className = "btn" + (tr.on ? " on" : "");
+      onBtn.textContent = tr.on ? "on" : "off";
+      onBtn.addEventListener("click", function () { tr.on = !tr.on; paintTracks(); paintSeq(); });
+      top.appendChild(onBtn);
+
+      var tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = tr.mode + " · " + (tr.map === "timbre" ? "timbre" : tr.contour);
+      top.appendChild(tag);
+
+      var fireBtn = document.createElement("button");
+      fireBtn.className = "btn";
+      fireBtn.textContent = "▶ fire once";
+      fireBtn.title = "play this track once, right now";
+      fireBtn.addEventListener("click", function () { AU.fireOnce(state, ti); });
+      top.appendChild(fireBtn);
+
+      card.appendChild(top);
+
+      var eqwrap = document.createElement("div");
+      eqwrap.className = "eqwrap";
+      var hl = document.createElement("pre");
+      hl.className = "hl";
+      hl.setAttribute("aria-hidden", "true");
+      var eq = document.createElement("input");
+      eq.type = "text";
+      eq.value = tr.expr;
+      eq.spellcheck = false;
+      eq.placeholder = "e.g. sin(x) or tan(x)";
+      var deb = null;
+
+      function syncHl() {
+        hl.innerHTML = EM.highlight(eq.value) + "&nbsp;";
+        hl.scrollLeft = eq.scrollLeft;
+      }
+      syncHl();
+
+      eq.addEventListener("focus", function () { activeInput = eq; });
+      eq.addEventListener("scroll", syncHl);
+      eq.addEventListener("input", function () {
+        tr.expr = eq.value;
+        syncHl();
+        if (deb) clearTimeout(deb);
+        deb = setTimeout(function () {
+          recompute(ti); paintSeq(); drawRoll();
+          var e = card.querySelector(".err");
+          if (e) { e.textContent = tr.err; e.style.display = tr.err ? "block" : "none"; }
+        }, 250);
+      });
+      var ehint = document.createElement("div");
+      ehint.className = "bhint";
+      ehint.textContent = "Type an equation like sin(x) or tan(x); it becomes the notes. The maths keys button above helps.";
+      card.appendChild(ehint);
+      eqwrap.appendChild(hl);
+      eqwrap.appendChild(eq);
+      card.appendChild(eqwrap);
+
+      var g2 = document.createElement("div");
+      g2.className = "grid2";
+
+      function addSel(label, pairs, value, onChange) {
+        var d = document.createElement("div");
+        d.className = "ctl";
+        d.innerHTML = "<label>" + label + "</label><select>" + opts(pairs, value) + "</select>";
+        d.querySelector("select").addEventListener("change", function (e) { onChange(e.target.value); });
+        g2.appendChild(d);
+      }
+
+      addSel(T("map"), [["pitch", "pitch"], ["timbre", "timbre"]], tr.map, function (v) {
+        tr.map = v; recompute(ti); paintTracks(); paintSeq(); drawRoll();
+      });
+      addSel(T("contour"), [["real", "real axis"], ["imag", "imaginary axis"], ["circle", "circle"], ["spiral", "spiral"], ["int", "integers n"]], tr.contour, function (v) {
+        tr.contour = v; recompute(ti); paintTracks(); paintSeq(); drawRoll();
+      });
+      addSel(T("voice"), [["sine", "sine"], ["saw", "saw"], ["square", "square"], ["triangle", "triangle"], ["fm", "fm"], ["pluck", "pluck"], ["timbre", "fourier wave"]], tr.voice, function (v) {
+        tr.voice = v; paintTracks();
+      });
+      addSel(T("mode"), [["loop", "loop · 1 bar"], ["track", "track · 8 bars"], ["oneshot", "one shot"]], tr.mode, function (v) {
+        tr.mode = v; paintTracks(); paintSeq();
+      });
+      addSel(T("harmony"), [["on", "chord pad"], ["off", "off"]], tr.harm ? "on" : "off", function (v) {
+        tr.harm = v === "on"; paintTracks(); drawRoll();
+      });
+      addSel(T("sections"), [["AB", "A + B"], ["A", "A only"], ["B", "B only"]], tr.sec, function (v) {
+        tr.sec = v; paintTracks(); paintSeq();
+      });
+      addSel(T("auto"), [["off", "off"], ["level", "level"], ["pan", "pan"]], tr.auto, function (v) {
+        tr.auto = v;
+        if (v === "level" && !tr.autoGain) tr.autoGain = new Array(BARS).fill(1);
+        if (v === "pan" && !tr.autoPan) tr.autoPan = new Array(BARS).fill(0);
+        if (v === "off") { tr.autoGain = null; tr.autoPan = null; }
+        paintTracks(); drawLane();
+      });
+
+      [["from", "from", 0.01], ["to", "to", 0.01], ["steps", "steps", 1]].forEach(function (spec) {
+        var key = spec[0];
+        var d = document.createElement("div");
+        d.className = "ctl";
+        d.innerHTML = "<label>" + T(spec[1]) + "</label><input type=\"number\" value=\"" + tr[key] + "\" step=\"" + spec[2] + "\">";
+        d.querySelector("input").addEventListener("change", function (e) {
+          var v = parseFloat(e.target.value);
+          if (!isFinite(v)) return;
+          tr[key] = key === "steps" ? EM.clamp(Math.round(v), 2, 64) : v;
+          recompute(ti); paintSeq(); drawRoll();
+        });
+        g2.appendChild(d);
+      });
+
+      [["gain", "gain", 0, 1, 0.05], ["pan", "pan", -1, 1, 0.05]].forEach(function (spec) {
+        var key = spec[0];
+        var d = document.createElement("div");
+        d.className = "ctl";
+        d.innerHTML = "<label>" + T(spec[1]) + " <span class=\"val\">" + tr[key].toFixed(2) + "</span></label><input type=\"range\" min=\"" + spec[2] + "\" max=\"" + spec[3] + "\" step=\"" + spec[4] + "\" value=\"" + tr[key] + "\">";
+        d.querySelector("input").addEventListener("input", function (e) {
+          tr[key] = parseFloat(e.target.value);
+          d.querySelector(".val").textContent = tr[key].toFixed(2);
+        });
+        g2.appendChild(d);
+      });
+
+      card.appendChild(g2);
+
+      var err = document.createElement("div");
+      err.className = "err";
+      err.style.display = tr.err ? "block" : "none";
+      err.textContent = tr.err;
+      card.appendChild(err);
+
+      host.appendChild(card);
+    });
+  }
+
+  /* -------------------------------------------------------- sequencer */
+
+  function paintScenes() {
+    var host = document.getElementById("scenes");
+    if (!host) return;
+    host.innerHTML = "";
+    state.scenes.forEach(function (sc, i) {
+      var btn = document.createElement("button");
+      btn.className = "btn" + (i === state.scene ? " on" : "");
+      btn.textContent = sc.name;
+      btn.title = "load this scene";
+      btn.addEventListener("click", function () {
+        state.scene = i;
+        state.grid = sc.grid.map(function (r) { return r.slice(); });
+        paintSeq();
+      });
+      host.appendChild(btn);
+    });
+    var save = document.createElement("button");
+    save.className = "btn";
+    save.textContent = T("saveScene");
+    save.title = "snapshot the grid as a new scene";
+    save.addEventListener("click", function () {
+      state.scenes.push({
+        name: "Scene " + (state.scenes.length + 1),
+        grid: state.grid.map(function (r) { return r.slice(); })
+      });
+      state.scene = state.scenes.length - 1;
+      paintSeq();
+    });
+    host.appendChild(save);
+  }
+
+  function paintSeq() {
+    var host = document.getElementById("seqGrid");
+    host.innerHTML = "";
+    var grid = document.createElement("div");
+    grid.className = "seq";
+
+    paintScenes();
+
+    var corner = document.createElement("div");
+    corner.className = "rname";
+    corner.textContent = "track / bar";
+    grid.appendChild(corner);
+    for (var b = 0; b < BARS; b++) {
+      var h = document.createElement("div");
+      h.className = "h";
+      h.innerHTML = String(b + 1) +
+        (b === 0 ? ' <span style="color:var(--acc2)">A</span>' :
+         b === BARS / 2 ? ' <span style="color:var(--acc2)">B</span>' : "");
+      grid.appendChild(h);
+    }
+
+    state.tracks.forEach(function (tr, ti) {
+      var nm = document.createElement("div");
+      nm.className = "rname";
+      nm.textContent = tr.name + " · " + tr.mode;
+      nm.style.color = ti === state.sel ? "var(--acc)" : "";
+      nm.addEventListener("click", function () { state.sel = ti; paintTracks(); paintSeq(); drawRoll(); });
+      grid.appendChild(nm);
+
+      for (var b2 = 0; b2 < BARS; b2++) {
+        var c = document.createElement("div");
+        c.className = "cell" + (state.grid[ti][b2] ? " on" : "") + (tr.mode === "track" && b2 > 0 ? " mute" : "");
+        c.dataset.ti = ti;
+        c.dataset.bi = b2;
+        c.addEventListener("click", function (e) {
+          var ti2 = +e.currentTarget.dataset.ti, bi = +e.currentTarget.dataset.bi;
+          state.grid[ti2][bi] = !state.grid[ti2][bi];
+          paintSeq();
+        });
+        grid.appendChild(c);
+      }
+    });
+
+    host.appendChild(grid);
+    saveSoon();
+    document.getElementById("seqInfo").textContent =
+      BARS + " bars · " + Math.round((60 / state.bpm) * 4 * BARS) + " s per loop";
+  }
+
+  var rollGeo = null;
+
+  /* ------------------------------------------------------- function graph */
+
+  /* The same samples the notes came from: the curve above, the quantised
+     staircase below, both over the same steps. */
+  function drawGraph() {
+    var cv = document.getElementById("graph");
+    if (!cv) return;
+    var tr = state.tracks[state.sel];
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth || 600, h = 104;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = PAL.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    if (!tr || !tr.seq || !tr.seq.vals || !tr.seq.vals.length) {
+      ctx.fillStyle = PAL.dim;
+      ctx.font = "11px ui-sans-serif,system-ui,sans-serif";
+      ctx.fillText("no samples", 12, 24);
+      return;
+    }
+
+    var vals = tr.seq.vals, notes = tr.seq.notes, n = vals.length;
+    var padX = 10, bw = (w - padX * 2) / n;
+    var top = 16, curveH = 34, base = h - 12, stepH = 32;
+
+    ctx.strokeStyle = PAL.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padX, top + curveH / 2);
+    ctx.lineTo(w - padX, top + curveH / 2);
+    ctx.stroke();
+
+    /* the sampled value, 0 at the bottom, 1 at the top */
+    ctx.beginPath();
+    var started = false;
+    for (var i = 0; i < n; i++) {
+      if (vals[i] === null || vals[i] === undefined) { started = false; continue; }
+      var x = padX + (i + 0.5) * bw;
+      var y = top + (1 - vals[i]) * curveH;
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = PAL.acc;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    for (var j = 0; j < n; j++) {
+      if (vals[j] === null || vals[j] === undefined) continue;
+      ctx.beginPath();
+      ctx.arc(padX + (j + 0.5) * bw, top + (1 - vals[j]) * curveH, 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = PAL.acc;
+      ctx.fill();
+    }
+
+    /* the scale degree each sample became */
+    var degs = notes.filter(function (k) { return k.deg !== null && k.deg !== undefined; }).map(function (k) { return k.deg; });
+    var lo = degs.length ? Math.min.apply(null, degs) : 0;
+    var hi = degs.length ? Math.max.apply(null, degs) : 12;
+    var span = (hi - lo) || 1;
+    for (var m = 0; m < n; m++) {
+      var nt = notes[m];
+      if (!nt || nt.deg === null || nt.deg === undefined) continue;
+      var gy = base - ((nt.deg - lo) / span) * stepH;
+      ctx.fillStyle = "hsl(" + (165 + ((nt.deg - lo) / span) * 110) + " 70% 55%)";
+      ctx.fillRect(padX + m * bw + 0.6, gy - 2, Math.max(1.5, bw - 1.2), 4);
+    }
+
+    ctx.fillStyle = PAL.dim;
+    ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
+    ctx.fillText("sampled value", padX, 11);
+    ctx.fillText("quantised degree", padX, base + 8);
+  }
+
+  /* -------------------------------------------------------- piano roll */
+
+  function drawRoll() {
+    drawGraph();
+    drawStaff();
+    drawLane();
+    var cv = document.getElementById("roll");
+    var tr = state.tracks[state.sel];
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth || 600, h = 132;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = PAL.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    if (!tr || !tr.seq || !tr.seq.notes.length) {
+      ctx.fillStyle = PAL.dim;
+      ctx.font = "12px ui-sans-serif,system-ui,sans-serif";
+      ctx.fillText(tr && tr.err ? tr.err : "no notes", 12, 24);
+      return;
+    }
+    var notes = tr.seq.notes;
+    var n = notes.length;
+    var degs = notes.filter(function (x) { return x.deg !== null && x.deg !== undefined; }).map(function (x) { return x.deg; });
+    var lo = degs.length ? Math.min.apply(null, degs) : 0;
+    var hi = degs.length ? Math.max.apply(null, degs) : 12;
+    if (hi === lo) hi = lo + 1;
+    var padX = 10;
+    rollGeo = { padX: padX, bw: 0, n: n };
+    var chords = (tr.harm && tr.harmony) ? tr.harmony : null;
+    var top = chords ? 16 : 8;
+    var bw = (w - padX * 2) / n;
+    rollGeo.bw = bw;
+
+    ctx.strokeStyle = PAL.line;
+    ctx.lineWidth = 1;
+    for (var k = 0; k <= 4; k++) {
+      var x = padX + (w - padX * 2) * (k / 4);
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+
+    /* the chord of each span, named where it starts */
+    if (chords) {
+      for (var c = 0; c < chords.length; c++) {
+        var ch = chords[c];
+        if (!ch) continue;
+        var cx0 = padX + ch.start * bw;
+        var cw = ch.span * bw;
+        ctx.fillStyle = c % 2 ? "rgba(240,171,252,.06)" : "rgba(94,234,212,.05)";
+        ctx.fillRect(cx0, 0, cw, 15);
+        ctx.fillStyle = PAL.acc2;
+        ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
+        var nm = AK.music.name(state.root + ch.root).replace(/-?\d+$/, "");
+        ctx.fillText(nm + (ch.quality === "major" ? "" : ch.quality === "minor" ? "m" : "dim"), cx0 + 3, 11);
+      }
+    }
+
+    for (var i = 0; i < n; i++) {
+      var nt = notes[i];
+      if (nt.deg === null || nt.deg === undefined) continue;
+      var y = top + (1 - (nt.deg - lo) / (hi - lo)) * (h - top - padX - 12);
+      if (nt.muted) {
+        ctx.strokeStyle = "rgba(139,152,176,.5)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padX + i * bw + 0.6, y, Math.max(1.5, bw - 1.2), 6);
+        continue;
+      }
+      if (nt.freq === null) continue;
+      var bh = 6 + nt.amp * 10;
+      var hue = 165 + ((nt.deg - lo) / (hi - lo)) * 110;
+      ctx.fillStyle = "hsl(" + hue + " 70% " + (40 + nt.amp * 22) + "%)";
+      var x0 = padX + i * bw + 0.6;
+      var w0 = Math.max(1.5, bw - 1.2);
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x0, y, w0, bh, 2);
+      else ctx.rect(x0, y, w0, bh);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = PAL.dim;
+    ctx.font = "10px ui-sans-serif,system-ui,sans-serif";
+    ctx.fillText(
+      tr.name + " · " + n + " steps · " +
+      (tr.seq.timbre ? "fourier timbre" : (tr.seq.complexOut ? "complex → phase = pitch" : "value → pitch")) +
+      (chords ? " · " + chords.filter(Boolean).length + " chords" : " · harmony off"),
+      10, h - 6
+    );
+  }
+
+  /* --------------------------------------------------------- staff view */
+
+  /* The notes on a staff, laid out by audio-kit's notation module: it returns
+     the diatonic step of each note, and this only draws what it returns. */
+  function drawStaff() {
+    var cv = document.getElementById("staff");
+    if (!cv) return;
+    var tr = state.tracks[state.sel];
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth || 600, h = 118;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = PAL.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    var mid = h / 2;
+    var gap = 8;
+
+    ctx.strokeStyle = PAL.staff;
+    ctx.lineWidth = 1;
+    for (var l = -2; l <= 2; l++) {
+      ctx.beginPath();
+      ctx.moveTo(8, mid + l * gap);
+      ctx.lineTo(w - 8, mid + l * gap);
+      ctx.stroke();
+    }
+
+    var list = tr && tr.seq ? (tr.play || tr.seq.notes) : null;
+    var names = [];
+    if (list) {
+      for (var i = 0; i < list.length; i++) {
+        var n = list[i];
+        if (!n || !n.freq || n.muted) continue;
+        names.push(AK.music.name(midiOf(n.freq)));
+      }
+    }
+
+    ctx.fillStyle = PAL.dim;
+    ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
+    ctx.fillText("treble", 12, mid - gap * 2 - 6);
+
+    if (!names.length) {
+      ctx.fillText("no notes to write", 60, mid + 3);
+      return;
+    }
+
+    var lay = AK.notation.layout(names, { clef: "treble", spacing: 1 });
+    var padX = 46;
+    var step = Math.max(6, (w - padX - 12) / lay.notes.length);
+
+    for (var k = 0; k < lay.notes.length; k++) {
+      var nn = lay.notes[k];
+      var x = padX + k * step;
+      var y = mid - nn.step * (gap / 2);
+
+      /* ledger lines above and below the staff */
+      ctx.strokeStyle = PAL.staff;
+      if (nn.step > 5) {
+        for (var up = 6; up <= nn.step; up += 2) {
+          ctx.beginPath();
+          ctx.moveTo(x - 7, mid - up * (gap / 2));
+          ctx.lineTo(x + 7, mid - up * (gap / 2));
+          ctx.stroke();
+        }
+      } else if (nn.step < -5) {
+        for (var dn = -6; dn >= nn.step; dn -= 2) {
+          ctx.beginPath();
+          ctx.moveTo(x - 7, mid - dn * (gap / 2));
+          ctx.lineTo(x + 7, mid - dn * (gap / 2));
+          ctx.stroke();
+        }
+      }
+
+      /* the note head */
+      ctx.beginPath();
+      ctx.ellipse(x, y, 4.2, 3, -0.3, 0, Math.PI * 2);
+      ctx.fillStyle = PAL.acc;
+      ctx.fill();
+
+      /* its stem: up below the middle line, down above it */
+      ctx.strokeStyle = PAL.acc;
+      ctx.beginPath();
+      if (nn.step < 0) {
+        ctx.moveTo(x + 4, y);
+        ctx.lineTo(x + 4, y - 22);
+      } else {
+        ctx.moveTo(x - 4, y);
+        ctx.lineTo(x - 4, y + 22);
+      }
+      ctx.stroke();
+
+      if (nn.accidental) {
+        ctx.fillStyle = PAL.acc2;
+        ctx.font = "11px ui-sans-serif,system-ui,sans-serif";
+        ctx.fillText(nn.accidental === 1 ? "♯" : "♭", x - 12, y + 4);
+      }
+    }
+
+    ctx.fillStyle = PAL.dim;
+    ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
+    ctx.fillText(names.length + " notes · " + (tr ? tr.name : ""), 12, h - 5);
+  }
+
+  /* --------------------------------------------------------- automation */
+
+  /* One lane per selected track: the level or the pan of each of the eight
+     bars. Click a column to set it. */
+  function drawLane() {
+    var cv = document.getElementById("lane");
+    if (!cv) return;
+    var tr = state.tracks[state.sel];
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth || 600, h = 62;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = PAL.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    var arr = tr && tr.auto === "level" ? tr.autoGain : (tr && tr.auto === "pan" ? tr.autoPan : null);
+    ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
+    if (!arr) {
+      ctx.fillStyle = PAL.dim;
+      ctx.fillText("automation off — set Auto to level or pan on a track", 10, 34);
+      return;
+    }
+
+    var pad = 8, top = 12, bot = h - 8;
+    var bw = (w - pad * 2) / BARS;
+    var mid = tr.auto === "pan" ? (top + bot) / 2 : bot;
+
+    ctx.strokeStyle = PAL.line;
+    ctx.beginPath();
+    ctx.moveTo(pad, mid);
+    ctx.lineTo(w - pad, mid);
+    ctx.stroke();
+
+    for (var b = 0; b < BARS; b++) {
+      var v = arr[b];
+      var y0, y1;
+      if (tr.auto === "level") {
+        y0 = bot - v * (bot - top);
+        y1 = bot;
+      } else {
+        y0 = mid - v * (mid - top);
+        y1 = mid;
+      }
+      ctx.fillStyle = b % 4 === 3 ? "rgba(240,171,252,.5)" : "rgba(94,234,212,.55)";
+      var x = pad + b * bw + 2;
+      ctx.fillRect(x, Math.min(y0, y1), Math.max(3, bw - 4), Math.abs(y1 - y0) || 1);
+      ctx.fillStyle = PAL.dim;
+      ctx.fillText(String(b + 1), x + 1, 10);
+    }
+    ctx.fillStyle = PAL.dim;
+    ctx.fillText(tr.auto === "level" ? "level per bar" : "pan per bar", pad, h - 1);
+  }
+
+  /* --------------------------------------------------------- transport */
+
+  var rafId = 0;
+
+  function play() {
+    AU.ensure();
+    AU.setMaster(state.master);
+    state.playing = true;
+    AU.start(function () { return state; });
+    document.getElementById("playBtn").classList.add("on");
+    rafId = requestAnimationFrame(drawPlayhead);
+  }
+
+  function stop() {
+    state.playing = false;
+    AU.stop();
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    document.getElementById("playBtn").classList.remove("on");
+    document.getElementById("pos").textContent = "stopped";
+    paintSeq();
+  }
+
+  function drawPlayhead() {
+    if (!state.playing) return;
+    var p = AU.position(state);
+    if (p) {
+      var cells = document.querySelectorAll(".cell");
+      for (var i = 0; i < cells.length; i++) {
+        cells[i].classList.toggle("cur", +cells[i].dataset.bi === p.bar);
+      }
+      document.getElementById("pos").textContent = "bar " + (p.bar + 1) + " · beat " + p.beat;
+    }
+    rafId = requestAnimationFrame(drawPlayhead);
+  }
+
+  /* ---------------------------------------------------- maths keyboard */
+
+  var KEYS = [
+    ["7", "7"], ["8", "8"], ["9", "9"], ["÷", "/"], ["×", "*"], ["π", "pi"], ["^", "^"],
+    ["4", "4"], ["5", "5"], ["6", "6"], ["+", "+"], ["−", "-"], ["(", "("], [")", ")"],
+    ["1", "1"], ["2", "2"], ["3", "3"], ["x", "x"], ["n", "n"], ["e", "e"], ["i", "i"],
+    ["0", "0"], [".", "."], ["sin(", "sin("], ["cos(", "cos("], ["tan(", "tan("],
+    ["√", "sqrt("], ["exp(", "exp("], ["log(", "log("], ["abs(", "abs("]
+  ];
+
+  var activeInput = null;
+
+  /* One tap inserts at the caret of the equation field last touched. */
+  function insertAt(text) {
+    var el = activeInput || document.querySelector("#tracks input[type=text]");
+    if (!el) return;
+    el.focus();
+    var a = el.selectionStart == null ? el.value.length : el.selectionStart;
+    var b = el.selectionEnd == null ? a : el.selectionEnd;
+    el.value = el.value.slice(0, a) + text + el.value.slice(b);
+    var pos = a + text.length;
+    try { el.setSelectionRange(pos, pos); } catch (err) { /* ignore */ }
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  function buildKeyboard() {
+    var host = document.getElementById("keys");
+    if (!host) return;
+    KEYS.forEach(function (k) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = k[0];
+      btn.title = "insert " + k[1];
+      btn.addEventListener("click", function () { insertAt(k[1]); });
+      host.appendChild(btn);
+    });
+  }
+
+  function buildIntroChips() {
+    var host = document.getElementById("introChips");
+    if (!host) return;
+    ["Sine wave", "Tangent", "Fourier · sawtooth", "Hydrogen levels"].forEach(function (name) {
+      var p = null;
+      for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].name === name) p = PRESETS[i];
+      if (!p) return;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "try " + p.name;
+      btn.addEventListener("click", function () { applyPreset(p); });
+      host.appendChild(btn);
+    });
+  }
+
+  /* --------------------------------------------------------- ear training */
+
+  var deck = {};
+  var quiz = null;
+  var asked = 0, right = 0;
+
+  function presetByName(name) {
+    for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].name === name) return PRESETS[i];
+    return null;
+  }
+
+  function cardFor(name) {
+    if (!deck[name]) deck[name] = window.Srs.newCard({ id: name, front: name });
+    return deck[name];
+  }
+
+  /* Play one preset once, on a track of its own, without touching the arrangement. */
+  function playPresetOnce(p) {
+    var ctx = AU.ensure();
+    var tr = {
+      expr: p.expr, map: p.map || "pitch", contour: p.contour || "real",
+      from: p.from === undefined ? 0 : p.from, to: p.to === undefined ? 6.2832 : p.to,
+      steps: p.steps || 32, loops: 1, voice: p.voice || "sine",
+      gain: 0.85, pan: 0, wave: null, waveId: -1, seqId: 1
+    };
+    tr.seq = EM.buildSeq(tr, {
+      baseHz: baseHz(), scale: state.scale, octaves: state.octaves, clamp: p.clip || state.clamp
+    });
+    var bar = (60 / state.bpm) * 4;
+    var notes = tr.seq.notes;
+    var sd = bar / notes.length;
+    var t0 = ctx.currentTime + 0.12;
+    for (var i = 0; i < notes.length; i++) AU.note(tr, notes[i], t0 + i * sd, sd * 0.9);
+  }
+
+  function renderQuiz() {
+    var host = document.getElementById("trainOpts");
+    host.innerHTML = "";
+    quiz.options.forEach(function (name) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = name;
+      btn.addEventListener("click", function () { answer(name, btn); });
+      host.appendChild(btn);
+    });
+    document.getElementById("trainQ").textContent = T("whichEquation");
+    document.getElementById("trainScore").textContent = right + " " + T("right") + " " + asked + " " + T("rightWord");
+  }
+
+  function answer(name, btn) {
+    if (!quiz || quiz.done) return;
+    quiz.done = true;
+    asked++;
+    var ok = name === quiz.name;
+    if (ok) right++;
+    var card = cardFor(quiz.name);
+    deck[quiz.name] = window.Srs.review(card, ok ? 4 : 1, Date.now());
+    saveSoon();
+    btn.classList.add(ok ? "right" : "wrong");
+    document.getElementById("trainQ").textContent = ok
+      ? "Yes — " + quiz.name
+      : "It was " + quiz.name;
+    document.getElementById("trainScore").textContent = right + " " + T("right") + " " + asked + " " + T("rightWord");
+    setTimeout(nextQuestion, 1400);
+  }
+
+  function nextQuestion() {
+    if (document.getElementById("train").hidden) return;
+    var names = PRESETS.map(function (p) { return p.name; });
+    var due = names.filter(function (n) { return window.Srs.isDue(cardFor(n), Date.now()); });
+    var pool = due.length ? due : names;
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+
+    var others = names.filter(function (n) { return n !== pick; });
+    var opts = [pick];
+    while (opts.length < 4 && others.length) {
+      opts.push(others.splice(Math.floor(Math.random() * others.length), 1)[0]);
+    }
+    opts.sort(function () { return Math.random() - 0.5; });
+
+    quiz = { name: pick, options: opts, done: false };
+    renderQuiz();
+    playPresetOnce(presetByName(pick));
+  }
+
+  /* -------------------------------------------------------- print sheet */
+
+  function escHtml(t) {
+    return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function chordNames(tr) {
+    var out = [];
+    if (!tr.harmony) return out;
+    for (var i = 0; i < tr.harmony.length; i++) {
+      var c = tr.harmony[i];
+      if (!c) continue;
+      var nm = AK.music.name(state.root + c.root).replace(/-?\d+$/, "");
+      out.push(nm + (c.quality === "major" ? "" : c.quality === "minor" ? "m" : "dim"));
+    }
+    return out;
+  }
+
+  function buildSheet() {
+    var host = document.getElementById("sheet");
+    if (!host) return;
+    var html = "<h1>Equastic sheet</h1>";
+    html += "<p class='meta'>" + state.bpm + " bpm · root " + AK.music.name(state.root) +
+            " · " + EM.SCALES[state.scale].name + " · " + state.octaves + " octaves · " + BARS + " bars</p>";
+    state.tracks.forEach(function (tr) {
+      html += "<div class='shtrack'><h2>" + escHtml(tr.name) + " — <code>" + escHtml(tr.expr) + "</code></h2>";
+      html += "<p class='meta'>" + tr.mode + " · " + (tr.seq ? tr.seq.notes.length : 0) + " steps · " +
+              (tr.map === "timbre" ? "Fourier timbre" : tr.contour + " contour") +
+              (tr.harm ? " · chords: " + (chordNames(tr).join(" ") || "none") : "") + "</p></div>";
+    });
+    host.innerHTML = html;
+  }
+
+  function printSheet() {
+    buildSheet();
+    window.print();
+  }
+
+  /* ------------------------------------------------------------ export */
+
+  function midiOf(freq) { return Math.round(69 + 12 * Math.log2(freq / 440)); }
+
+  /* The notes one track contributes to the MIDI file, over the whole loop. */
+  function midiEvents(tr, ti) {
+    var bar = (60 / state.bpm) * 4;
+    var out = [];
+    if (!tr.on || !tr.seq) return out;
+    var list = tr.play || tr.seq.notes;
+    var loop = bar * BARS;
+
+    for (var b = 0; b < BARS; b++) {
+      if (tr.mode === "loop") {
+        if (!EM.inSection(tr.sec, b, BARS) || !state.grid[ti][b]) continue;
+        var sd = bar / list.length;
+        var gm = EM.autoAt(tr.autoGain, b, 1);
+        for (var i = 0; i < list.length; i++) {
+          var n = list[i];
+          if (!n || !n.freq) continue;
+          out.push({ t: b * bar + i * sd, dur: sd * 0.9, midi: midiOf(n.freq), vel: n.amp * gm });
+        }
+        if (tr.harm && tr.harmony) {
+          for (var c = 0; c < tr.harmony.length; c++) {
+            var ch = tr.harmony[c];
+            if (!ch) continue;
+            var midis = AK.music.chord(state.root + ch.root, ch.quality);
+            for (var m = 0; m < midis.length; m++) {
+              out.push({ t: b * bar + ch.start * sd, dur: ch.span * sd, midi: midis[m], vel: 0.3 * gm });
+            }
+            out.push({ t: b * bar + ch.start * sd, dur: ch.span * sd, midi: state.root + ch.bass, vel: 0.45 * gm });
+          }
+        }
+      } else if (tr.mode === "track" && b === 0 && state.grid[ti][0]) {
+        var s2 = loop / list.length;
+        for (var j = 0; j < list.length; j++) {
+          var n2 = list[j];
+          if (!n2 || !n2.freq) continue;
+          out.push({ t: j * s2, dur: s2 * 0.95, midi: midiOf(n2.freq), vel: n2.amp });
+        }
+      }
+    }
+    return out;
+  }
+
+  function exportMidi() {
+    var tracks = state.tracks.map(function (tr, ti) {
+      return { name: tr.name, notes: midiEvents(tr, ti) };
+    });
+    var bytes = EX.midiFile({ bpm: state.bpm, tracks: tracks });
+    window.Export.blob("equastic-loop.mid", bytes, "audio/midi");
+  }
+
+  function exportWav() {
+    var btn = document.getElementById("wavBtn");
+    if (!window.Export || !EX) return;
+    btn.disabled = true;
+    btn.textContent = "Rendering…";
+    AU.renderLoop(state, BARS).then(function (buf) {
+      var wav = EX.encodeWav([buf.getChannelData(0), buf.getChannelData(1)], buf.sampleRate);
+      window.Export.blob("equastic-loop.wav", wav, "audio/wav");
+      btn.disabled = false;
+      btn.textContent = "Export WAV";
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = "Export WAV";
+      alert("Could not render the WAV: " + (err && err.message ? err.message : err));
+    });
+  }
+
+
+  /* ------------------------------------------------------------- patch */
+
+  function snapshot() {
+    return {
+      version: 1,
+      bpm: state.bpm, root: state.root, scale: state.scale, octaves: state.octaves,
+      clamp: state.clamp, swing: state.swing, master: state.master, chordEvery: state.chordEvery,
+      grid: state.grid, scenes: state.scenes, scene: state.scene,
+      tracks: state.tracks.map(function (tr) {
+        return {
+          name: tr.name, expr: tr.expr, map: tr.map, contour: tr.contour, from: tr.from, to: tr.to,
+          steps: tr.steps, mode: tr.mode, voice: tr.voice, gain: tr.gain, pan: tr.pan,
+          harm: tr.harm, sec: tr.sec, auto: tr.auto, autoGain: tr.autoGain, autoPan: tr.autoPan,
+          mask: tr.mask, on: tr.on
+        };
+      })
+    };
+  }
+
+  function applyPatch(raw) {
+    var p = EM.normalisePatch(raw);
+    state.bpm = p.bpm; state.root = p.root; state.scale = p.scale; state.octaves = p.octaves;
+    state.clamp = p.clamp; state.swing = p.swing; state.master = p.master;
+    state.chordEvery = p.chordEvery;
+    state.grid = p.grid;
+    state.scenes = p.scenes.length ? p.scenes : [{ name: "Scene 1", grid: p.grid.map(function (r) { return r.slice(); }) }];
+    state.scene = p.scene;
+    state.tracks = p.tracks.map(function (t) {
+      var tr = makeTrack({ expr: t.expr }, t.name);
+      for (var k in t) if (k !== "name") tr[k] = t[k];
+      tr.seq = null; tr.err = ""; tr.seqId = 0; tr.wave = null; tr.waveId = -1;
+      return tr;
+    });
+    recomputeAll();
+    paintMods();
+    paintTracks();
+    paintSeq();
+    drawRoll();
+  }
+
+  function savePatch() {
+    window.Export.json("equastic-patch.json", snapshot());
+  }
+
+  function loadPatchFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        applyPatch(JSON.parse(String(reader.result)));
+      } catch (err) {
+        alert("That file is not an Equastic patch: " + (err && err.message ? err.message : err));
+      }
+    };
+    reader.onerror = function () { alert("Could not read that file."); };
+    reader.readAsText(file);
+  }
+
+  /* One WAV per track, zipped, so the mix can be finished somewhere else. */
+  function exportStems() {
+    var btn = document.getElementById("stemsBtn");
+    btn.disabled = true;
+    btn.textContent = "Rendering…";
+    var files = [];
+    var chain = Promise.resolve();
+    state.tracks.forEach(function (tr, i) {
+      chain = chain.then(function () {
+        return AU.renderLoop(state, BARS, i).then(function (buf) {
+          files.push({
+            name: "track-" + (i + 1) + ".wav",
+            data: EX.encodeWav([buf.getChannelData(0), buf.getChannelData(1)], buf.sampleRate)
+          });
+        });
+      });
+    });
+    chain.then(function () {
+      window.Export.saveZip("equastic-stems.zip", files);
+      btn.disabled = false;
+      btn.textContent = "Stems";
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = "Stems";
+      alert("Could not render the stems: " + (err && err.message ? err.message : err));
+    });
+  }
+
+  /* ------------------------------------------------------------ language */
+
+  function applyStatic() {
+    var els = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < els.length; i++) {
+      els[i].textContent = T(els[i].getAttribute("data-i18n"));
+    }
+  }
+
+  function buildLangSel() {
+    var sel = document.getElementById("langSel");
+    if (!sel || !ST) return;
+    ST.langs.forEach(function (code) {
+      var o = document.createElement("option");
+      o.value = code;
+      o.textContent = ST.names[code];
+      if (code === ST.current()) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener("change", function () {
+      ST.setLang(sel.value);
+      applyStatic();
+      paintMods();
+      paintLibrary();
+      paintTracks();
+      paintSeq();
+      drawRoll();
+    });
+  }
+
+  /* ------------------------------------------------------------ storage */
+
+  var STORE = (window.Loom && window.Loom.storage) ? window.Loom.storage : null;
+  var saveTimer = null;
+
+  function saveNow() {
+    if (!STORE) return;
+    STORE.set("patch", snapshot());
+    STORE.set("deck", deck);
+  }
+
+  function saveSoon() {
+    if (!STORE) return;
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 400);
+  }
+
+  /* What was on the desk last time: the arrangement and the ear-training deck. */
+  function restore() {
+    if (!STORE) return false;
+    try {
+      var d = STORE.get("deck");
+      if (d && typeof d === "object") deck = d;
+      var p = STORE.get("patch");
+      if (p && typeof p === "object") { applyPatch(p); return true; }
+    } catch (e) { /* a bad save is ignored, not fatal */ }
+    return false;
+  }
+
+  /* --------------------------------------------------------------- theme */
+
+  var THEMES = {
+    dark:  { bg: "#0e1420", line: "#1c2537", staff: "#2a3650", acc: "#5eead4", acc2: "#f0abfc", dim: "#8b98b0" },
+    light: { bg: "#f8fafc", line: "#dbe3ee", staff: "#b6c2d2", acc: "#0d9488", acc2: "#a21caf", dim: "#5b6b80" }
+  };
+  var PAL = THEMES.dark;
+  var themeName = "dark";
+
+  function setTheme(name) {
+    themeName = THEMES[name] ? name : "dark";
+    PAL = THEMES[themeName];
+    document.documentElement.setAttribute("data-theme", themeName);
+    var btn = document.getElementById("themeBtn");
+    if (btn) btn.textContent = themeName === "dark" ? "Light theme" : "Dark theme";
+    if (STORE) STORE.set("theme", themeName);
+    drawRoll();
+  }
+
+  /* -------------------------------------------------------------- boot */
+
+  document.getElementById("stamp").textContent =
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.17.0") + " · audio-kit " + AK.version;
+  document.getElementById("roll").addEventListener("click", function (e) {
+    var tr = state.tracks[state.sel];
+    if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
+    var x = e.clientX - e.currentTarget.getBoundingClientRect().left;
+    var i = Math.floor((x - rollGeo.padX) / rollGeo.bw);
+    if (i < 0 || i >= rollGeo.n) return;
+    if (!tr.mask) {
+      tr.mask = [];
+      for (var k = 0; k < rollGeo.n; k++) tr.mask.push(1);
+    }
+    tr.mask[i] = tr.mask[i] ? 0 : 1;
+    tr.play = EM.maskNotes(tr.seq.notes, tr.mask);
+    saveSoon();
+    drawRoll();
+  });
+  document.getElementById("lane").addEventListener("click", function (e) {
+    var tr = state.tracks[state.sel];
+    if (!tr) return;
+    var arr = tr.auto === "level" ? tr.autoGain : (tr.auto === "pan" ? tr.autoPan : null);
+    if (!arr) return;
+    var rect = e.currentTarget.getBoundingClientRect();
+    var x = e.clientX - rect.left, y = e.clientY - rect.top;
+    var pad = 8, top = 12, bot = 54;
+    var b = Math.floor((x - pad) / ((rect.width - pad * 2) / BARS));
+    if (b < 0 || b >= BARS) return;
+    var f = (bot - y) / (bot - top);
+    arr[b] = tr.auto === "level" ? EM.clamp(f, 0, 1) : EM.clamp((f - 0.5) * 2, -1, 1);
+    saveSoon();
+    drawLane();
+  });
+  document.getElementById("keysBtn").addEventListener("click", function () {
+    var host = document.getElementById("keys");
+    host.hidden = !host.hidden;
+    this.classList.toggle("on", !host.hidden);
+  });
+  document.getElementById("beginnerBtn").addEventListener("click", function () {
+    state.beginner = !state.beginner;
+    document.body.classList.toggle("beginner", state.beginner);
+    document.getElementById("intro").hidden = !state.beginner;
+    this.classList.toggle("on", state.beginner);
+  });
+  document.getElementById("wavBtn").addEventListener("click", exportWav);
+  document.getElementById("stemsBtn").addEventListener("click", exportStems);
+  document.getElementById("trainBtn").addEventListener("click", function () {
+    var panel = document.getElementById("train");
+    panel.hidden = !panel.hidden;
+    this.classList.toggle("on", !panel.hidden);
+    if (!panel.hidden) nextQuestion();
+  });
+  document.getElementById("trainPlay").addEventListener("click", function () {
+    if (quiz) playPresetOnce(presetByName(quiz.name));
+  });
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    if (!STORE) return;
+    if (!confirm("Forget the saved arrangement and the ear-training cards?")) return;
+    STORE.remove("patch");
+    STORE.remove("deck");
+    location.reload();
+  });
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    setTheme(themeName === "dark" ? "light" : "dark");
+  });
+  document.getElementById("printBtn").addEventListener("click", printSheet);
+  document.getElementById("saveBtn").addEventListener("click", savePatch);
+  document.getElementById("loadBtn").addEventListener("click", function () {
+    document.getElementById("patchFile").click();
+  });
+  document.getElementById("patchFile").addEventListener("change", function (e) {
+    loadPatchFile(e.target.files && e.target.files[0]);
+    e.target.value = "";
+  });
+  document.getElementById("midiBtn").addEventListener("click", exportMidi);
+  document.getElementById("playBtn").addEventListener("click", play);
+  document.getElementById("stopBtn").addEventListener("click", stop);
+  window.addEventListener("resize", function () { drawRoll(); });
+
+  buildKeyboard();
+  buildIntroChips();
+  buildLangSel();
+  applyStatic();
+  restore();
+  setTheme(STORE ? (STORE.get("theme") || "dark") : "dark");
+  paintMods();
+  paintLibrary();
+  recomputeAll();
+  paintTracks();
+  paintSeq();
+  drawRoll();
+
+  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
+    navigator.serviceWorker.register("sw.js").catch(function () { /* offline is a bonus */ });
+  }
+})();
+
+</script>
+</body>
+</html>

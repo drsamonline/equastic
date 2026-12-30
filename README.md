@@ -30,7 +30,7 @@ to a scale, and a sequencer places it.</p>
   <img alt="version" src="https://img.shields.io/badge/version-0.3.0-176b55">
   <img alt="no dependencies at runtime" src="https://img.shields.io/badge/runtime%20deps-0-176b55">
   <img alt="no network calls" src="https://img.shields.io/badge/network%20calls-0-176b55">
-  <img alt="tests" src="https://img.shields.io/badge/tests-150%20passing-176b55">
+  <img alt="tests" src="https://img.shields.io/badge/tests-159%20passing-176b55">
   <img alt="audio" src="https://img.shields.io/badge/audio-WebAudio%2C%20no%20samples-176b55">
   <img alt="licence" src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-176b55">
 </p>
@@ -98,7 +98,13 @@ Twenty-one presets ship in the app, across maths, physics, chemistry and quantum
 
 ## Run it
 
-Open `docs/play/index.html`. Nothing to install; the four scripts load from the folder.
+Open `docs/play/index.html`. Nothing to install; the scripts load from the folder.
+
+For one file that needs nothing beside it:
+
+```sh
+node tools/build.mjs        # writes dist/equastic.html
+```
 
 ## Tests
 
@@ -106,7 +112,7 @@ Open `docs/play/index.html`. Nothing to install; the four scripts load from the 
 node test-node.js
 ```
 
-150 assertions: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
+159 assertions: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
 coefficients, poles, hydrogen levels), and a cross-check that the twelve scales here are the twelve
 scales in audio-kit, semitone for semitone.
 
@@ -117,6 +123,8 @@ docs/index.html        the landing page
 docs/play/index.html   the app
 docs/play/js/          eq-core.js, eq-audio.js, eq-export.js, eq-strings.js, eq-app.js
 docs/play/sw.js       service worker and manifest.webmanifest
+dist/equastic.html     the one-file build
+tools/build.mjs       the build
 docs/play/vendor/      audio-kit 1.2.0, export-kit 2.0.0, srs-kit 0.2.0, web-kit, unmodified
 tests/                 node tests
 docs/                  plan, architecture, reuse audit, enhancements

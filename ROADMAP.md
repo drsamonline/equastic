@@ -54,6 +54,6 @@ Phases run in order; each ends with a check that can fail.
 
 ## P7 — packaging
 
-- [ ] KILN one-file build
+- [x] One-file build: `tools/build.mjs` inlines the nine scripts into `dist/equastic.html` (KILN, the fleet's compiler, has its own spec; this is 40 lines and does the job)
 - [ ] `app-builder` EXE and APK
 - [ ] gate-kit in CI: links, meta, claims, docs, assets

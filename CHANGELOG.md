@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.17.0 — 2026-12-30
+
+Phase 7, first slice: one file.
+
+- `tools/build.mjs` inlines the nine scripts into `dist/equastic.html` (172 KB), so the whole app
+  opens from a USB stick with no server and no folder beside it
+- the build refuses to run if a script is missing, if a body contains `</script`, or if any
+  external `<script src>` survives
+- CI runs the build after the tests; `tests/test-build.js` reads what it wrote
+- 9 more assertions, 159 in the suite
+
 ## 0.16.0 — 2026-12-30
 
 A light theme.
