@@ -36,7 +36,8 @@ Phases run in order; each ends with a check that can fail.
 ## P5 — shell and access
 
 - [x] EN/HI/GU strings in one table, with a parity test (a missing or empty key fails the build)
-- [ ] `web-kit`: theme tokens and storage (scenes and cards still reset on reload)
+- [x] Storage: the arrangement and the training deck survive a reload, through web-kit's `Loom.storage`
+- [ ] `web-kit`: light and dark theme tokens
 - [x] Offline: a service worker caching the app shell, plus a manifest
 - [ ] `code-kit`: syntax highlighting in the equation field
 - [ ] `form-kit` controls in place of hand-built inputs

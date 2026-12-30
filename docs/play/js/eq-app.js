@@ -82,6 +82,7 @@
   /* ------------------------------------------------------------ compute */
 
   function recompute(ti) {
+    saveSoon();
     var tr = state.tracks[ti];
     tr.err = "";
     tr.seq = null;
@@ -438,6 +439,7 @@
     });
 
     host.appendChild(grid);
+    saveSoon();
     document.getElementById("seqInfo").textContent =
       BARS + " bars · " + Math.round((60 / state.bpm) * 4 * BARS) + " s per loop";
   }
@@ -915,6 +917,7 @@
     if (ok) right++;
     var card = cardFor(quiz.name);
     deck[quiz.name] = window.Srs.review(card, ok ? 4 : 1, Date.now());
+    saveSoon();
     btn.classList.add(ok ? "right" : "wrong");
     document.getElementById("trainQ").textContent = ok
       ? "Yes — " + quiz.name
@@ -1167,10 +1170,39 @@
     });
   }
 
+  /* ------------------------------------------------------------ storage */
+
+  var STORE = (window.Loom && window.Loom.storage) ? window.Loom.storage : null;
+  var saveTimer = null;
+
+  function saveNow() {
+    if (!STORE) return;
+    STORE.set("patch", snapshot());
+    STORE.set("deck", deck);
+  }
+
+  function saveSoon() {
+    if (!STORE) return;
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 400);
+  }
+
+  /* What was on the desk last time: the arrangement and the ear-training deck. */
+  function restore() {
+    if (!STORE) return false;
+    try {
+      var d = STORE.get("deck");
+      if (d && typeof d === "object") deck = d;
+      var p = STORE.get("patch");
+      if (p && typeof p === "object") { applyPatch(p); return true; }
+    } catch (e) { /* a bad save is ignored, not fatal */ }
+    return false;
+  }
+
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.13.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.14.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
@@ -1183,6 +1215,7 @@
     }
     tr.mask[i] = tr.mask[i] ? 0 : 1;
     tr.play = EM.maskNotes(tr.seq.notes, tr.mask);
+    saveSoon();
     drawRoll();
   });
   document.getElementById("lane").addEventListener("click", function (e) {
@@ -1197,6 +1230,7 @@
     if (b < 0 || b >= BARS) return;
     var f = (bot - y) / (bot - top);
     arr[b] = tr.auto === "level" ? EM.clamp(f, 0, 1) : EM.clamp((f - 0.5) * 2, -1, 1);
+    saveSoon();
     drawLane();
   });
   document.getElementById("keysBtn").addEventListener("click", function () {
@@ -1221,6 +1255,13 @@
   document.getElementById("trainPlay").addEventListener("click", function () {
     if (quiz) playPresetOnce(presetByName(quiz.name));
   });
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    if (!STORE) return;
+    if (!confirm("Forget the saved arrangement and the ear-training cards?")) return;
+    STORE.remove("patch");
+    STORE.remove("deck");
+    location.reload();
+  });
   document.getElementById("printBtn").addEventListener("click", printSheet);
   document.getElementById("saveBtn").addEventListener("click", savePatch);
   document.getElementById("loadBtn").addEventListener("click", function () {
@@ -1239,6 +1280,7 @@
   buildIntroChips();
   buildLangSel();
   applyStatic();
+  restore();
   paintMods();
   paintLibrary();
   recomputeAll();

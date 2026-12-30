@@ -41,6 +41,7 @@ Type an expression the way it is written on paper — `tan(x)`, `e^(i*pi*x)`, `-
 | **Parse** | A recursive-descent parser over complex numbers: implicit multiplication, right-associative powers, `pi`, `e`, `i`, eighteen functions. No `eval`. |
 | **Sample** | A contour: the real axis, the imaginary axis, a circle, a spiral, or the integers 1…n. Each point is one step of the pattern. |
 | **Map** | The value is clipped, normalised across the span it actually covers, and quantised to one of twelve scales. A complex value swaps the roles: the phase is the pitch, the modulus is the loudness. A series in `n` becomes a Fourier timbre instead. |
+| **Come back to it** | The arrangement and the ear-training deck are saved in the browser and restored on load; Reset forgets them. |
 | **Read it in three languages** | English, Hindi and Gujarati from one string table, with a parity test; a service worker keeps the app working offline. |
 | **Learn it** | Ear training plays a preset and offers four names; srs-kit schedules the cards. |
 | **Read it** | A staff under the roll, laid out by audio-kit's notation module, and a Print sheet button that turns the arrangement into a page. |
@@ -109,7 +110,7 @@ docs/index.html        the landing page
 docs/play/index.html   the app
 docs/play/js/          eq-core.js, eq-audio.js, eq-export.js, eq-strings.js, eq-app.js
 docs/play/sw.js       service worker and manifest.webmanifest
-docs/play/vendor/      audio-kit 1.2.0, export-kit 2.0.0, srs-kit 0.2.0, unmodified
+docs/play/vendor/      audio-kit 1.2.0, export-kit 2.0.0, srs-kit 0.2.0, web-kit, unmodified
 tests/                 node tests
 docs/                  plan, architecture, reuse audit, enhancements
 PAGES.json             which file is the landing page and which is the app

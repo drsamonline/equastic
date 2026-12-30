@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.0 — 2026-12-30
+
+What was on the desk last time is still there on the next visit.
+
+- the arrangement (through `normalisePatch`) and the ear-training deck are saved to
+  localStorage through web-kit's `Loom.storage`, debounced, and restored on load
+- a Reset button forgets both and reloads
+- `vendor/web-kit.js`, for the storage only; the theme and the i18n table are still local
+- no new assertions; 144 in the suite
+
 ## 0.13.0 — 2026-12-30
 
 Phase 5, second slice: three languages and offline.
