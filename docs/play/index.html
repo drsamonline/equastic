@@ -52,6 +52,7 @@
   .btn:hover{border-color:var(--acc);color:var(--acc)}
   .btn.on{background:var(--acc);color:#04120f;border-color:var(--acc);font-weight:600}
   .btn.warn{border-color:#5b3a3a}
+  .scenes{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
   .seq{display:grid;grid-template-columns:130px repeat(8,1fr);gap:3px;margin-top:4px}
   .seq .h{font-size:9px;color:var(--dim);text-align:center}
   .seq .rname{font-size:11px;color:var(--dim);display:flex;align-items:center;gap:5px;
@@ -94,6 +95,7 @@
       <span style="flex:1"></span>
       <span class="pos" id="seqInfo"></span>
     </div>
+    <div id="scenes" class="scenes"></div>
     <div id="seqGrid"></div>
     <canvas id="graph"></canvas>
     <canvas id="roll"></canvas>

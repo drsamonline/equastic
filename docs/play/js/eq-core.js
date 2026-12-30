@@ -407,9 +407,30 @@
     return out;
   }
 
+  /* ------------------------------------------------------- arrangement */
+
+  /* The pattern editor: a mask over a generated sequence. A 0 mutes that step
+     without touching the equation, and the sample is kept so the graph and the
+     roll still show where the note would have been. */
+  function maskNotes(notes, mask) {
+    if (!mask) return notes.slice();
+    return notes.map(function (n, i) {
+      if (mask[i] !== 0) return n;
+      return { freq: null, amp: 0, deg: n.deg, u: n.u, muted: true };
+    });
+  }
+
+  /* Two sections: the first half of the loop is A, the second half is B. */
+  function inSection(sec, bar, bars) {
+    var half = bars / 2;
+    if (sec === "A") return bar < half;
+    if (sec === "B") return bar >= half;
+    return true;
+  }
+
   return {
     CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
     applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
-    buildSeq: buildSeq, harmony: harmony, clamp: clamp
+    buildSeq: buildSeq, harmony: harmony, maskNotes: maskNotes, inSection: inSection, clamp: clamp
   };
 }));

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0 — 2026-12-30
+
+Phase 3, first half: the arrangement.
+
+- the eight-bar loop is two sections, A (bars 1–4) and B (bars 5–8); each track has a
+  Sections control — A + B, A only, B only
+- scenes: named snapshots of the grid. Save one, click one to load it back; a scene is a
+  snapshot, so editing the grid never rewrites a saved scene
+- the pattern editor: click a note in the piano roll to mute that step. The mask is kept apart
+  from the equation, so the equation stays the source of truth and a muted step still shows
+  its sample on the graph
+- `EqueasticCore.maskNotes()` and `EqueasticCore.inSection()`; 12 more assertions, 79 in the suite
+
 ## 0.5.0 — 2026-12-29
 
 Phase 2 finished: the function beside the notes.

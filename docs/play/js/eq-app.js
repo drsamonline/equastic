@@ -50,7 +50,11 @@
     state.grid.push(row);
   }
 
+  state.scenes = [{ name: "Scene 1", grid: state.grid.map(function (r) { return r.slice(); }) }];
+  state.scene = 0;
+
   function baseHz() { return AK.music.freq(state.root); }
+
 
   function makeTrack(p, name) {
     return {
@@ -59,7 +63,7 @@
       to: p.to === undefined ? 6.2832 : p.to, steps: p.steps || 32, loops: 1,
       voice: p.voice || "sine", gain: 0.75, pan: 0, mode: p.mode || "loop",
       filter: null, cutoff: 1200,
-      harm: true, harmony: null,
+      harm: true, harmony: null, sec: "AB", mask: null, play: null,
       on: true, seq: null, err: "", seqId: 0, wave: null, waveId: -1
     };
   }
@@ -88,6 +92,8 @@
           every: state.chordEvery, scale: state.scale, octaves: state.octaves
         });
       }
+      if (tr.mask && tr.mask.length !== tr.seq.notes.length) tr.mask = null;
+      tr.play = tr.mask ? EM.maskNotes(tr.seq.notes, tr.mask) : null;
     } catch (e) {
       tr.err = e.message || String(e);
     }
@@ -290,6 +296,9 @@
       addSel("Harmony", [["on", "chord pad"], ["off", "off"]], tr.harm ? "on" : "off", function (v) {
         tr.harm = v === "on"; paintTracks(); drawRoll();
       });
+      addSel("Sections", [["AB", "A + B"], ["A", "A only"], ["B", "B only"]], tr.sec, function (v) {
+        tr.sec = v; paintTracks(); paintSeq();
+      });
 
       [["from", "From", 0.01], ["to", "To", 0.01], ["steps", "Steps", 1]].forEach(function (spec) {
         var key = spec[0];
@@ -331,11 +340,44 @@
 
   /* -------------------------------------------------------- sequencer */
 
+  function paintScenes() {
+    var host = document.getElementById("scenes");
+    if (!host) return;
+    host.innerHTML = "";
+    state.scenes.forEach(function (sc, i) {
+      var btn = document.createElement("button");
+      btn.className = "btn" + (i === state.scene ? " on" : "");
+      btn.textContent = sc.name;
+      btn.title = "load this scene";
+      btn.addEventListener("click", function () {
+        state.scene = i;
+        state.grid = sc.grid.map(function (r) { return r.slice(); });
+        paintSeq();
+      });
+      host.appendChild(btn);
+    });
+    var save = document.createElement("button");
+    save.className = "btn";
+    save.textContent = "+ save scene";
+    save.title = "snapshot the grid as a new scene";
+    save.addEventListener("click", function () {
+      state.scenes.push({
+        name: "Scene " + (state.scenes.length + 1),
+        grid: state.grid.map(function (r) { return r.slice(); })
+      });
+      state.scene = state.scenes.length - 1;
+      paintSeq();
+    });
+    host.appendChild(save);
+  }
+
   function paintSeq() {
     var host = document.getElementById("seqGrid");
     host.innerHTML = "";
     var grid = document.createElement("div");
     grid.className = "seq";
+
+    paintScenes();
 
     var corner = document.createElement("div");
     corner.className = "rname";
@@ -344,7 +386,9 @@
     for (var b = 0; b < BARS; b++) {
       var h = document.createElement("div");
       h.className = "h";
-      h.textContent = String(b + 1);
+      h.innerHTML = String(b + 1) +
+        (b === 0 ? ' <span style="color:var(--acc2)">A</span>' :
+         b === BARS / 2 ? ' <span style="color:var(--acc2)">B</span>' : "");
       grid.appendChild(h);
     }
 
@@ -374,6 +418,8 @@
     document.getElementById("seqInfo").textContent =
       BARS + " bars · " + Math.round((60 / state.bpm) * 4 * BARS) + " s per loop";
   }
+
+  var rollGeo = null;
 
   /* ------------------------------------------------------- function graph */
 
@@ -478,9 +524,11 @@
     var hi = degs.length ? Math.max.apply(null, degs) : 12;
     if (hi === lo) hi = lo + 1;
     var padX = 10;
+    rollGeo = { padX: padX, bw: 0, n: n };
     var chords = (tr.harm && tr.harmony) ? tr.harmony : null;
     var top = chords ? 16 : 8;
     var bw = (w - padX * 2) / n;
+    rollGeo.bw = bw;
 
     ctx.strokeStyle = "#1c2537";
     ctx.lineWidth = 1;
@@ -507,8 +555,15 @@
 
     for (var i = 0; i < n; i++) {
       var nt = notes[i];
-      if (nt.freq === null) continue;
+      if (nt.deg === null || nt.deg === undefined) continue;
       var y = top + (1 - (nt.deg - lo) / (hi - lo)) * (h - top - padX - 12);
+      if (nt.muted) {
+        ctx.strokeStyle = "rgba(139,152,176,.5)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padX + i * bw + 0.6, y, Math.max(1.5, bw - 1.2), 6);
+        continue;
+      }
+      if (nt.freq === null) continue;
       var bh = 6 + nt.amp * 10;
       var hue = 165 + ((nt.deg - lo) / (hi - lo)) * 110;
       ctx.fillStyle = "hsl(" + hue + " 70% " + (40 + nt.amp * 22) + "%)";
@@ -568,7 +623,21 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.5.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.6.0") + " · audio-kit " + AK.version;
+  document.getElementById("roll").addEventListener("click", function (e) {
+    var tr = state.tracks[state.sel];
+    if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
+    var x = e.clientX - e.currentTarget.getBoundingClientRect().left;
+    var i = Math.floor((x - rollGeo.padX) / rollGeo.bw);
+    if (i < 0 || i >= rollGeo.n) return;
+    if (!tr.mask) {
+      tr.mask = [];
+      for (var k = 0; k < rollGeo.n; k++) tr.mask.push(1);
+    }
+    tr.mask[i] = tr.mask[i] ? 0 : 1;
+    tr.play = EM.maskNotes(tr.seq.notes, tr.mask);
+    drawRoll();
+  });
   document.getElementById("playBtn").addEventListener("click", play);
   document.getElementById("stopBtn").addEventListener("click", stop);
   window.addEventListener("resize", function () { drawRoll(); });

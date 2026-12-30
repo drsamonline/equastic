@@ -28,6 +28,13 @@
 
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
 
+  function inSection(sec, bar, bars) {
+    var half = bars / 2;
+    if (sec === "A") return bar < half;
+    if (sec === "B") return bar >= half;
+    return true;
+  }
+
   /* The context, the master chain and the soft clip are made on the first
      gesture: a browser will not start audio before one. */
   function ensure() {
@@ -155,7 +162,7 @@
     for (var ti = 0; ti < st.tracks.length; ti++) {
       var tr = st.tracks[ti];
       if (!tr.on || !tr.seq) continue;
-      var notes = tr.seq.notes;
+      var notes = tr.play || tr.seq.notes;
       if (!notes.length) continue;
       var i;
       if (tr.mode === "track") {
@@ -165,6 +172,7 @@
         for (i = 0; i < notes.length; i++) note(tr, notes[i], t0 + i * sd, sd * 0.95);
         chordsAt(st, tr, t0, sd);
       } else if (tr.mode === "loop") {
+        if (!inSection(tr.sec, bi, st.bars)) continue;
         if (!st.grid[ti][bi]) continue;
         var s = barDur / notes.length;
         for (i = 0; i < notes.length; i++) {

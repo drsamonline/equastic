@@ -7,7 +7,7 @@ Phases run in order; each ends with a check that can fail.
 | P0 | Repo skeleton: VERSION, CHANGELOG, LICENSE, ASSETS.json, tests, CI | done |
 | P1 | The equation engine and audio-kit behind it: 12 scales, oscillator voices, Fourier timbre, lookahead transport | done |
 | P2 | Music theory: chords under the melody, the function graph beside the roll | done |
-| P3 | Arrangement: sections, scenes, a pattern editor, per-track automation | next |
+| P3 | Arrangement: sections, scenes, a pattern editor, per-track automation | in progress |
 | P4 | Output: WAV and MIDI export, stems, a shareable patch as a link | planned |
 | P5 | Shell: theme, EN/HI/GU, offline PWA, form controls, syntax highlighting | planned |
 | P6 | Learning: notation staff, a printable sheet, spaced repetition of equations | planned |
@@ -22,8 +22,8 @@ Phases run in order; each ends with a check that can fail.
 
 ## P3 — arrangement
 
-- [ ] Two sections per track (A/B) and a scene list
-- [ ] Pattern editor: edit a cell of a generated pattern without editing the equation
+- [x] Two sections (A/B) and a scene list: snapshots of the grid, loaded back on click
+- [x] Pattern editor: click a note in the roll to mute that step, a mask kept apart from the equation
 - [ ] Automation lanes (level, pan) in the shape of the neonboom arrangement
 
 ## P4 — output
