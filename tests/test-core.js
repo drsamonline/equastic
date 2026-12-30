@@ -16,6 +16,8 @@ H.ok("negative base, integer power", near(ev("(-1)^(3)").re, -1));
 H.ok("tan(pi/4) = 1", near(ev("tan(pi/4)").re, 1));
 H.ok("1/0 is infinite, not a number", !isFinite(ev("1/x", { x: CX(0, 0) }).re));
 H.ok("sqrt(-4) = 2i", near(ev("sqrt(-4)").im, 2, 1e-12));
+H.ok("the tokenizer reads the maths keys", near(ev("6÷2").re, 3) && near(ev("√(4)").re, 2) && near(ev("3×4").re, 12) && near(ev("5−2").re, 3) && near(ev("2π").re, 2 * Math.PI));
+
 H.ok("an unclosed bracket throws", (function () { try { EM.parse("sin("); return false; } catch (e) { return true; } })());
 H.ok("an unknown name throws", (function () { try { ev("q+1"); return false; } catch (e) { return true; } })());
 

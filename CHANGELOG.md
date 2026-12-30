@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0 — 2026-12-30
+
+Phase 5, first slice: a maths keyboard and a beginner mode.
+
+- a collapsible maths keyboard: 30 keys — digits, ÷ × + − ( ) ^, π e i x n, sin( cos( tan( exp( log(
+  √ abs( — inserted at the caret of the equation field last touched
+- the tokenizer now reads ÷ as well as ×, −, π and √, so every key the strip offers parses
+- Beginner mode: a four-step "how to use it" panel with four example chips, and plain-language
+  hints under the modifiers and above every equation field
+- the page title is spelled Equastic in the header too
+
 ## 0.7.0 — 2026-12-30
 
 Phase 3 finished: automation.

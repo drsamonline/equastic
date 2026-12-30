@@ -97,6 +97,7 @@
       .replace(/[\u00d7\u00b7]/g, '*')
       .replace(/\u2212/g, '-')
       .replace(/\u03c0/g, 'pi')
+      .replace(/\u00f7/g, '/')
       .replace(/\u221a/g, 'sqrt');
     var out = [], i = 0, n = s.length;
     while (i < n) {

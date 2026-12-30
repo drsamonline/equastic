@@ -42,7 +42,7 @@
 
   var state = {
     bpm: 96, root: 57, scale: "majorPentatonic", octaves: 2, clamp: 4, swing: 0, master: 0.8, chordEvery: 8,
-    bars: BARS, playing: false, sel: 0, grid: [], tracks: []
+    bars: BARS, playing: false, sel: 0, grid: [], tracks: [], beginner: false
   };
   for (var gi = 0; gi < 4; gi++) {
     var row = [];
@@ -172,9 +172,29 @@
       state.scale = v;
       recomputeAll();
     }));
+
+    var mhint = document.createElement("div");
+    mhint.className = "bhint";
+    mhint.textContent = "Tempo is how fast the loop plays. Root note is the pitch everything is measured from. Scale picks the notes the equation is allowed to land on. Clip stops a value running away (it is what holds tan(x) at the top).";
+    host.appendChild(mhint);
   }
 
   /* --------------------------------------------------------- library */
+
+  function applyPreset(p) {
+    var tr = state.tracks[state.sel];
+    tr.expr = p.expr;
+    tr.map = p.map || "pitch";
+    tr.contour = p.contour || "real";
+    tr.from = p.from === undefined ? 0 : p.from;
+    tr.to = p.to === undefined ? 6.2832 : p.to;
+    tr.steps = p.steps || 32;
+    tr.mode = p.mode || "loop";
+    tr.voice = p.voice || "sine";
+    if (p.clip) { state.clamp = p.clip; paintMods(); }
+    recompute(state.sel);
+    paintTracks(); paintSeq(); drawRoll();
+  }
 
   function paintLibrary() {
     var host = document.getElementById("library");
@@ -191,20 +211,7 @@
         var btn = document.createElement("button");
         btn.className = "preset";
         btn.innerHTML = p.name + "<small>" + p.expr.replace(/</g, "&lt;") + "</small>";
-        btn.addEventListener("click", function () {
-          var tr = state.tracks[state.sel];
-          tr.expr = p.expr;
-          tr.map = p.map || "pitch";
-          tr.contour = p.contour || "real";
-          tr.from = p.from === undefined ? 0 : p.from;
-          tr.to = p.to === undefined ? 6.2832 : p.to;
-          tr.steps = p.steps || 32;
-          tr.mode = p.mode || "loop";
-          tr.voice = p.voice || "sine";
-          if (p.clip) { state.clamp = p.clip; paintMods(); }
-          recompute(state.sel);
-          paintTracks(); paintSeq(); drawRoll();
-        });
+        btn.addEventListener("click", function () { applyPreset(p); });
         host.appendChild(btn);
       });
     });
@@ -260,6 +267,7 @@
       eq.spellcheck = false;
       eq.placeholder = "e.g. sin(x) or tan(x)";
       var deb = null;
+      eq.addEventListener("focus", function () { activeInput = eq; });
       eq.addEventListener("input", function () {
         tr.expr = eq.value;
         if (deb) clearTimeout(deb);
@@ -269,6 +277,10 @@
           if (e) { e.textContent = tr.err; e.style.display = tr.err ? "block" : "none"; }
         }, 250);
       });
+      var ehint = document.createElement("div");
+      ehint.className = "bhint";
+      ehint.textContent = "Type an equation like sin(x) or tan(x); it becomes the notes. The maths keys button above helps.";
+      card.appendChild(ehint);
       card.appendChild(eq);
 
       var g2 = document.createElement("div");
@@ -684,10 +696,63 @@
     rafId = requestAnimationFrame(drawPlayhead);
   }
 
+  /* ---------------------------------------------------- maths keyboard */
+
+  var KEYS = [
+    ["7", "7"], ["8", "8"], ["9", "9"], ["÷", "/"], ["×", "*"], ["π", "pi"], ["^", "^"],
+    ["4", "4"], ["5", "5"], ["6", "6"], ["+", "+"], ["−", "-"], ["(", "("], [")", ")"],
+    ["1", "1"], ["2", "2"], ["3", "3"], ["x", "x"], ["n", "n"], ["e", "e"], ["i", "i"],
+    ["0", "0"], [".", "."], ["sin(", "sin("], ["cos(", "cos("], ["tan(", "tan("],
+    ["√", "sqrt("], ["exp(", "exp("], ["log(", "log("], ["abs(", "abs("]
+  ];
+
+  var activeInput = null;
+
+  /* One tap inserts at the caret of the equation field last touched. */
+  function insertAt(text) {
+    var el = activeInput || document.querySelector("#tracks input[type=text]");
+    if (!el) return;
+    el.focus();
+    var a = el.selectionStart == null ? el.value.length : el.selectionStart;
+    var b = el.selectionEnd == null ? a : el.selectionEnd;
+    el.value = el.value.slice(0, a) + text + el.value.slice(b);
+    var pos = a + text.length;
+    try { el.setSelectionRange(pos, pos); } catch (err) { /* ignore */ }
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  function buildKeyboard() {
+    var host = document.getElementById("keys");
+    if (!host) return;
+    KEYS.forEach(function (k) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = k[0];
+      btn.title = "insert " + k[1];
+      btn.addEventListener("click", function () { insertAt(k[1]); });
+      host.appendChild(btn);
+    });
+  }
+
+  function buildIntroChips() {
+    var host = document.getElementById("introChips");
+    if (!host) return;
+    ["Sine wave", "Tangent", "Fourier · sawtooth", "Hydrogen levels"].forEach(function (name) {
+      var p = null;
+      for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].name === name) p = PRESETS[i];
+      if (!p) return;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "try " + p.name;
+      btn.addEventListener("click", function () { applyPreset(p); });
+      host.appendChild(btn);
+    });
+  }
+
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.7.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "0.8.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
@@ -716,10 +781,23 @@
     arr[b] = tr.auto === "level" ? EM.clamp(f, 0, 1) : EM.clamp((f - 0.5) * 2, -1, 1);
     drawLane();
   });
+  document.getElementById("keysBtn").addEventListener("click", function () {
+    var host = document.getElementById("keys");
+    host.hidden = !host.hidden;
+    this.classList.toggle("on", !host.hidden);
+  });
+  document.getElementById("beginnerBtn").addEventListener("click", function () {
+    state.beginner = !state.beginner;
+    document.body.classList.toggle("beginner", state.beginner);
+    document.getElementById("intro").hidden = !state.beginner;
+    this.classList.toggle("on", state.beginner);
+  });
   document.getElementById("playBtn").addEventListener("click", play);
   document.getElementById("stopBtn").addEventListener("click", stop);
   window.addEventListener("resize", function () { drawRoll(); });
 
+  buildKeyboard();
+  buildIntroChips();
   paintMods();
   paintLibrary();
   recomputeAll();

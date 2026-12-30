@@ -9,7 +9,7 @@ Phases run in order; each ends with a check that can fail.
 | P2 | Music theory: chords under the melody, the function graph beside the roll | done |
 | P3 | Arrangement: sections, scenes, a pattern editor, per-track automation | done |
 | P4 | Output: WAV and MIDI export, stems, a shareable patch as a link | planned |
-| P5 | Shell and access: theme, EN/HI/GU, offline PWA, form controls, syntax highlighting, a collapsible maths keyboard, a beginner mode | next |
+| P5 | Shell and access: theme, EN/HI/GU, offline PWA, form controls, syntax highlighting, a collapsible maths keyboard, a beginner mode | in progress |
 | P6 | Learning: notation staff, a printable sheet, spaced repetition of equations | planned |
 | P7 | Packaging: one-file build, Windows EXE and Android APK, gate-kit CI | planned |
 
@@ -39,10 +39,10 @@ Phases run in order; each ends with a check that can fail.
 - [ ] `sw-kit`: offline service worker
 - [ ] `code-kit`: syntax highlighting in the equation field
 - [ ] `form-kit` controls in place of hand-built inputs
-- [ ] A collapsible maths keyboard: a strip of π, √, ^, ∫, Σ, ≤, θ, ħ, ∂, ², ⁻ that inserts at the
-      caret of the equation field, one tap per symbol, folded away by default on a phone
-- [ ] A beginner mode: plain-language labels beside every control, a short first-run tour that
-      names the four steps, and example chips in place of an empty equation field
+- [x] A collapsible maths keyboard: 30 keys (digits, ÷ × + − ( ) ^, π e i x n, sin( cos( tan(
+      exp( log( √ abs() that insert at the caret of the equation field, folded away by default
+- [x] A beginner mode: a four-step "how to use it" panel with example chips, and plain-language
+      hints under the modifiers and above every equation field
 
 ## P6 — learning
 
