@@ -46,4 +46,8 @@ H.ok("a bed survives a patch", bedp.bed === "rain");
 H.ok("an unknown bed falls back to none", EM.normalisePatch({ tracks: [{ expr: "x" }], bed: "volcano" }).bed === null);
 H.ok("no bed is the default", EM.normalisePatch({ tracks: [{ expr: "x" }] }).bed === null);
 
+H.ok("humanise survives a patch and is clamped", EM.normalisePatch({ tracks: [{ expr: "x" }], humanise: 0.4 }).humanise === 0.4 &&
+  EM.normalisePatch({ tracks: [{ expr: "x" }], humanise: 9 }).humanise === 1 &&
+  EM.normalisePatch({ tracks: [{ expr: "x" }] }).humanise === 0);
+
 module.exports = H.done();

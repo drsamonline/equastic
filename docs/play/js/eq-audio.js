@@ -193,8 +193,10 @@
         if (!inSection(tr.sec, bi, st.bars)) continue;
         if (!st.grid[ti][bi]) continue;
         var s = barDur / notes.length;
+        var rng = st.humanise ? AK.time.seeded(1000 + barIndex) : null;
         for (i = 0; i < notes.length; i++) {
-          note(tr, notes[i], t0 + i * s + swingAt(i, s, st.swing), s * 0.9, gm, panAt);
+          var jitter = rng ? AK.time.humane(rng, st.bpm) * st.humanise : 0;
+          note(tr, notes[i], Math.max(0, t0 + i * s + swingAt(i, s, st.swing) + jitter), s * 0.9, gm, panAt);
         }
         chordsAt(st, tr, t0, s, gm);
       }

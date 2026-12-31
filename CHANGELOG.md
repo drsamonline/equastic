@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0 — 2026-12-31
+
+Humanised timing.
+
+- a Humanise slider in the modifiers: every note in a loop is nudged by `AudioKit.time.humane`,
+  seeded per bar, so the same bar always drifts the same way and a WAV render matches playback
+- the amount travels in the patch and through a link
+- four new labels — Humanise, Bed, Filter, Cutoff — in the three languages
+- 4 more assertions, 181 in the suite
+
 ## 1.6.0 — 2026-12-31
 
 Undo and redo.

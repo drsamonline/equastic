@@ -2506,6 +2506,7 @@ df.fromCSV = function (text) {
       master: clamp(num(p.master, 0.8), 0, 1),
       chordEvery: clamp(Math.round(num(p.chordEvery, 8)), 4, 32),
       bed: oneOf(p.bed, ["rain", "wind", "fire", "vinyl", "ocean", "stream", "hum"], null),
+      humanise: clamp(num(p.humanise, 0), 0, 1),
       bars: BARS,
       grid: cleanGrid(p.grid),
       scenes: scenes,
@@ -2747,8 +2748,10 @@ df.fromCSV = function (text) {
         if (!inSection(tr.sec, bi, st.bars)) continue;
         if (!st.grid[ti][bi]) continue;
         var s = barDur / notes.length;
+        var rng = st.humanise ? AK.time.seeded(1000 + barIndex) : null;
         for (i = 0; i < notes.length; i++) {
-          note(tr, notes[i], t0 + i * s + swingAt(i, s, st.swing), s * 0.9, gm, panAt);
+          var jitter = rng ? AK.time.humane(rng, st.bpm) * st.humanise : 0;
+          note(tr, notes[i], Math.max(0, t0 + i * s + swingAt(i, s, st.swing) + jitter), s * 0.9, gm, panAt);
         }
         chordsAt(st, tr, t0, s, gm);
       }
@@ -3036,7 +3039,8 @@ df.fromCSV = function (text) {
       saveScene: "+ save scene",
       whichEquation: "Which equation did you hear?",
       playAgain: "▶ play again",
-      right: "of", rightWord: "right"
+      right: "of", rightWord: "right",
+      humanise: "Humanise", bed: "Bed", filter: "Filter", cutoff: "Cutoff"
     },
     hi: {
       play: "चलाएँ", stop: "रोकें",
@@ -3054,7 +3058,8 @@ df.fromCSV = function (text) {
       saveScene: "+ दृश्य सहेजें",
       whichEquation: "आपने कौन-सा समीकरण सुना?",
       playAgain: "▶ फिर चलाएँ",
-      right: "में से", rightWord: "सही"
+      right: "में से", rightWord: "सही",
+      humanise: "ह्यूमनाइज़", bed: "बैकग्राउंड", filter: "फ़िल्टर", cutoff: "कटऑफ़"
     },
     gu: {
       play: "ચલાવો", stop: "અટકાવો",
@@ -3072,7 +3077,8 @@ df.fromCSV = function (text) {
       saveScene: "+ દ્રશ્ય સાચવો",
       whichEquation: "તમે કયું સમીકરણ સાંભળ્યું?",
       playAgain: "▶ ફરી ચલાવો",
-      right: "માંથી", rightWord: "સાચા"
+      right: "માંથી", rightWord: "સાચા",
+      humanise: "હ્યુમનાઇઝ", bed: "બેકગ્રાઉન્ડ", filter: "ફિલ્ટર", cutoff: "કટઓફ"
     }
   };
 
@@ -3147,7 +3153,7 @@ df.fromCSV = function (text) {
   var BARS = 8;
 
   var state = {
-    bpm: 96, root: 57, scale: "majorPentatonic", octaves: 2, clamp: 4, swing: 0, master: 0.8, chordEvery: 8, bed: null,
+    bpm: 96, root: 57, scale: "majorPentatonic", octaves: 2, clamp: 4, swing: 0, master: 0.8, chordEvery: 8, bed: null, humanise: 0,
     bars: BARS, playing: false, sel: 0, grid: [], tracks: [], beginner: false
   };
   for (var gi = 0; gi < 4; gi++) {
@@ -3226,6 +3232,7 @@ df.fromCSV = function (text) {
     { key: "clamp", label: "clipValue", min: 0.5, max: 64, step: 0.5, fmt: function (v) { return "±" + v; } },
     { key: "chordEvery", label: "chordEvery", min: 4, max: 32, step: 4, fmt: function (v) { return v + " steps"; } },
     { key: "swing", label: "swing", min: 0, max: 0.6, step: 0.05, fmt: function (v) { return Math.round(v * 100) + "%"; } },
+    { key: "humanise", label: "humanise", min: 0, max: 1, step: 0.1, fmt: function (v) { return Math.round(v * 100) + "%"; } },
     { key: "master", label: "master", min: 0, max: 1, step: 0.05, fmt: function (v) { return Math.round(v * 100) + "%"; } }
   ];
 
@@ -3280,7 +3287,7 @@ df.fromCSV = function (text) {
       recomputeAll();
     }));
 
-    host.appendChild(selectCtl("Bed", [["", "off"], ["rain", "rain"], ["wind", "wind"], ["fire", "fire"],
+    host.appendChild(selectCtl(T("bed"), [["", "off"], ["rain", "rain"], ["wind", "wind"], ["fire", "fire"],
       ["vinyl", "vinyl"], ["ocean", "ocean"], ["stream", "stream"], ["hum", "hum"]], state.bed || "", function (v) {
       state.bed = v || null;
       saveSoon();
@@ -3441,7 +3448,7 @@ df.fromCSV = function (text) {
       addSel(T("sections"), [["AB", "A + B"], ["A", "A only"], ["B", "B only"]], tr.sec, function (v) {
         tr.sec = v; paintTracks(); paintSeq();
       });
-      addSel("Filter", [["", "off"], ["lowpass", "low pass"], ["highpass", "high pass"], ["bandpass", "band pass"]], tr.filter || "", function (v) {
+      addSel(T("filter"), [["", "off"], ["lowpass", "low pass"], ["highpass", "high pass"], ["bandpass", "band pass"]], tr.filter || "", function (v) {
         tr.filter = v || null; paintTracks(); saveSoon();
       });
       addSel(T("auto"), [["off", "off"], ["level", "level"], ["pan", "pan"]], tr.auto, function (v) {
@@ -4215,7 +4222,7 @@ df.fromCSV = function (text) {
       version: 1,
       bpm: state.bpm, root: state.root, scale: state.scale, octaves: state.octaves,
       clamp: state.clamp, swing: state.swing, master: state.master, chordEvery: state.chordEvery,
-      bed: state.bed,
+      bed: state.bed, humanise: state.humanise,
       grid: state.grid, scenes: state.scenes, scene: state.scene,
       tracks: state.tracks.map(function (tr) {
         return {
@@ -4235,6 +4242,7 @@ df.fromCSV = function (text) {
     state.clamp = p.clamp; state.swing = p.swing; state.master = p.master;
     state.chordEvery = p.chordEvery;
     state.bed = p.bed;
+    state.humanise = p.humanise;
     state.grid = p.grid;
     state.scenes = p.scenes.length ? p.scenes : [{ name: "Scene 1", grid: p.grid.map(function (r) { return r.slice(); }) }];
     state.scene = p.scene;
@@ -4487,7 +4495,7 @@ df.fromCSV = function (text) {
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.6.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.7.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;

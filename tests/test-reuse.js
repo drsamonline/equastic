@@ -49,4 +49,11 @@ var lapse = Srs.review(good, 1, now + 86400000);
 H.ok("a lapse lowers the ease and resets the reps", lapse.lapses === 1 && lapse.reps === 0 && lapse.ease < good.ease);
 H.ok("stats count the cards", Srs.stats([good, lapse]).total === 2);
 
+/* Humanised timing: bounded, seeded, and the same seed gives the same drift. */
+var r1 = AK.time.seeded(1000), r2 = AK.time.seeded(1000);
+var d1 = AK.time.humane(r1, 96), d2 = AK.time.humane(r2, 96);
+H.ok("the drift is the same for the same seed", d1 === d2, d1 + " vs " + d2);
+H.ok("the drift is small and bounded", Math.abs(d1) <= 0.0121, d1);
+H.ok("a different seed drifts differently", AK.time.humane(AK.time.seeded(1001), 96) !== d1);
+
 module.exports = H.done();

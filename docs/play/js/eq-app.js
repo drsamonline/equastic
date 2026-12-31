@@ -44,7 +44,7 @@
   var BARS = 8;
 
   var state = {
-    bpm: 96, root: 57, scale: "majorPentatonic", octaves: 2, clamp: 4, swing: 0, master: 0.8, chordEvery: 8, bed: null,
+    bpm: 96, root: 57, scale: "majorPentatonic", octaves: 2, clamp: 4, swing: 0, master: 0.8, chordEvery: 8, bed: null, humanise: 0,
     bars: BARS, playing: false, sel: 0, grid: [], tracks: [], beginner: false
   };
   for (var gi = 0; gi < 4; gi++) {
@@ -123,6 +123,7 @@
     { key: "clamp", label: "clipValue", min: 0.5, max: 64, step: 0.5, fmt: function (v) { return "±" + v; } },
     { key: "chordEvery", label: "chordEvery", min: 4, max: 32, step: 4, fmt: function (v) { return v + " steps"; } },
     { key: "swing", label: "swing", min: 0, max: 0.6, step: 0.05, fmt: function (v) { return Math.round(v * 100) + "%"; } },
+    { key: "humanise", label: "humanise", min: 0, max: 1, step: 0.1, fmt: function (v) { return Math.round(v * 100) + "%"; } },
     { key: "master", label: "master", min: 0, max: 1, step: 0.05, fmt: function (v) { return Math.round(v * 100) + "%"; } }
   ];
 
@@ -177,7 +178,7 @@
       recomputeAll();
     }));
 
-    host.appendChild(selectCtl("Bed", [["", "off"], ["rain", "rain"], ["wind", "wind"], ["fire", "fire"],
+    host.appendChild(selectCtl(T("bed"), [["", "off"], ["rain", "rain"], ["wind", "wind"], ["fire", "fire"],
       ["vinyl", "vinyl"], ["ocean", "ocean"], ["stream", "stream"], ["hum", "hum"]], state.bed || "", function (v) {
       state.bed = v || null;
       saveSoon();
@@ -338,7 +339,7 @@
       addSel(T("sections"), [["AB", "A + B"], ["A", "A only"], ["B", "B only"]], tr.sec, function (v) {
         tr.sec = v; paintTracks(); paintSeq();
       });
-      addSel("Filter", [["", "off"], ["lowpass", "low pass"], ["highpass", "high pass"], ["bandpass", "band pass"]], tr.filter || "", function (v) {
+      addSel(T("filter"), [["", "off"], ["lowpass", "low pass"], ["highpass", "high pass"], ["bandpass", "band pass"]], tr.filter || "", function (v) {
         tr.filter = v || null; paintTracks(); saveSoon();
       });
       addSel(T("auto"), [["off", "off"], ["level", "level"], ["pan", "pan"]], tr.auto, function (v) {
@@ -1112,7 +1113,7 @@
       version: 1,
       bpm: state.bpm, root: state.root, scale: state.scale, octaves: state.octaves,
       clamp: state.clamp, swing: state.swing, master: state.master, chordEvery: state.chordEvery,
-      bed: state.bed,
+      bed: state.bed, humanise: state.humanise,
       grid: state.grid, scenes: state.scenes, scene: state.scene,
       tracks: state.tracks.map(function (tr) {
         return {
@@ -1132,6 +1133,7 @@
     state.clamp = p.clamp; state.swing = p.swing; state.master = p.master;
     state.chordEvery = p.chordEvery;
     state.bed = p.bed;
+    state.humanise = p.humanise;
     state.grid = p.grid;
     state.scenes = p.scenes.length ? p.scenes : [{ name: "Scene 1", grid: p.grid.map(function (r) { return r.slice(); }) }];
     state.scene = p.scene;
@@ -1384,7 +1386,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.6.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.7.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;

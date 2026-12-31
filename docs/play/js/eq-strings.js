@@ -27,7 +27,8 @@
       saveScene: "+ save scene",
       whichEquation: "Which equation did you hear?",
       playAgain: "▶ play again",
-      right: "of", rightWord: "right"
+      right: "of", rightWord: "right",
+      humanise: "Humanise", bed: "Bed", filter: "Filter", cutoff: "Cutoff"
     },
     hi: {
       play: "चलाएँ", stop: "रोकें",
@@ -45,7 +46,8 @@
       saveScene: "+ दृश्य सहेजें",
       whichEquation: "आपने कौन-सा समीकरण सुना?",
       playAgain: "▶ फिर चलाएँ",
-      right: "में से", rightWord: "सही"
+      right: "में से", rightWord: "सही",
+      humanise: "ह्यूमनाइज़", bed: "बैकग्राउंड", filter: "फ़िल्टर", cutoff: "कटऑफ़"
     },
     gu: {
       play: "ચલાવો", stop: "અટકાવો",
@@ -63,7 +65,8 @@
       saveScene: "+ દ્રશ્ય સાચવો",
       whichEquation: "તમે કયું સમીકરણ સાંભળ્યું?",
       playAgain: "▶ ફરી ચલાવો",
-      right: "માંથી", rightWord: "સાચા"
+      right: "માંથી", rightWord: "સાચા",
+      humanise: "હ્યુમનાઇઝ", bed: "બેકગ્રાઉન્ડ", filter: "ફિલ્ટર", cutoff: "કટઓફ"
     }
   };
 
