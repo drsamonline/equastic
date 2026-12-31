@@ -21,7 +21,7 @@ Backlog, newest first. Phase tags match ROADMAP.md.
 - [ ] Sections A/B and scenes (P3)
 - [ ] Per-cell probability, as musicgen's random table does (P3)
 - [ ] Automation lanes for gain and pan (P3)
-- [ ] Undo/redo over every edit (P3)
+- [x] Undo/redo over every edit (done in 1.6.0)
 
 ## Sound
 

@@ -1230,6 +1230,7 @@
   var saveTimer = null;
 
   function saveNow() {
+    historyRecord();
     if (!STORE) return;
     STORE.set("patch", snapshot());
     STORE.set("deck", deck);
@@ -1284,6 +1285,12 @@
   document.addEventListener("keydown", function (e) {
     var t = e.target;
     if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+      var k = (e.key || "").toLowerCase();
+      if (k === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+      else if (k === "y") { e.preventDefault(); redo(); }
+      return;
+    }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var act = EM.keyAction(e.key);
     if (!act) return;
@@ -1332,10 +1339,52 @@
     }
   }
 
+  /* ------------------------------------------------------------ history */
+
+  var HIST = { past: [], future: [], current: null };
+
+  function histButtons() {
+    var u = document.getElementById("undoBtn"), r = document.getElementById("redoBtn");
+    if (u) u.disabled = !HIST.past.length;
+    if (r) r.disabled = !HIST.future.length;
+  }
+
+  /* One entry per settled change: the debounced save is the moment a change
+     has stopped moving, so a burst of typing is one undo step. */
+  function historyRecord() {
+    var cur = JSON.stringify(snapshot());
+    if (cur === HIST.current) return;
+    if (HIST.current) {
+      HIST.past.push(HIST.current);
+      if (HIST.past.length > 60) HIST.past.shift();
+    }
+    HIST.future.length = 0;
+    HIST.current = cur;
+    histButtons();
+  }
+
+  function undo() {
+    if (!HIST.past.length) return;
+    HIST.future.push(HIST.current);
+    HIST.current = HIST.past.pop();
+    applyPatch(JSON.parse(HIST.current));
+    histButtons();
+    saveSoon();
+  }
+
+  function redo() {
+    if (!HIST.future.length) return;
+    HIST.past.push(HIST.current);
+    HIST.current = HIST.future.pop();
+    applyPatch(JSON.parse(HIST.current));
+    histButtons();
+    saveSoon();
+  }
+
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.5.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.6.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
@@ -1399,6 +1448,8 @@
     setTheme(themeName === "dark" ? "light" : "dark");
   });
   document.getElementById("printBtn").addEventListener("click", printSheet);
+  document.getElementById("undoBtn").addEventListener("click", undo);
+  document.getElementById("redoBtn").addEventListener("click", redo);
   document.getElementById("linkBtn").addEventListener("click", shareLink);
   document.getElementById("saveBtn").addEventListener("click", savePatch);
   document.getElementById("loadBtn").addEventListener("click", function () {
@@ -1426,6 +1477,8 @@
   paintTracks();
   paintSeq();
   drawRoll();
+  HIST.current = JSON.stringify(snapshot());
+  histButtons();
 
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
     navigator.serviceWorker.register("sw.js").catch(function () { /* offline is a bonus */ });

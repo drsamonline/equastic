@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.0 — 2026-12-31
+
+Undo and redo.
+
+- Undo and Redo buttons beside Copy link, and Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y
+- a step is recorded when a change settles — the same debounce that saves the patch — so a
+  burst of typing is one step; sixty steps are kept
+- undo applies the previous snapshot through `applyPatch`, so tracks, grid, scenes, masks,
+  automation, filter and bed all come back together
+- no new assertions; 177 in the suite (checked in the browser: two changes, two undos, one redo)
+
 ## 1.5.0 — 2026-12-31
 
 An ambience bed under the loop.
