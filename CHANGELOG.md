@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.0 — 2026-12-31
+
+Taylor series, and the preset library as a module of its own.
+
+- five new presets: Taylor sin (3 and 5 terms), Taylor cos (4 terms), Taylor exp (4 terms) and
+  the geometric series — the same curve, closer and closer, as the terms go in
+- `js/eq-presets.js`: the library moved out of the app so the tests can read it; 26 presets
+- `tests/test-presets.js`: every preset builds, the categories are the four, no two names clash
+- 6 more assertions, 190 in the suite
+
 ## 1.8.0 — 2026-12-31
 
 A cutoff lane: the filter moves bar by bar.

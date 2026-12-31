@@ -9,6 +9,7 @@ var FILES = [
   "js/eq-audio.js",
   "js/eq-export.js",
   "js/eq-strings.js",
+  "js/eq-presets.js",
   "js/eq-app.js",
   "vendor/audio-kit.js",
   "vendor/export-kit.js",

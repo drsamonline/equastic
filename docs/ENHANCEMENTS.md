@@ -8,7 +8,7 @@ Backlog, newest first. Phase tags match ROADMAP.md.
 - [ ] Two contours at once: real and imaginary as two voices (P2)
 - [ ] A "solve" contour: Newton's method from a starting point, each iteration a note (P2)
 - [ ] Map the imaginary part to stereo position rather than loudness (P2)
-- [ ] Presets for series: Taylor terms of sin, e^x, 1/(1-x) (P2)
+- [x] Presets for series: Taylor terms of sin, e^x, 1/(1-x) (done in 1.9.0)
 
 ## Theory
 

@@ -14,32 +14,7 @@
   var ST = window.EquasticStrings;
   function T(k) { return ST ? ST.t(k) : k; }
 
-  var PRESETS = [
-    { cat: "Math", name: "Sine wave", expr: "sin(x)", contour: "real", from: 0, to: 6.2832, steps: 32, mode: "loop", voice: "sine" },
-    { cat: "Math", name: "Tangent", expr: "tan(x)", contour: "real", from: -2, to: 2, steps: 48, mode: "loop", voice: "saw", clip: 4 },
-    { cat: "Math", name: "Euler rotation", expr: "e^(i*pi*x)", contour: "real", from: 0, to: 2, steps: 32, mode: "loop", voice: "sine" },
-    { cat: "Math", name: "Parabola", expr: "x^2", contour: "real", from: -2, to: 2, steps: 32, mode: "track", voice: "triangle" },
-    { cat: "Math", name: "Reciprocal 1/x", expr: "1/x", contour: "real", from: -2, to: 2, steps: 48, mode: "loop", voice: "sine" },
-    { cat: "Math", name: "Complex square z²", expr: "x^2", contour: "circle", from: 1, to: 1, steps: 48, mode: "loop", voice: "sine" },
-    { cat: "Math", name: "Fourier · square", expr: "sin(n*pi/2)*4/(n*pi)", map: "timbre", steps: 24, mode: "loop", voice: "timbre" },
-    { cat: "Math", name: "Fourier · sawtooth", expr: "2*(-1)^(n+1)/(n*pi)", map: "timbre", steps: 24, mode: "loop", voice: "timbre" },
-    { cat: "Math", name: "Fourier · triangle", expr: "8*sin(n*pi/2)/(n*n*pi*pi)", map: "timbre", steps: 24, mode: "loop", voice: "timbre" },
-
-    { cat: "Physics", name: "Hydrogen levels", expr: "-13.6/n^2", contour: "int", steps: 8, mode: "loop", voice: "sine", clip: 14 },
-    { cat: "Physics", name: "Harmonic oscillator", expr: "n + 0.5", contour: "int", steps: 8, mode: "loop", voice: "sine", clip: 9 },
-    { cat: "Physics", name: "Infinite well", expr: "n^2", contour: "int", steps: 8, mode: "loop", voice: "triangle", clip: 64 },
-    { cat: "Physics", name: "Damped pendulum", expr: "sin(x)*e^(-0.1*x)", contour: "real", from: 0, to: 24, steps: 48, mode: "track", voice: "sine" },
-    { cat: "Physics", name: "Wave packet", expr: "sin(3*x)*e^(-x^2/8)", contour: "real", from: -6, to: 6, steps: 48, mode: "loop", voice: "sine" },
-
-    { cat: "Chemistry", name: "Arrhenius rate", expr: "e^(-1/x)", contour: "real", from: 0.1, to: 4, steps: 32, mode: "loop", voice: "sine" },
-    { cat: "Chemistry", name: "Benzene ring", expr: "cos(6*x)", contour: "real", from: 0, to: 6.2832, steps: 48, mode: "loop", voice: "sine" },
-    { cat: "Chemistry", name: "Morse well", expr: "(1-e^(-x))^2 - 1", contour: "real", from: 0, to: 5, steps: 32, mode: "loop", voice: "triangle" },
-    { cat: "Chemistry", name: "pH curve", expr: "-log(x)", contour: "real", from: 0.001, to: 1, steps: 32, mode: "loop", voice: "sine" },
-
-    { cat: "Quantum", name: "Tunnelling", expr: "e^(-x^2)", contour: "real", from: -3, to: 3, steps: 32, mode: "loop", voice: "sine" },
-    { cat: "Quantum", name: "Spin flip", expr: "sin(x)^2", contour: "real", from: 0, to: 3.1416, steps: 32, mode: "loop", voice: "sine" },
-    { cat: "Quantum", name: "Probability cloud", expr: "e^(-x^2/2)*cos(4*x)", contour: "real", from: -4, to: 4, steps: 48, mode: "loop", voice: "sine" }
-  ];
+  var PRESETS = window.EquasticPresets;
 
   var BARS = 8;
 
@@ -1394,7 +1369,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.8.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.9.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
