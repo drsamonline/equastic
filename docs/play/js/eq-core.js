@@ -497,6 +497,7 @@
   /* ------------------------------------------------------------ patch */
 
   var BARS = 8;
+  var TRACKS = 5;
 
   function num(v, dflt) { return (typeof v === "number" && isFinite(v)) ? v : dflt; }
   function bool(v, dflt) { return typeof v === "boolean" ? v : dflt; }
@@ -505,7 +506,7 @@
 
   function cleanGrid(g) {
     var out = [], r, c;
-    for (r = 0; r < 4; r++) {
+    for (r = 0; r < TRACKS; r++) {
       var row = [];
       for (c = 0; c < BARS; c++) row.push(g && g[r] && typeof g[r][c] === "boolean" ? g[r][c] : true);
       out.push(row);
@@ -527,7 +528,7 @@
     if (!p || typeof p !== "object" || typeof p.tracks === "undefined") throw new Error("not an Equastic patch");
 
     var tracks = [];
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < TRACKS; i++) {
       var t = (p.tracks && p.tracks[i]) || {};
       tracks.push({
         name: str(t.name, "Track " + (i + 1)),
@@ -612,7 +613,7 @@
   return {
     CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
     applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
-    buildSeq: buildSeq, newtonPoints: newtonPoints, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction,
+    buildSeq: buildSeq, newtonPoints: newtonPoints, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction, TRACKS: TRACKS,
     encodePatch: encodePatch, decodePatch: decodePatch, clamp: clamp
   };
 }));

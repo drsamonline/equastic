@@ -22,7 +22,7 @@
     bpm: 96, root: 57, scale: "majorPentatonic", octaves: 2, clamp: 4, swing: 0, master: 0.8, chordEvery: 8, bed: null, humanise: 0,
     bars: BARS, playing: false, sel: 0, grid: [], tracks: [], beginner: false
   };
-  for (var gi = 0; gi < 4; gi++) {
+  for (var gi = 0; gi < EM.TRACKS; gi++) {
     var row = [];
     for (var bj = 0; bj < BARS; bj++) row.push(gi === 3 ? bj % 2 === 0 : true);
     state.grid.push(row);
@@ -51,8 +51,10 @@
     makeTrack(PRESETS[0], "Track 1"),
     makeTrack(PRESETS[1], "Track 2"),
     makeTrack(PRESETS[7], "Track 3"),
-    makeTrack(PRESETS[9], "Track 4")
+    makeTrack(PRESETS[9], "Track 4"),
+    makeTrack(PRESETS[14], "Track 5")
   ];
+  state.tracks[4].on = false;   /* the fifth starts silent: room to add one */
 
   /* ------------------------------------------------------------ compute */
 
@@ -1397,7 +1399,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.11.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.12.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;

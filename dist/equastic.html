@@ -2455,6 +2455,7 @@ df.fromCSV = function (text) {
   /* ------------------------------------------------------------ patch */
 
   var BARS = 8;
+  var TRACKS = 5;
 
   function num(v, dflt) { return (typeof v === "number" && isFinite(v)) ? v : dflt; }
   function bool(v, dflt) { return typeof v === "boolean" ? v : dflt; }
@@ -2463,7 +2464,7 @@ df.fromCSV = function (text) {
 
   function cleanGrid(g) {
     var out = [], r, c;
-    for (r = 0; r < 4; r++) {
+    for (r = 0; r < TRACKS; r++) {
       var row = [];
       for (c = 0; c < BARS; c++) row.push(g && g[r] && typeof g[r][c] === "boolean" ? g[r][c] : true);
       out.push(row);
@@ -2485,7 +2486,7 @@ df.fromCSV = function (text) {
     if (!p || typeof p !== "object" || typeof p.tracks === "undefined") throw new Error("not an Equastic patch");
 
     var tracks = [];
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < TRACKS; i++) {
       var t = (p.tracks && p.tracks[i]) || {};
       tracks.push({
         name: str(t.name, "Track " + (i + 1)),
@@ -2570,7 +2571,7 @@ df.fromCSV = function (text) {
   return {
     CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
     applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
-    buildSeq: buildSeq, newtonPoints: newtonPoints, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction,
+    buildSeq: buildSeq, newtonPoints: newtonPoints, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction, TRACKS: TRACKS,
     encodePatch: encodePatch, decodePatch: decodePatch, clamp: clamp
   };
 }));
@@ -3218,7 +3219,7 @@ df.fromCSV = function (text) {
     bpm: 96, root: 57, scale: "majorPentatonic", octaves: 2, clamp: 4, swing: 0, master: 0.8, chordEvery: 8, bed: null, humanise: 0,
     bars: BARS, playing: false, sel: 0, grid: [], tracks: [], beginner: false
   };
-  for (var gi = 0; gi < 4; gi++) {
+  for (var gi = 0; gi < EM.TRACKS; gi++) {
     var row = [];
     for (var bj = 0; bj < BARS; bj++) row.push(gi === 3 ? bj % 2 === 0 : true);
     state.grid.push(row);
@@ -3247,8 +3248,10 @@ df.fromCSV = function (text) {
     makeTrack(PRESETS[0], "Track 1"),
     makeTrack(PRESETS[1], "Track 2"),
     makeTrack(PRESETS[7], "Track 3"),
-    makeTrack(PRESETS[9], "Track 4")
+    makeTrack(PRESETS[9], "Track 4"),
+    makeTrack(PRESETS[14], "Track 5")
   ];
+  state.tracks[4].on = false;   /* the fifth starts silent: room to add one */
 
   /* ------------------------------------------------------------ compute */
 
@@ -4593,7 +4596,7 @@ df.fromCSV = function (text) {
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.11.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.12.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;

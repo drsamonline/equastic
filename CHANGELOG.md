@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.12.0 — 2026-12-31
+
+A fifth track.
+
+- the grid is five rows of eight and the patch fills five tracks; the fifth starts off, with the
+  Arrhenius rate loaded, so there is room to add one without changing what plays
+- `EquasticCore.TRACKS` is the one number both the core and the app read
+- 4 patch assertions updated for five rows and five tracks; 202 in the suite
+
 ## 1.11.0 — 2026-12-31
 
 A dual track: the same equation on both axes at once.

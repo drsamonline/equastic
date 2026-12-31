@@ -7,11 +7,11 @@ H.ok("null is not a patch", (function () { try { EM.normalisePatch(null); return
 H.ok("a string is not a patch", (function () { try { EM.normalisePatch("nope"); return false; } catch (e) { return true; } })());
 
 var p = EM.normalisePatch({ tracks: [{ expr: "tan(x)" }] });
-H.ok("a minimal patch fills four tracks", p.tracks.length === 4);
+H.ok("a minimal patch fills five tracks", p.tracks.length === 5);
 H.ok("the given track keeps its equation", p.tracks[0].expr === "tan(x)");
 H.ok("the missing tracks get a default equation", p.tracks[3].expr === "sin(x)");
 H.ok("defaults land on the modifiers", p.bpm === 96 && p.scale === "majorPentatonic" && p.octaves === 2 && p.chordEvery === 8);
-H.ok("the grid is four rows of eight", p.grid.length === 4 && p.grid[0].length === 8 && p.grid[0][0] === true);
+H.ok("the grid is five rows of eight", p.grid.length === 5 && p.grid[0].length === 8 && p.grid[0][0] === true);
 
 var wild = EM.normalisePatch({
   bpm: 9999, root: 400, scale: "made-up", octaves: 99, clamp: -5, swing: 9, master: 7, chordEvery: 1000,
@@ -28,8 +28,8 @@ H.ok("steps, gain and pan are clamped", wild.tracks[0].steps === 64 && wild.trac
 H.ok("a short lane is padded with its default", wild.tracks[0].autoGain.length === 8 && wild.tracks[0].autoGain[0] === 1 && wild.tracks[0].autoGain[1] === 0);
 H.ok("a pan lane stays inside -1..1", wild.tracks[0].autoPan[0] === 1 && wild.tracks[0].autoPan[7] === 0);
 H.ok("a mask becomes ones and zeros", wild.tracks[0].mask.join(",") === "1,0,1,0");
-H.ok("a ragged grid is filled out", wild.grid.length === 4 && wild.grid[1].length === 8 && wild.grid[1][3] === true);
-H.ok("scenes survive with a grid", wild.scenes.length === 1 && wild.scenes[0].grid.length === 4);
+H.ok("a ragged grid is filled out", wild.grid.length === 5 && wild.grid[1].length === 8 && wild.grid[1][3] === true);
+H.ok("scenes survive with a grid", wild.scenes.length === 1 && wild.scenes[0].grid.length === 5);
 
 var round = EM.normalisePatch(JSON.parse(JSON.stringify(p)));
 H.ok("a patch survives a JSON round trip", round.tracks[0].expr === p.tracks[0].expr && round.bpm === p.bpm && round.grid[0].join() === p.grid[0].join());

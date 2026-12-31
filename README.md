@@ -60,14 +60,14 @@ Type an expression the way it is written on paper — `tan(x)`, `e^(i*pi*x)`, `-
 | **Automate it** | A lane under the roll holds the level, the pan or the cutoff of each bar; `Auto` on a track picks off, level, pan or cutoff. |
 | **See it** | A graph above the piano roll: the sampled value as a curve, the scale degree each sample became as a staircase beneath it. |
 | **Harmonise** | Every span of the tune gets a chord from the same value stream: the mean picks the root, the shape picks the quality. Voiced by audio-kit's chord table, with the bass an octave under the root. |
-| **Place** | Four tracks, each loop (one bar), track (eight bars) or one shot, on an eight-bar grid split into sections A and B. Scenes snapshot the grid; clicking a note in the roll mutes that step without touching the equation. |
+| **Place** | Five tracks, each loop (one bar), track (eight bars) or one shot, on an eight-bar grid split into sections A and B. Scenes snapshot the grid; clicking a note in the roll mutes that step without touching the equation. |
 | **Sound** | Oscillator voices, ADSR, a soft-clipped master and a lookahead scheduler from [audio-kit](https://github.com/drsamonline/audio-kit); a Fourier `PeriodicWave` built from the series itself. |
 
 ## What it looks like
 
 ![Equastic on a phone](docs/screenshot-mobile.png)
 
-The app is one page: the equation library on the left, four track cards, the sequencer grid, and a
+The app is one page: the equation library on the left, five track cards, the sequencer grid, and a
 piano roll of whatever the equation produced.
 
 ## How a function becomes a tune
