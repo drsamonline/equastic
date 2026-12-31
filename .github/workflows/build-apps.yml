@@ -1,0 +1,167 @@
+name: Build apps
+
+# The EXE and APK build, written out here instead of calling app-builder's
+# reusable workflow: that call failed at startup (zero jobs, no annotation) from
+# three caller shapes, so the steps are inlined. The steps, the pinned actions
+# and the release logic are copied from drsamonline/app-builder's build.yml.
+#
+#   exe  -> equastic-portable.exe   (windows-latest, PyInstaller one-file)
+#   apk  -> equastic.apk            (ubuntu-latest, gradle assembleRelease)
+#   release -> the rolling app-latest release, marked pre-release so it never
+#              takes the "latest version" slot from a tagged release
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - "/*.md"
+      - "/LICENSE"
+      - "/.gitignore"
+      - "/ASSETS.json"
+      - "/PAGES.json"
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  APP_NAME: equastic
+  APP_SRC: docs/play
+  KIT_REPO: drsamonline/app-builder
+  KIT_REF: main
+
+jobs:
+  exe:
+    name: Portable EXE (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { path: app-repo }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ env.KIT_REPO }}
+          ref: ${{ env.KIT_REF }}
+          path: builder
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with: { python-version: '3.12' }
+      - run: python -m pip install --upgrade pip pyinstaller pefile pillow
+      - name: Generate the app icon
+        shell: bash
+        run: |
+          python builder/tools/make_icons.py \
+            --app "app-repo/${{ env.APP_SRC }}" \
+            --name "${{ env.APP_NAME }}" \
+            --ico out/icon.ico
+      - name: Build the portable EXE
+        shell: bash
+        env:
+          ICON_PATH: ${{ github.workspace }}/out/icon.ico
+        run: |
+          set -e
+          rm -rf builder/exe/app && mkdir -p builder/exe/app
+          cp -r "app-repo/${{ env.APP_SRC }}/." builder/exe/app/
+          APP_NAME="${{ env.APP_NAME }}" ICON_PATH="$ICON_PATH" python builder/exe/build.py
+          exe=""
+          for f in builder/exe/dist/*portable*.exe; do [ -e "$f" ] && exe="$f" && break; done
+          if [ -z "$exe" ]; then echo "no portable exe was produced"; ls -la builder/exe/dist || true; exit 1; fi
+          mkdir -p out && cp "$exe" "out/${{ env.APP_NAME }}-portable.exe"
+          ls -la out
+      - name: Verify the EXE we ship
+        shell: bash
+        run: python builder/tools/verify_exe.py "out/${{ env.APP_NAME }}-portable.exe"
+      - name: Verify the EXE carries an icon
+        shell: bash
+        run: python builder/tools/verify_icons.py --exe "out/${{ env.APP_NAME }}-portable.exe"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: portable-exe
+          path: out/${{ env.APP_NAME }}-portable.exe
+
+  apk:
+    name: Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { path: app-repo }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ env.KIT_REPO }}
+          ref: ${{ env.KIT_REF }}
+          path: builder
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with: { gradle-version: '9.9.2' }
+      - name: Android SDK packages
+        run: |
+          SDKMANAGER="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 \
+            || echo "::notice::the Android licence prompt was not accepted - it may already be accepted"
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+      - run: python -m pip install --upgrade pip pillow
+      - name: Generate the launcher icons
+        run: |
+          python builder/tools/make_icons.py \
+            --app "app-repo/${{ env.APP_SRC }}" \
+            --name "${{ env.APP_NAME }}" \
+            --res builder/apk/app/src/main/res
+      - name: Copy the app into the APK
+        run: |
+          rm -rf builder/apk/app/src/main/assets/www && mkdir -p builder/apk/app/src/main/assets/www
+          cp -r "app-repo/${{ env.APP_SRC }}/." builder/apk/app/src/main/assets/www/
+          sed -i "s/APP_NAME_PLACEHOLDER/${{ env.APP_NAME }}/g" builder/apk/app/src/main/res/values/strings.xml
+          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > builder/apk/local.properties
+      - name: Build the release APK
+        working-directory: builder/apk
+        env:
+          KEYSTORE_FILE: ${{ github.workspace }}/builder/keystore/debug.keystore
+          KEYSTORE_PASSWORD: android
+          KEY_ALIAS: androiddebugkey
+          KEY_PASSWORD: android
+        run: gradle assembleRelease --no-daemon
+      - name: Collect the APK
+        run: |
+          mkdir -p out
+          cp builder/apk/app/build/outputs/apk/release/app-release.apk "out/${{ env.APP_NAME }}.apk"
+      - name: Verify the APK carries an icon
+        run: python builder/tools/verify_icons.py --apk "out/${{ env.APP_NAME }}.apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: android-apk
+          path: out/${{ env.APP_NAME }}.apk
+
+  release:
+    name: Release app-latest
+    needs: [ exe, apk ]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: { name: portable-exe, path: dist }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: { name: android-apk, path: dist }
+      - name: Publish to the rolling release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: app-latest
+        run: |
+          set -euo pipefail
+          # Never delete the release first: create it only when missing, then
+          # upload with --clobber, so a failed build leaves the old one intact.
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease \
+                 --title "Latest build: equastic" \
+                 --notes "Rolling build of the newest commit on main. Not a version - see the tagged releases for one."
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease >/dev/null 2>&1 || true
+          files=()
+          for f in "dist/equastic-portable.exe" "dist/equastic.apk"; do
+            if [ -f "$f" ]; then files+=("$f"); else echo "::warning::missing artifact $f"; fi
+          done
+          if [ ${#files[@]} -eq 0 ]; then echo "::error::no artifacts at all to publish"; exit 1; fi
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "${files[@]}"
+          echo "### Released equastic from ${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"
