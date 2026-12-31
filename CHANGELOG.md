@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.14.0 — 2026-12-31
+
+The landing page says where the code lives.
+
+- a "Where the code lives" section: this repository, audio-kit, and the three kits the app also
+  uses, each with a link; a Source link in the nav
+- no overflow at 390 px; gate-kit's link check still passes (17 checked)
+
 ## 1.13.0 — 2026-12-31
 
 The print sheet says more.
