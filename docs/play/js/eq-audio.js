@@ -64,7 +64,7 @@
 
   /* One note. The voice comes from the kit; this only wires the per-note gain
      and pan, and picks the timbre. */
-  function note(tr, nt, t0, dur, gainMul, panAt) {
+  function note(tr, nt, t0, dur, gainMul, panAt, cutAt) {
     if (!nt || nt.freq == null || !isFinite(nt.freq) || nt.freq <= 0) return;
     var ctx = T.ctx;
     var t = Math.max(t0, ctx.currentTime + 0.005);
@@ -114,7 +114,7 @@
       freq: nt.freq,
       dest: g,
       filter: tr.filter || null,
-      cutoff: tr.cutoff || 1200
+      cutoff: cutAt == null ? (tr.cutoff || 1200) : cutAt
     });
     v.play(t, end - t, tr.voice === "pluck" ? PLUCK : ENV);
   }
@@ -183,11 +183,12 @@
       var i;
       var gm = autoAt(tr.autoGain, bi, 1);
       var panAt = clamp(tr.pan + autoAt(tr.autoPan, bi, 0), -1, 1);
+      var cutAt = tr.autoCut ? autoAt(tr.autoCut, bi, tr.cutoff || 1200) : null;
       if (tr.mode === "track") {
         if (bi !== 0 || !st.grid[ti][0]) continue;
         var loop = barDur * st.bars;
         var sd = loop / notes.length;
-        for (i = 0; i < notes.length; i++) note(tr, notes[i], t0 + i * sd, sd * 0.95, gm, panAt);
+        for (i = 0; i < notes.length; i++) note(tr, notes[i], t0 + i * sd, sd * 0.95, gm, panAt, cutAt);
         chordsAt(st, tr, t0, sd, gm);
       } else if (tr.mode === "loop") {
         if (!inSection(tr.sec, bi, st.bars)) continue;
@@ -196,7 +197,7 @@
         var rng = st.humanise ? AK.time.seeded(1000 + barIndex) : null;
         for (i = 0; i < notes.length; i++) {
           var jitter = rng ? AK.time.humane(rng, st.bpm) * st.humanise : 0;
-          note(tr, notes[i], Math.max(0, t0 + i * s + swingAt(i, s, st.swing) + jitter), s * 0.9, gm, panAt);
+          note(tr, notes[i], Math.max(0, t0 + i * s + swingAt(i, s, st.swing) + jitter), s * 0.9, gm, panAt, cutAt);
         }
         chordsAt(st, tr, t0, s, gm);
       }

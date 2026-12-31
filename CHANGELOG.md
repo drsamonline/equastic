@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0 — 2026-12-31
+
+A cutoff lane: the filter moves bar by bar.
+
+- Auto now offers a fourth mode, cutoff: eight values in Hz, clicked in the same lane under the
+  roll, drawn on a logarithmic scale so the low end gets the room
+- the value for the bar is passed to audio-kit's voice as its cutoff; the lane travels in the
+  patch and through a link
+- 3 more assertions, 184 in the suite
+
 ## 1.7.0 — 2026-12-31
 
 Humanised timing.

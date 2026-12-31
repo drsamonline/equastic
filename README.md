@@ -30,7 +30,7 @@ to a scale, and a sequencer places it.</p>
   <img alt="version" src="https://img.shields.io/badge/version-0.3.0-176b55">
   <img alt="no dependencies at runtime" src="https://img.shields.io/badge/runtime%20deps-0-176b55">
   <img alt="no network calls" src="https://img.shields.io/badge/network%20calls-0-176b55">
-  <img alt="tests" src="https://img.shields.io/badge/tests-181%20passing-176b55">
+  <img alt="tests" src="https://img.shields.io/badge/tests-184%20passing-176b55">
   <img alt="audio" src="https://img.shields.io/badge/audio-WebAudio%2C%20no%20samples-176b55">
   <img alt="licence" src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-176b55">
 </p>
@@ -57,7 +57,7 @@ Type an expression the way it is written on paper — `tan(x)`, `e^(i*pi*x)`, `-
 | **Keep it** | Save patch writes the whole arrangement to one JSON file; Load patch reads it back. Stems renders one WAV per track into a zip. |
 | **Take it away** | Export WAV (rendered offline through `OfflineAudioContext`) and MIDI (one track per part, chords and bass included), both handed to export-kit's `Export.blob`. |
 | **Start easy** | A collapsible maths keyboard inserts π, √, sin( and the rest at the caret; Beginner mode opens a four-step tour and plain-language hints. |
-| **Automate it** | A lane under the roll holds the level or pan of each bar; `Auto` on a track picks off, level or pan. |
+| **Automate it** | A lane under the roll holds the level, the pan or the cutoff of each bar; `Auto` on a track picks off, level, pan or cutoff. |
 | **See it** | A graph above the piano roll: the sampled value as a curve, the scale degree each sample became as a staircase beneath it. |
 | **Harmonise** | Every span of the tune gets a chord from the same value stream: the mean picks the root, the shape picks the quality. Voiced by audio-kit's chord table, with the bass an octave under the root. |
 | **Place** | Four tracks, each loop (one bar), track (eight bars) or one shot, on an eight-bar grid split into sections A and B. Scenes snapshot the grid; clicking a note in the roll mutes that step without touching the equation. |
@@ -125,7 +125,7 @@ node tools/build.mjs        # writes dist/equastic.html
 node test-node.js
 ```
 
-The suite prints 181 passed across 9 suites: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
+The suite prints 184 passed across 9 suites: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
 coefficients, poles, hydrogen levels), and a cross-check that the twelve scales here are the twelve
 scales in audio-kit, semitone for semitone.
 

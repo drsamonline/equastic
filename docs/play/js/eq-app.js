@@ -67,7 +67,7 @@
       voice: p.voice || "sine", gain: 0.75, pan: 0, mode: p.mode || "loop",
       filter: null, cutoff: 1200,
       harm: true, harmony: null, sec: "AB", mask: null, play: null,
-      auto: "off", autoGain: null, autoPan: null,
+      auto: "off", autoGain: null, autoPan: null, autoCut: null,
       on: true, seq: null, err: "", seqId: 0, wave: null, waveId: -1
     };
   }
@@ -342,12 +342,13 @@
       addSel(T("filter"), [["", "off"], ["lowpass", "low pass"], ["highpass", "high pass"], ["bandpass", "band pass"]], tr.filter || "", function (v) {
         tr.filter = v || null; paintTracks(); saveSoon();
       });
-      addSel(T("auto"), [["off", "off"], ["level", "level"], ["pan", "pan"]], tr.auto, function (v) {
+      addSel(T("auto"), [["off", "off"], ["level", "level"], ["pan", "pan"], ["cutoff", "cutoff"]], tr.auto, function (v) {
         tr.auto = v;
         if (v === "level" && !tr.autoGain) tr.autoGain = new Array(BARS).fill(1);
         if (v === "pan" && !tr.autoPan) tr.autoPan = new Array(BARS).fill(0);
-        if (v === "off") { tr.autoGain = null; tr.autoPan = null; }
-        paintTracks(); drawLane();
+        if (v === "cutoff" && !tr.autoCut) tr.autoCut = new Array(BARS).fill(tr.cutoff || 1200);
+        if (v === "off") { tr.autoGain = null; tr.autoPan = null; tr.autoCut = null; }
+        paintTracks(); drawLane(); saveSoon();
       });
 
       [["from", "from", 0.01], ["to", "to", 0.01], ["steps", "steps", 1]].forEach(function (spec) {
@@ -770,6 +771,10 @@
 
   /* --------------------------------------------------------- automation */
 
+  /* The cutoff lane is logarithmic: 100 Hz at the bottom, 12 kHz at the top,
+     so the low end — where the filter is actually audible — gets the room. */
+  function cutFrac(v) { return Math.log(Math.max(100, v) / 100) / Math.log(120); }
+
   /* One lane per selected track: the level or the pan of each of the eight
      bars. Click a column to set it. */
   function drawLane() {
@@ -785,7 +790,7 @@
     ctx.fillStyle = PAL.bg;
     ctx.fillRect(0, 0, w, h);
 
-    var arr = tr && tr.auto === "level" ? tr.autoGain : (tr && tr.auto === "pan" ? tr.autoPan : null);
+    var arr = !tr ? null : tr.auto === "level" ? tr.autoGain : tr.auto === "pan" ? tr.autoPan : tr.auto === "cutoff" ? tr.autoCut : null;
     ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
     if (!arr) {
       ctx.fillStyle = PAL.dim;
@@ -809,6 +814,9 @@
       if (tr.auto === "level") {
         y0 = bot - v * (bot - top);
         y1 = bot;
+      } else if (tr.auto === "cutoff") {
+        y0 = bot - cutFrac(v) * (bot - top);
+        y1 = bot;
       } else {
         y0 = mid - v * (mid - top);
         y1 = mid;
@@ -820,7 +828,7 @@
       ctx.fillText(String(b + 1), x + 1, 10);
     }
     ctx.fillStyle = PAL.dim;
-    ctx.fillText(tr.auto === "level" ? "level per bar" : "pan per bar", pad, h - 1);
+    ctx.fillText(tr.auto === "level" ? "level per bar" : tr.auto === "cutoff" ? "cutoff per bar (100 Hz – 12 kHz)" : "pan per bar", pad, h - 1);
   }
 
   /* --------------------------------------------------------- transport */
@@ -1120,7 +1128,7 @@
           name: tr.name, expr: tr.expr, map: tr.map, contour: tr.contour, from: tr.from, to: tr.to,
           steps: tr.steps, mode: tr.mode, voice: tr.voice, gain: tr.gain, pan: tr.pan,
           harm: tr.harm, filter: tr.filter, cutoff: tr.cutoff,
-          sec: tr.sec, auto: tr.auto, autoGain: tr.autoGain, autoPan: tr.autoPan,
+          sec: tr.sec, auto: tr.auto, autoGain: tr.autoGain, autoPan: tr.autoPan, autoCut: tr.autoCut,
           mask: tr.mask, on: tr.on
         };
       })
@@ -1386,7 +1394,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.7.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.8.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
@@ -1405,7 +1413,7 @@
   document.getElementById("lane").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr) return;
-    var arr = tr.auto === "level" ? tr.autoGain : (tr.auto === "pan" ? tr.autoPan : null);
+    var arr = tr.auto === "level" ? tr.autoGain : tr.auto === "pan" ? tr.autoPan : tr.auto === "cutoff" ? tr.autoCut : null;
     if (!arr) return;
     var rect = e.currentTarget.getBoundingClientRect();
     var x = e.clientX - rect.left, y = e.clientY - rect.top;
@@ -1413,7 +1421,9 @@
     var b = Math.floor((x - pad) / ((rect.width - pad * 2) / BARS));
     if (b < 0 || b >= BARS) return;
     var f = (bot - y) / (bot - top);
-    arr[b] = tr.auto === "level" ? EM.clamp(f, 0, 1) : EM.clamp((f - 0.5) * 2, -1, 1);
+    arr[b] = tr.auto === "level" ? EM.clamp(f, 0, 1)
+      : tr.auto === "cutoff" ? EM.clamp(100 * Math.pow(120, EM.clamp(f, 0, 1)), 100, 12000)
+      : EM.clamp((f - 0.5) * 2, -1, 1);
     saveSoon();
     drawLane();
   });

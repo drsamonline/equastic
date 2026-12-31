@@ -50,4 +50,9 @@ H.ok("humanise survives a patch and is clamped", EM.normalisePatch({ tracks: [{ 
   EM.normalisePatch({ tracks: [{ expr: "x" }], humanise: 9 }).humanise === 1 &&
   EM.normalisePatch({ tracks: [{ expr: "x" }] }).humanise === 0);
 
+var cutp = EM.normalisePatch({ tracks: [{ expr: "sin(x)", auto: "cutoff", autoCut: [200, 5000, 99999] }] });
+H.ok("a cutoff lane is padded to eight bars", cutp.tracks[0].autoCut.length === 8 && cutp.tracks[0].autoCut[0] === 200);
+H.ok("a cutoff value is clamped to 100..12000", cutp.tracks[0].autoCut[2] === 12000 && cutp.tracks[0].autoCut[7] === 1200);
+H.ok("cutoff is a known automation mode", cutp.tracks[0].auto === "cutoff");
+
 module.exports = H.done();

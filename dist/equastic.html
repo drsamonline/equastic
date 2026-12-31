@@ -2480,9 +2480,10 @@ df.fromCSV = function (text) {
         filter: oneOf(t.filter, ["lowpass", "highpass", "bandpass"], null),
         cutoff: clamp(num(t.cutoff, 1200), 100, 12000),
         sec: oneOf(t.sec, ["AB", "A", "B"], "AB"),
-        auto: oneOf(t.auto, ["off", "level", "pan"], "off"),
+        auto: oneOf(t.auto, ["off", "level", "pan", "cutoff"], "off"),
         autoGain: cleanLane(t.autoGain, BARS, 0, 1, 1),
         autoPan: cleanLane(t.autoPan, BARS, -1, 1, 0),
+        autoCut: cleanLane(t.autoCut, BARS, 100, 12000, 1200),
         mask: Array.isArray(t.mask) ? t.mask.map(function (v) { return v ? 1 : 0; }) : null,
         on: bool(t.on, true)
       });
@@ -2619,7 +2620,7 @@ df.fromCSV = function (text) {
 
   /* One note. The voice comes from the kit; this only wires the per-note gain
      and pan, and picks the timbre. */
-  function note(tr, nt, t0, dur, gainMul, panAt) {
+  function note(tr, nt, t0, dur, gainMul, panAt, cutAt) {
     if (!nt || nt.freq == null || !isFinite(nt.freq) || nt.freq <= 0) return;
     var ctx = T.ctx;
     var t = Math.max(t0, ctx.currentTime + 0.005);
@@ -2669,7 +2670,7 @@ df.fromCSV = function (text) {
       freq: nt.freq,
       dest: g,
       filter: tr.filter || null,
-      cutoff: tr.cutoff || 1200
+      cutoff: cutAt == null ? (tr.cutoff || 1200) : cutAt
     });
     v.play(t, end - t, tr.voice === "pluck" ? PLUCK : ENV);
   }
@@ -2738,11 +2739,12 @@ df.fromCSV = function (text) {
       var i;
       var gm = autoAt(tr.autoGain, bi, 1);
       var panAt = clamp(tr.pan + autoAt(tr.autoPan, bi, 0), -1, 1);
+      var cutAt = tr.autoCut ? autoAt(tr.autoCut, bi, tr.cutoff || 1200) : null;
       if (tr.mode === "track") {
         if (bi !== 0 || !st.grid[ti][0]) continue;
         var loop = barDur * st.bars;
         var sd = loop / notes.length;
-        for (i = 0; i < notes.length; i++) note(tr, notes[i], t0 + i * sd, sd * 0.95, gm, panAt);
+        for (i = 0; i < notes.length; i++) note(tr, notes[i], t0 + i * sd, sd * 0.95, gm, panAt, cutAt);
         chordsAt(st, tr, t0, sd, gm);
       } else if (tr.mode === "loop") {
         if (!inSection(tr.sec, bi, st.bars)) continue;
@@ -2751,7 +2753,7 @@ df.fromCSV = function (text) {
         var rng = st.humanise ? AK.time.seeded(1000 + barIndex) : null;
         for (i = 0; i < notes.length; i++) {
           var jitter = rng ? AK.time.humane(rng, st.bpm) * st.humanise : 0;
-          note(tr, notes[i], Math.max(0, t0 + i * s + swingAt(i, s, st.swing) + jitter), s * 0.9, gm, panAt);
+          note(tr, notes[i], Math.max(0, t0 + i * s + swingAt(i, s, st.swing) + jitter), s * 0.9, gm, panAt, cutAt);
         }
         chordsAt(st, tr, t0, s, gm);
       }
@@ -3176,7 +3178,7 @@ df.fromCSV = function (text) {
       voice: p.voice || "sine", gain: 0.75, pan: 0, mode: p.mode || "loop",
       filter: null, cutoff: 1200,
       harm: true, harmony: null, sec: "AB", mask: null, play: null,
-      auto: "off", autoGain: null, autoPan: null,
+      auto: "off", autoGain: null, autoPan: null, autoCut: null,
       on: true, seq: null, err: "", seqId: 0, wave: null, waveId: -1
     };
   }
@@ -3451,12 +3453,13 @@ df.fromCSV = function (text) {
       addSel(T("filter"), [["", "off"], ["lowpass", "low pass"], ["highpass", "high pass"], ["bandpass", "band pass"]], tr.filter || "", function (v) {
         tr.filter = v || null; paintTracks(); saveSoon();
       });
-      addSel(T("auto"), [["off", "off"], ["level", "level"], ["pan", "pan"]], tr.auto, function (v) {
+      addSel(T("auto"), [["off", "off"], ["level", "level"], ["pan", "pan"], ["cutoff", "cutoff"]], tr.auto, function (v) {
         tr.auto = v;
         if (v === "level" && !tr.autoGain) tr.autoGain = new Array(BARS).fill(1);
         if (v === "pan" && !tr.autoPan) tr.autoPan = new Array(BARS).fill(0);
-        if (v === "off") { tr.autoGain = null; tr.autoPan = null; }
-        paintTracks(); drawLane();
+        if (v === "cutoff" && !tr.autoCut) tr.autoCut = new Array(BARS).fill(tr.cutoff || 1200);
+        if (v === "off") { tr.autoGain = null; tr.autoPan = null; tr.autoCut = null; }
+        paintTracks(); drawLane(); saveSoon();
       });
 
       [["from", "from", 0.01], ["to", "to", 0.01], ["steps", "steps", 1]].forEach(function (spec) {
@@ -3879,6 +3882,10 @@ df.fromCSV = function (text) {
 
   /* --------------------------------------------------------- automation */
 
+  /* The cutoff lane is logarithmic: 100 Hz at the bottom, 12 kHz at the top,
+     so the low end — where the filter is actually audible — gets the room. */
+  function cutFrac(v) { return Math.log(Math.max(100, v) / 100) / Math.log(120); }
+
   /* One lane per selected track: the level or the pan of each of the eight
      bars. Click a column to set it. */
   function drawLane() {
@@ -3894,7 +3901,7 @@ df.fromCSV = function (text) {
     ctx.fillStyle = PAL.bg;
     ctx.fillRect(0, 0, w, h);
 
-    var arr = tr && tr.auto === "level" ? tr.autoGain : (tr && tr.auto === "pan" ? tr.autoPan : null);
+    var arr = !tr ? null : tr.auto === "level" ? tr.autoGain : tr.auto === "pan" ? tr.autoPan : tr.auto === "cutoff" ? tr.autoCut : null;
     ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
     if (!arr) {
       ctx.fillStyle = PAL.dim;
@@ -3918,6 +3925,9 @@ df.fromCSV = function (text) {
       if (tr.auto === "level") {
         y0 = bot - v * (bot - top);
         y1 = bot;
+      } else if (tr.auto === "cutoff") {
+        y0 = bot - cutFrac(v) * (bot - top);
+        y1 = bot;
       } else {
         y0 = mid - v * (mid - top);
         y1 = mid;
@@ -3929,7 +3939,7 @@ df.fromCSV = function (text) {
       ctx.fillText(String(b + 1), x + 1, 10);
     }
     ctx.fillStyle = PAL.dim;
-    ctx.fillText(tr.auto === "level" ? "level per bar" : "pan per bar", pad, h - 1);
+    ctx.fillText(tr.auto === "level" ? "level per bar" : tr.auto === "cutoff" ? "cutoff per bar (100 Hz – 12 kHz)" : "pan per bar", pad, h - 1);
   }
 
   /* --------------------------------------------------------- transport */
@@ -4229,7 +4239,7 @@ df.fromCSV = function (text) {
           name: tr.name, expr: tr.expr, map: tr.map, contour: tr.contour, from: tr.from, to: tr.to,
           steps: tr.steps, mode: tr.mode, voice: tr.voice, gain: tr.gain, pan: tr.pan,
           harm: tr.harm, filter: tr.filter, cutoff: tr.cutoff,
-          sec: tr.sec, auto: tr.auto, autoGain: tr.autoGain, autoPan: tr.autoPan,
+          sec: tr.sec, auto: tr.auto, autoGain: tr.autoGain, autoPan: tr.autoPan, autoCut: tr.autoCut,
           mask: tr.mask, on: tr.on
         };
       })
@@ -4495,7 +4505,7 @@ df.fromCSV = function (text) {
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.7.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.8.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
@@ -4514,7 +4524,7 @@ df.fromCSV = function (text) {
   document.getElementById("lane").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr) return;
-    var arr = tr.auto === "level" ? tr.autoGain : (tr.auto === "pan" ? tr.autoPan : null);
+    var arr = tr.auto === "level" ? tr.autoGain : tr.auto === "pan" ? tr.autoPan : tr.auto === "cutoff" ? tr.autoCut : null;
     if (!arr) return;
     var rect = e.currentTarget.getBoundingClientRect();
     var x = e.clientX - rect.left, y = e.clientY - rect.top;
@@ -4522,7 +4532,9 @@ df.fromCSV = function (text) {
     var b = Math.floor((x - pad) / ((rect.width - pad * 2) / BARS));
     if (b < 0 || b >= BARS) return;
     var f = (bot - y) / (bot - top);
-    arr[b] = tr.auto === "level" ? EM.clamp(f, 0, 1) : EM.clamp((f - 0.5) * 2, -1, 1);
+    arr[b] = tr.auto === "level" ? EM.clamp(f, 0, 1)
+      : tr.auto === "cutoff" ? EM.clamp(100 * Math.pow(120, EM.clamp(f, 0, 1)), 100, 12000)
+      : EM.clamp((f - 0.5) * 2, -1, 1);
     saveSoon();
     drawLane();
   });

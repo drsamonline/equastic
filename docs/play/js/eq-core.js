@@ -522,9 +522,10 @@
         filter: oneOf(t.filter, ["lowpass", "highpass", "bandpass"], null),
         cutoff: clamp(num(t.cutoff, 1200), 100, 12000),
         sec: oneOf(t.sec, ["AB", "A", "B"], "AB"),
-        auto: oneOf(t.auto, ["off", "level", "pan"], "off"),
+        auto: oneOf(t.auto, ["off", "level", "pan", "cutoff"], "off"),
         autoGain: cleanLane(t.autoGain, BARS, 0, 1, 1),
         autoPan: cleanLane(t.autoPan, BARS, -1, 1, 0),
+        autoCut: cleanLane(t.autoCut, BARS, 100, 12000, 1200),
         mask: Array.isArray(t.mask) ? t.mask.map(function (v) { return v ? 1 : 0; }) : null,
         on: bool(t.on, true)
       });
