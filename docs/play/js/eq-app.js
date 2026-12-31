@@ -41,7 +41,7 @@
       to: p.to === undefined ? 6.2832 : p.to, steps: p.steps || 32, loops: 1,
       voice: p.voice || "sine", gain: 0.75, pan: 0, mode: p.mode || "loop",
       filter: null, cutoff: 1200,
-      harm: true, harmony: null, sec: "AB", mask: null, play: null,
+      harm: true, harmony: null, dual: false, seq2: null, sec: "AB", mask: null, play: null,
       auto: "off", autoGain: null, autoPan: null, autoCut: null,
       on: true, seq: null, err: "", seqId: 0, wave: null, waveId: -1
     };
@@ -74,6 +74,15 @@
       }
       if (tr.mask && tr.mask.length !== tr.seq.notes.length) tr.mask = null;
       tr.play = tr.mask ? EM.maskNotes(tr.seq.notes, tr.mask) : null;
+
+      /* The dual voice: the same equation on the other axis. */
+      tr.seq2 = null;
+      if (tr.dual && !tr.seq.timbre) {
+        tr.seq2 = EM.buildSeq({
+          expr: tr.expr, map: tr.map, contour: tr.contour === "imag" ? "real" : "imag",
+          from: tr.from, to: tr.to, steps: tr.steps, loops: tr.loops || 1
+        }, { baseHz: baseHz(), scale: state.scale, octaves: state.octaves, clamp: state.clamp });
+      }
     } catch (e) {
       tr.err = e.message || String(e);
     }
@@ -307,6 +316,9 @@
       });
       addSel(T("mode"), [["loop", "loop · 1 bar"], ["track", "track · 8 bars"], ["oneshot", "one shot"]], tr.mode, function (v) {
         tr.mode = v; paintTracks(); paintSeq();
+      });
+      addSel("Dual", [["off", "off"], ["on", "other axis"]], tr.dual ? "on" : "off", function (v) {
+        tr.dual = v === "on"; recompute(ti); paintTracks(); drawRoll(); saveSoon();
       });
       addSel(T("harmony"), [["on", "chord pad"], ["off", "off"]], tr.harm ? "on" : "off", function (v) {
         tr.harm = v === "on"; paintTracks(); drawRoll();
@@ -564,6 +576,11 @@
     var notes = tr.seq.notes;
     var n = notes.length;
     var degs = notes.filter(function (x) { return x.deg !== null && x.deg !== undefined; }).map(function (x) { return x.deg; });
+    var alt = tr.seq2 && tr.seq2.notes ? tr.seq2.notes : null;
+    if (alt) {
+      degs = degs.concat(alt.filter(function (x) { return x.deg !== null && x.deg !== undefined; })
+        .map(function (x) { return x.deg; }));
+    }
     var lo = degs.length ? Math.min.apply(null, degs) : 0;
     var hi = degs.length ? Math.max.apply(null, degs) : 12;
     if (hi === lo) hi = lo + 1;
@@ -594,6 +611,17 @@
         ctx.font = "9px ui-sans-serif,system-ui,sans-serif";
         var nm = AK.music.name(state.root + ch.root).replace(/-?\d+$/, "");
         ctx.fillText(nm + (ch.quality === "major" ? "" : ch.quality === "minor" ? "m" : "dim"), cx0 + 3, 11);
+      }
+    }
+
+    /* the second voice, as ghost notes behind the first */
+    if (alt) {
+      for (var a2 = 0; a2 < alt.length; a2++) {
+        var an = alt[a2];
+        if (!an || an.deg === null || an.deg === undefined || !an.freq) continue;
+        var ay = top + (1 - (an.deg - lo) / (hi - lo)) * (h - top - padX - 12);
+        ctx.fillStyle = "rgba(240,171,252,.35)";
+        ctx.fillRect(padX + a2 * bw + 0.6, ay, Math.max(1.5, bw - 1.2), 5);
       }
     }
 
@@ -1102,7 +1130,7 @@
         return {
           name: tr.name, expr: tr.expr, map: tr.map, contour: tr.contour, from: tr.from, to: tr.to,
           steps: tr.steps, mode: tr.mode, voice: tr.voice, gain: tr.gain, pan: tr.pan,
-          harm: tr.harm, filter: tr.filter, cutoff: tr.cutoff,
+          harm: tr.harm, dual: tr.dual, filter: tr.filter, cutoff: tr.cutoff,
           sec: tr.sec, auto: tr.auto, autoGain: tr.autoGain, autoPan: tr.autoPan, autoCut: tr.autoCut,
           mask: tr.mask, on: tr.on
         };
@@ -1369,7 +1397,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.10.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.11.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;

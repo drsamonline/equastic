@@ -184,22 +184,35 @@
       var gm = autoAt(tr.autoGain, bi, 1);
       var panAt = clamp(tr.pan + autoAt(tr.autoPan, bi, 0), -1, 1);
       var cutAt = tr.autoCut ? autoAt(tr.autoCut, bi, tr.cutoff || 1200) : null;
+      /* A dual track plays a second contour beside the first: same equation,
+         the other axis, quieter and a little to the left. */
+      var layers = [{ notes: notes, gm: gm, pan: panAt }];
+      if (tr.seq2 && tr.seq2.notes && tr.seq2.notes.length) {
+        layers.push({ notes: tr.seq2.notes, gm: gm * 0.6, pan: clamp(panAt - 0.35, -1, 1) });
+      }
+
       if (tr.mode === "track") {
         if (bi !== 0 || !st.grid[ti][0]) continue;
         var loop = barDur * st.bars;
-        var sd = loop / notes.length;
-        for (i = 0; i < notes.length; i++) note(tr, notes[i], t0 + i * sd, sd * 0.95, gm, panAt, cutAt);
-        chordsAt(st, tr, t0, sd, gm);
+        for (var L = 0; L < layers.length; L++) {
+          var ln = layers[L].notes;
+          var sd = loop / ln.length;
+          for (i = 0; i < ln.length; i++) note(tr, ln[i], t0 + i * sd, sd * 0.95, layers[L].gm, layers[L].pan, cutAt);
+        }
+        chordsAt(st, tr, t0, loop / notes.length, gm);
       } else if (tr.mode === "loop") {
         if (!inSection(tr.sec, bi, st.bars)) continue;
         if (!st.grid[ti][bi]) continue;
-        var s = barDur / notes.length;
         var rng = st.humanise ? AK.time.seeded(1000 + barIndex) : null;
-        for (i = 0; i < notes.length; i++) {
-          var jitter = rng ? AK.time.humane(rng, st.bpm) * st.humanise : 0;
-          note(tr, notes[i], Math.max(0, t0 + i * s + swingAt(i, s, st.swing) + jitter), s * 0.9, gm, panAt, cutAt);
+        for (var L2 = 0; L2 < layers.length; L2++) {
+          var ln2 = layers[L2].notes;
+          var s = barDur / ln2.length;
+          for (i = 0; i < ln2.length; i++) {
+            var jitter = rng ? AK.time.humane(rng, st.bpm) * st.humanise : 0;
+            note(tr, ln2[i], Math.max(0, t0 + i * s + swingAt(i, s, st.swing) + jitter), s * 0.9, layers[L2].gm, layers[L2].pan, cutAt);
+          }
         }
-        chordsAt(st, tr, t0, s, gm);
+        chordsAt(st, tr, t0, barDur / notes.length, gm);
       }
     }
   }

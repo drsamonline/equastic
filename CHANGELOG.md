@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.11.0 — 2026-12-31
+
+A dual track: the same equation on both axes at once.
+
+- a Dual select on every track: off, or the other axis as a second voice, quieter and a little
+  to the left; the roll draws it as ghost notes behind the first
+- the second voice is built by the same `buildSeq`, on the contour the track is not using
+- dual travels in the patch and through a link
+- 3 more assertions, 202 in the suite
+
 ## 1.10.0 — 2026-12-31
 
 The solve contour: Newton's method as notes.

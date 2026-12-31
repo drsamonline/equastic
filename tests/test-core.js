@@ -74,4 +74,12 @@ H.ok("a bad expression is reported, not thrown past buildSeq", (function () {
   try { EM.buildSeq({ expr: "nope(", map: "pitch", contour: "real", from: 0, to: 1, steps: 4 }, g); return false; } catch (e) { return true; }
 })());
 
+/* The dual voice: the same equation on the other axis is a different tune. */
+var realSeq = EM.buildSeq({ expr: "sin(x)", contour: "real", from: 0, to: 2, steps: 8, map: "pitch" }, g);
+var imagSeq = EM.buildSeq({ expr: "sin(x)", contour: "imag", from: 0, to: 2, steps: 8, map: "pitch" }, g);
+H.ok("the imaginary axis is a different sequence", realSeq.notes.map(function (n) { return n.deg; }).join() !==
+  imagSeq.notes.map(function (n) { return n.deg; }).join());
+H.ok("sin on the imaginary axis is sinh, so it runs up and clips",
+  imagSeq.notes[7].deg >= imagSeq.notes[0].deg, imagSeq.notes.map(function (n) { return n.deg; }).join(" "));
+
 module.exports = H.done();

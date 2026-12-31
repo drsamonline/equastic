@@ -55,4 +55,7 @@ H.ok("a cutoff lane is padded to eight bars", cutp.tracks[0].autoCut.length === 
 H.ok("a cutoff value is clamped to 100..12000", cutp.tracks[0].autoCut[2] === 12000 && cutp.tracks[0].autoCut[7] === 1200);
 H.ok("cutoff is a known automation mode", cutp.tracks[0].auto === "cutoff");
 
+H.ok("dual is off by default and survives a patch", EM.normalisePatch({ tracks: [{ expr: "x" }] }).tracks[0].dual === false &&
+  EM.normalisePatch({ tracks: [{ expr: "x", dual: true }] }).tracks[0].dual === true);
+
 module.exports = H.done();
