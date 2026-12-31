@@ -26,7 +26,7 @@ Backlog, newest first. Phase tags match ROADMAP.md.
 ## Sound
 
 - [x] A filter per track, through `AudioKit.synth.voice({filter, cutoff})` (done in 1.4.0; a moving envelope is still open)
-- [ ] `AudioKit.texture` beds under the loop: rain, vinyl, hum (P3)
+- [x] `AudioKit.texture` beds under the loop: rain, wind, fire, vinyl, ocean, stream, hum (done in 1.5.0)
 - [ ] `AudioKit.time.humane` for a humanised, seeded jitter (P3)
 - [ ] `AudioKit.voices` to cap polyphony when several tracks are dense (P3)
 

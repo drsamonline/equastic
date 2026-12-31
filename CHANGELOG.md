@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0 — 2026-12-31
+
+An ambience bed under the loop.
+
+- a Bed select in the modifiers: off, rain, wind, fire, vinyl, ocean, stream, hum — one
+  `AudioKit.texture` per loop, from the kit's own palette, so a WAV export carries it too
+- the bed travels in the patch and through a link
+- 3 more assertions, 177 in the suite
+
 ## 1.4.0 — 2026-12-31
 
 A filter per track.

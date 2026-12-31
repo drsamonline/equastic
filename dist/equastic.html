@@ -2503,6 +2503,7 @@ df.fromCSV = function (text) {
       swing: clamp(num(p.swing, 0), 0, 0.6),
       master: clamp(num(p.master, 0.8), 0, 1),
       chordEvery: clamp(Math.round(num(p.chordEvery, 8)), 4, 32),
+      bed: oneOf(p.bed, ["rain", "wind", "fire", "vinyl", "ocean", "stream", "hum"], null),
       bars: BARS,
       grid: cleanGrid(p.grid),
       scenes: scenes,
@@ -2716,6 +2717,16 @@ df.fromCSV = function (text) {
      loop and start on its first bar. */
   function scheduleBar(st, barIndex, t0, barDur) {
     var bi = barIndex % st.bars;
+
+    /* The bed is one texture per loop, from audio-kit's own palette. */
+    if (bi === 0 && st.bed) {
+      try {
+        AK.texture(T.ctx, T.master, {
+          kind: st.bed, dur: barDur * st.bars, when: t0, seed: 7
+        });
+      } catch (e) { /* a missing texture must not stop the music */ }
+    }
+
     for (var ti = 0; ti < st.tracks.length; ti++) {
       var tr = st.tracks[ti];
       if (!tr.on || !tr.seq) continue;
@@ -3134,7 +3145,7 @@ df.fromCSV = function (text) {
   var BARS = 8;
 
   var state = {
-    bpm: 96, root: 57, scale: "majorPentatonic", octaves: 2, clamp: 4, swing: 0, master: 0.8, chordEvery: 8,
+    bpm: 96, root: 57, scale: "majorPentatonic", octaves: 2, clamp: 4, swing: 0, master: 0.8, chordEvery: 8, bed: null,
     bars: BARS, playing: false, sel: 0, grid: [], tracks: [], beginner: false
   };
   for (var gi = 0; gi < 4; gi++) {
@@ -3265,6 +3276,12 @@ df.fromCSV = function (text) {
     host.appendChild(selectCtl(T("scale"), scales, state.scale, function (v) {
       state.scale = v;
       recomputeAll();
+    }));
+
+    host.appendChild(selectCtl("Bed", [["", "off"], ["rain", "rain"], ["wind", "wind"], ["fire", "fire"],
+      ["vinyl", "vinyl"], ["ocean", "ocean"], ["stream", "stream"], ["hum", "hum"]], state.bed || "", function (v) {
+      state.bed = v || null;
+      saveSoon();
     }));
 
     var mhint = document.createElement("div");
@@ -4196,6 +4213,7 @@ df.fromCSV = function (text) {
       version: 1,
       bpm: state.bpm, root: state.root, scale: state.scale, octaves: state.octaves,
       clamp: state.clamp, swing: state.swing, master: state.master, chordEvery: state.chordEvery,
+      bed: state.bed,
       grid: state.grid, scenes: state.scenes, scene: state.scene,
       tracks: state.tracks.map(function (tr) {
         return {
@@ -4214,6 +4232,7 @@ df.fromCSV = function (text) {
     state.bpm = p.bpm; state.root = p.root; state.scale = p.scale; state.octaves = p.octaves;
     state.clamp = p.clamp; state.swing = p.swing; state.master = p.master;
     state.chordEvery = p.chordEvery;
+    state.bed = p.bed;
     state.grid = p.grid;
     state.scenes = p.scenes.length ? p.scenes : [{ name: "Scene 1", grid: p.grid.map(function (r) { return r.slice(); }) }];
     state.scene = p.scene;
@@ -4417,7 +4436,7 @@ df.fromCSV = function (text) {
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.4.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.5.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;

@@ -41,4 +41,9 @@ H.ok("an unknown filter falls back to none", filt.tracks[1].filter === null);
 H.ok("a cutoff is clamped to 100..12000", filt.tracks[1].cutoff === 12000);
 H.ok("no filter is the default", EM.normalisePatch({ tracks: [{ expr: "x" }] }).tracks[0].filter === null);
 
+var bedp = EM.normalisePatch({ tracks: [{ expr: "sin(x)" }], bed: "rain" });
+H.ok("a bed survives a patch", bedp.bed === "rain");
+H.ok("an unknown bed falls back to none", EM.normalisePatch({ tracks: [{ expr: "x" }], bed: "volcano" }).bed === null);
+H.ok("no bed is the default", EM.normalisePatch({ tracks: [{ expr: "x" }] }).bed === null);
+
 module.exports = H.done();

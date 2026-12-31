@@ -547,6 +547,7 @@
       swing: clamp(num(p.swing, 0), 0, 0.6),
       master: clamp(num(p.master, 0.8), 0, 1),
       chordEvery: clamp(Math.round(num(p.chordEvery, 8)), 4, 32),
+      bed: oneOf(p.bed, ["rain", "wind", "fire", "vinyl", "ocean", "stream", "hum"], null),
       bars: BARS,
       grid: cleanGrid(p.grid),
       scenes: scenes,

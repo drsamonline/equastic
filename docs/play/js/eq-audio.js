@@ -165,6 +165,16 @@
      loop and start on its first bar. */
   function scheduleBar(st, barIndex, t0, barDur) {
     var bi = barIndex % st.bars;
+
+    /* The bed is one texture per loop, from audio-kit's own palette. */
+    if (bi === 0 && st.bed) {
+      try {
+        AK.texture(T.ctx, T.master, {
+          kind: st.bed, dur: barDur * st.bars, when: t0, seed: 7
+        });
+      } catch (e) { /* a missing texture must not stop the music */ }
+    }
+
     for (var ti = 0; ti < st.tracks.length; ti++) {
       var tr = st.tracks[ti];
       if (!tr.on || !tr.seq) continue;

@@ -44,7 +44,7 @@
   var BARS = 8;
 
   var state = {
-    bpm: 96, root: 57, scale: "majorPentatonic", octaves: 2, clamp: 4, swing: 0, master: 0.8, chordEvery: 8,
+    bpm: 96, root: 57, scale: "majorPentatonic", octaves: 2, clamp: 4, swing: 0, master: 0.8, chordEvery: 8, bed: null,
     bars: BARS, playing: false, sel: 0, grid: [], tracks: [], beginner: false
   };
   for (var gi = 0; gi < 4; gi++) {
@@ -175,6 +175,12 @@
     host.appendChild(selectCtl(T("scale"), scales, state.scale, function (v) {
       state.scale = v;
       recomputeAll();
+    }));
+
+    host.appendChild(selectCtl("Bed", [["", "off"], ["rain", "rain"], ["wind", "wind"], ["fire", "fire"],
+      ["vinyl", "vinyl"], ["ocean", "ocean"], ["stream", "stream"], ["hum", "hum"]], state.bed || "", function (v) {
+      state.bed = v || null;
+      saveSoon();
     }));
 
     var mhint = document.createElement("div");
@@ -1106,6 +1112,7 @@
       version: 1,
       bpm: state.bpm, root: state.root, scale: state.scale, octaves: state.octaves,
       clamp: state.clamp, swing: state.swing, master: state.master, chordEvery: state.chordEvery,
+      bed: state.bed,
       grid: state.grid, scenes: state.scenes, scene: state.scene,
       tracks: state.tracks.map(function (tr) {
         return {
@@ -1124,6 +1131,7 @@
     state.bpm = p.bpm; state.root = p.root; state.scale = p.scale; state.octaves = p.octaves;
     state.clamp = p.clamp; state.swing = p.swing; state.master = p.master;
     state.chordEvery = p.chordEvery;
+    state.bed = p.bed;
     state.grid = p.grid;
     state.scenes = p.scenes.length ? p.scenes : [{ name: "Scene 1", grid: p.grid.map(function (r) { return r.slice(); }) }];
     state.scene = p.scene;
@@ -1327,7 +1335,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.4.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.5.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
