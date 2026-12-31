@@ -38,5 +38,7 @@
     { cat: "Math", name: "Taylor cos · 4 terms", expr: "1 - x^2/2 + x^4/24", contour: "real", from: -3.1416, to: 3.1416, steps: 32, mode: "loop", voice: "sine" },
     { cat: "Math", name: "Taylor exp · 4 terms", expr: "1 + x + x^2/2 + x^3/6", contour: "real", from: 0, to: 3, steps: 32, mode: "loop", voice: "sine" },
     { cat: "Math", name: "Geometric series", expr: "1 + x + x^2 + x^3", contour: "real", from: -1, to: 1, steps: 32, mode: "loop", voice: "sine" },
+    { cat: "Math", name: "Newton · x^3 - 1 (start 2)", expr: "x^3 - 1", contour: "newton", from: 2, to: 0, steps: 12, mode: "loop", voice: "triangle" },
+    { cat: "Math", name: "Newton · x^2 + 1 (complex start)", expr: "x^2 + 1", contour: "newton", from: 0.4, to: 1.3, steps: 12, mode: "loop", voice: "triangle" },
   ];
 }));

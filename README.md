@@ -30,7 +30,7 @@ to a scale, and a sequencer places it.</p>
   <img alt="version" src="https://img.shields.io/badge/version-0.3.0-176b55">
   <img alt="no dependencies at runtime" src="https://img.shields.io/badge/runtime%20deps-0-176b55">
   <img alt="no network calls" src="https://img.shields.io/badge/network%20calls-0-176b55">
-  <img alt="tests" src="https://img.shields.io/badge/tests-190%20passing-176b55">
+  <img alt="tests" src="https://img.shields.io/badge/tests-199%20passing-176b55">
   <img alt="audio" src="https://img.shields.io/badge/audio-WebAudio%2C%20no%20samples-176b55">
   <img alt="licence" src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-176b55">
 </p>
@@ -45,7 +45,7 @@ Type an expression the way it is written on paper — `tan(x)`, `e^(i*pi*x)`, `-
 | | |
 |---|---|
 | **Parse** | A recursive-descent parser over complex numbers: implicit multiplication, right-associative powers, `pi`, `e`, `i`, eighteen functions. No `eval`. |
-| **Sample** | A contour: the real axis, the imaginary axis, a circle, a spiral, or the integers 1…n. Each point is one step of the pattern. |
+| **Sample** | A contour: the real axis, the imaginary axis, a circle, a spiral, the integers 1…n, or Newton's method stepping from a starting point. Each point is one step of the pattern. |
 | **Map** | The value is clipped, normalised across the span it actually covers, and quantised to one of twelve scales. A complex value swaps the roles: the phase is the pitch, the modulus is the loudness. A series in `n` becomes a Fourier timbre instead. |
 | **Keys** | Space plays and stops, 1–4 pick a track, + and − move the tempo, Ctrl+Z undoes. |
 | **Light or dark** | A theme button switches the interface and the canvases together; the choice is remembered. |
@@ -125,7 +125,7 @@ node tools/build.mjs        # writes dist/equastic.html
 node test-node.js
 ```
 
-The suite prints 190 passed across 10 suites: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
+The suite prints 199 passed across 11 suites: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
 coefficients, poles, hydrogen levels), and a cross-check that the twelve scales here are the twelve
 scales in audio-kit, semitone for semitone.
 

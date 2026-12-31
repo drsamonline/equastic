@@ -296,6 +296,27 @@
     return pts;
   }
 
+  /* --------------------------------------------------- the solve contour */
+
+  /* Newton's method as a path: z -> z - f(z)/f'(z), one step per note, with a
+     numeric derivative. The start point is (from, to) in the complex plane. */
+  function newtonPoints(ast, z0, steps) {
+    var pts = [], z = z0, h = 1e-6, k;
+    var dh = CX(2 * h, 0);
+    for (k = 0; k < steps; k++) {
+      pts.push(z);
+      if (!isFinite(z.re) || !isFinite(z.im)) { z = CX(NaN, NaN); continue; }
+      var env = function (zz) { return { x: zz, n: CX(k + 1, 0), t: CX(k + 1, 0) }; };
+      var f = evalNode(ast, env(z));
+      var f1 = evalNode(ast, env(cAdd(z, CX(h, 0))));
+      var f2 = evalNode(ast, env(cSub(z, CX(h, 0))));
+      var d = cDiv(cSub(f1, f2), dh);
+      if (!isFinite(d.re) || !isFinite(d.im) || cabs(d) < 1e-14) { z = CX(NaN, NaN); continue; }
+      z = cSub(z, cDiv(f, d));
+    }
+    return pts;
+  }
+
   /* ------------------------------------------------------- the mapping */
 
   /* Build the note sequence for one track.
@@ -322,7 +343,9 @@
       };
     }
 
-    var pts = contourPoints(tr.contour, tr.from, tr.to, tr.steps, tr.loops || 1);
+    var pts = tr.contour === "newton"
+      ? newtonPoints(ast, CX(tr.from, tr.to), Math.max(2, tr.steps | 0))
+      : contourPoints(tr.contour, tr.from, tr.to, tr.steps, tr.loops || 1);
     var lim = Math.max(0.01, g.clamp);
     var raw = [], k;
     for (k = 0; k < pts.length; k++) {
@@ -510,7 +533,7 @@
         name: str(t.name, "Track " + (i + 1)),
         expr: str(t.expr, "sin(x)"),
         map: oneOf(t.map, ["pitch", "timbre"], "pitch"),
-        contour: oneOf(t.contour, ["real", "imag", "circle", "spiral", "int"], "real"),
+        contour: oneOf(t.contour, ["real", "imag", "circle", "spiral", "int", "newton"], "real"),
         from: num(t.from, 0),
         to: num(t.to, 6.2832),
         steps: clamp(Math.round(num(t.steps, 32)), 2, 64),
@@ -588,7 +611,7 @@
   return {
     CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
     applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
-    buildSeq: buildSeq, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction,
+    buildSeq: buildSeq, newtonPoints: newtonPoints, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction,
     encodePatch: encodePatch, decodePatch: decodePatch, clamp: clamp
   };
 }));

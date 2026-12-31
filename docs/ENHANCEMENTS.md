@@ -6,7 +6,7 @@ Backlog, newest first. Phase tags match ROADMAP.md.
 
 - [ ] A contour that follows the function's own derivative (steepest descent) (P2)
 - [ ] Two contours at once: real and imaginary as two voices (P2)
-- [ ] A "solve" contour: Newton's method from a starting point, each iteration a note (P2)
+- [x] A "solve" contour: Newton's method from a starting point, each iteration a note (done in 1.10.0)
 - [ ] Map the imaginary part to stereo position rather than loudness (P2)
 - [x] Presets for series: Taylor terms of sin, e^x, 1/(1-x) (done in 1.9.0)
 

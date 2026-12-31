@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.10.0 — 2026-12-31
+
+The solve contour: Newton's method as notes.
+
+- a sixth contour, `newton`: z -> z - f(z)/f'(z) with a numeric derivative, one step per note.
+  From and To are the start point in the complex plane, so `x^3 - 1` from 2+0i walks
+  2, 1.417, 1.110, 1.011, 1.000 and the tune settles on the root
+- two presets: `x^3 - 1` from 2, and `x^2 + 1` from a complex start
+- `EquasticCore.newtonPoints()`; 9 more assertions, 199 in the suite
+
 ## 1.9.0 — 2026-12-31
 
 Taylor series, and the preset library as a module of its own.
