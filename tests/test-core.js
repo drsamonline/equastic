@@ -26,6 +26,11 @@ H.ok("the highlighter marks a constant", EM.highlight("pi").indexOf('<span class
 H.ok("the highlighter escapes markup", EM.highlight("<x>").indexOf("&lt;") === 0 && EM.highlight("<x>").indexOf("<x>") < 0);
 H.ok("the highlighter leaves an empty field empty", EM.highlight("") === "");
 
+H.ok("space toggles playback", EM.keyAction(" ") === "toggle");
+H.ok("1 to 4 pick a track", EM.keyAction("1") === "track1" && EM.keyAction("4") === "track4");
+H.ok("plus and minus change the tempo", EM.keyAction("+") === "faster" && EM.keyAction("=") === "faster" && EM.keyAction("-") === "slower");
+H.ok("any other key does nothing", EM.keyAction("q") === null && EM.keyAction("9") === null);
+
 H.ok("an unclosed bracket throws", (function () { try { EM.parse("sin("); return false; } catch (e) { return true; } })());
 H.ok("an unknown name throws", (function () { try { ev("q+1"); return false; } catch (e) { return true; } })());
 

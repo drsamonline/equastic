@@ -42,7 +42,7 @@ Phases run in order; each ends with a check that can fail.
 - [x] Light and dark themes, canvases included, remembered in storage
 - [x] Offline: a service worker caching the app shell, plus a manifest
 - [x] Syntax highlighting in the equation field (our own tokeniser, not code-kit: the field is maths, not code)
-- [ ] `form-kit` controls in place of hand-built inputs
+- [x] `form-kit` controls: considered and declined — 34 KB for controls that are 30 lines here and already drive the live repaint (revisit if a second app shares them)
 - [x] A collapsible maths keyboard: 30 keys (digits, ÷ × + − ( ) ^, π e i x n, sin( cos( tan(
       exp( log( √ abs() that insert at the caret of the equation field, folded away by default
 - [x] A beginner mode: a four-step "how to use it" panel with example chips, and plain-language

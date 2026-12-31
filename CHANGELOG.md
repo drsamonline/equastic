@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0 — 2026-12-31
+
+Keyboard shortcuts, and a decision about form-kit.
+
+- Space plays and stops, 1–4 pick a track, + and − move the tempo by 2; the keys are ignored
+  while the cursor is in a field
+- `EquasticCore.keyAction()` maps a key to an action, so the mapping is tested without a DOM
+- the toolbar carries the shortcut line: Space play · 1–4 track · + − tempo
+- form-kit: considered and declined. It is 34 KB, a fifth of the 172 KB single file, and its
+  controls bring their own classes and stylesheet; the hand-built controls are 30 lines and
+  already drive the live repaint
+- 4 more assertions, 163 in the suite
+
 ## 1.0.0 — 2026-12-31
 
 First versioned release. Everything on the roadmap is done.

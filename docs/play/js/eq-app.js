@@ -1234,10 +1234,38 @@
     drawRoll();
   }
 
+  /* ---------------------------------------------------------- shortcuts */
+
+  function setBpm(v) {
+    state.bpm = EM.clamp(Math.round(v), 40, 200);
+    paintMods();
+    paintSeq();
+    saveSoon();
+  }
+
+  document.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var act = EM.keyAction(e.key);
+    if (!act) return;
+    if (act === "toggle") {
+      e.preventDefault();
+      if (state.playing) stop(); else play();
+    } else if (act.indexOf("track") === 0) {
+      state.sel = parseInt(act.slice(5), 10) - 1;
+      paintTracks(); paintSeq(); drawRoll();
+    } else if (act === "faster") {
+      setBpm(state.bpm + 2);
+    } else if (act === "slower") {
+      setBpm(state.bpm - 2);
+    }
+  });
+
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.0.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.1.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;

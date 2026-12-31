@@ -436,6 +436,18 @@
     return true;
   }
 
+  /* --------------------------------------------------------- shortcuts */
+
+  /* The keyboard, as a pure function of the key: the app decides what to do
+     with the answer, and the tests can check the mapping without a DOM. */
+  function keyAction(key) {
+    if (key === " " || key === "Spacebar") return "toggle";
+    if (key >= "1" && key <= "4") return "track" + key;
+    if (key === "+" || key === "=") return "faster";
+    if (key === "-" || key === "_") return "slower";
+    return null;
+  }
+
   /* ------------------------------------------------------------ patch */
 
   var BARS = 8;
@@ -548,6 +560,6 @@
   return {
     CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
     applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
-    buildSeq: buildSeq, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, clamp: clamp
+    buildSeq: buildSeq, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction, clamp: clamp
   };
 }));

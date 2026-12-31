@@ -91,6 +91,7 @@
   .hl .v{color:#fbbf24}
   .hl .o{color:#94a3b8}
   .tools{display:flex;gap:8px;padding:0 18px 10px;max-width:1240px;margin:0 auto}
+  .shortcuts{margin-left:auto;color:var(--dim);font-size:11px;align-self:center}
   .keys{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
   .keys button{min-width:40px;padding:6px 9px;border-radius:7px;background:var(--panel2);
     border:1px solid var(--line);color:var(--txt);font:13px ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer}
@@ -132,6 +133,7 @@
   <button class="btn" id="trainBtn" title="hear an equation and name it" data-i18n="earTraining">Ear training</button>
   <button class="btn" id="themeBtn" title="switch between the dark and light interface">Light theme</button>
   <select id="langSel" title="language" style="max-width:120px"></select>
+  <span class="shortcuts">Space play · 1–4 track · + − tempo</span>
 </div>
 <main>
   <section class="panel" style="margin-bottom:12px">
@@ -2389,6 +2391,18 @@ df.fromCSV = function (text) {
     return true;
   }
 
+  /* --------------------------------------------------------- shortcuts */
+
+  /* The keyboard, as a pure function of the key: the app decides what to do
+     with the answer, and the tests can check the mapping without a DOM. */
+  function keyAction(key) {
+    if (key === " " || key === "Spacebar") return "toggle";
+    if (key >= "1" && key <= "4") return "track" + key;
+    if (key === "+" || key === "=") return "faster";
+    if (key === "-" || key === "_") return "slower";
+    return null;
+  }
+
   /* ------------------------------------------------------------ patch */
 
   var BARS = 8;
@@ -2501,7 +2515,7 @@ df.fromCSV = function (text) {
   return {
     CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
     applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
-    buildSeq: buildSeq, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, clamp: clamp
+    buildSeq: buildSeq, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction, clamp: clamp
   };
 }));
 
@@ -4283,10 +4297,38 @@ df.fromCSV = function (text) {
     drawRoll();
   }
 
+  /* ---------------------------------------------------------- shortcuts */
+
+  function setBpm(v) {
+    state.bpm = EM.clamp(Math.round(v), 40, 200);
+    paintMods();
+    paintSeq();
+    saveSoon();
+  }
+
+  document.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var act = EM.keyAction(e.key);
+    if (!act) return;
+    if (act === "toggle") {
+      e.preventDefault();
+      if (state.playing) stop(); else play();
+    } else if (act.indexOf("track") === 0) {
+      state.sel = parseInt(act.slice(5), 10) - 1;
+      paintTracks(); paintSeq(); drawRoll();
+    } else if (act === "faster") {
+      setBpm(state.bpm + 2);
+    } else if (act === "slower") {
+      setBpm(state.bpm - 2);
+    }
+  });
+
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.0.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.1.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
