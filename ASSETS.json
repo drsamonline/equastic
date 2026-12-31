@@ -1,4 +1,40 @@
 {
-  "assets": [],
-  "note": "Equastic ships no binary assets: every sound is synthesised and every picture is drawn in code."
+  "$comment": "Every binary asset needs an entry: gate-kit checks this list.",
+  "assets": [
+    {
+      "path": "assets/readme/card.svg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "the README card"
+    },
+    {
+      "path": "docs/screenshot.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "captured from docs/play/index.html"
+    },
+    {
+      "path": "docs/screenshot-mobile.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "captured at 390x844"
+    },
+    {
+      "path": "docs/screenshot-landing.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "captured from docs/index.html"
+    },
+    {
+      "path": "docs/upi-qr.svg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "the UPI QR card, same file as the other repositories"
+    }
+  ]
 }

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.18.0 — 2026-12-31
+
+Phase 7: gate-kit in CI.
+
+- `tools/gate-kit.js`, the fleet's six self-checks, vendored; CI runs links, meta, claims, docs
+  and assets after the tests and the build
+- it found three real faults and they are fixed: the one-file build kept a manifest link that
+  pointed at nothing beside it, the README stated a count in words the check could not read,
+  and five assets were undeclared in ASSETS.json
+- the build now strips the manifest link, the README says "159 passed", ASSETS.json lists the
+  card, the three screenshots and the UPI QR
+
 ## 0.17.0 — 2026-12-30
 
 Phase 7, first slice: one file.

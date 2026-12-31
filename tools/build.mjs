@@ -16,7 +16,10 @@ const srcDir = path.join(root, "docs", "play");
 const outDir = path.join(root, "dist");
 const outFile = path.join(outDir, "equastic.html");
 
-const html = fs.readFileSync(path.join(srcDir, "index.html"), "utf8");
+let html = fs.readFileSync(path.join(srcDir, "index.html"), "utf8");
+
+/* A single file has no manifest beside it, so the link goes. */
+html = html.replace(/<link rel="manifest"[^>]*>\s*/g, "");
 const scriptTag = /<script src="([^"]+)"><\/script>/g;
 
 let inlined = 0;

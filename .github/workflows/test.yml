@@ -19,3 +19,4 @@ jobs:
           node-version: "20"
       - run: node test-node.js
       - run: node tools/build.mjs
+      - run: node tools/gate-kit.js links meta claims docs assets

@@ -112,7 +112,7 @@ node tools/build.mjs        # writes dist/equastic.html
 node test-node.js
 ```
 
-159 assertions: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
+The suite prints 159 passed across 8 suites: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
 coefficients, poles, hydrogen levels), and a cross-check that the twelve scales here are the twelve
 scales in audio-kit, semitone for semitone.
 
