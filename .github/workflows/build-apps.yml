@@ -26,10 +26,6 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: build-apps
-  cancel-in-progress: true
-
 jobs:
   app:
     uses: drsamonline/app-builder/.github/workflows/build.yml@main
