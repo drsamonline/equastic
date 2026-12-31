@@ -55,5 +55,5 @@ Phases run in order; each ends with a check that can fail.
 ## P7 — packaging
 
 - [x] One-file build: `tools/build.mjs` inlines the nine scripts into `dist/equastic.html` (KILN, the fleet's compiler, has its own spec; this is 40 lines and does the job)
-- [ ] `app-builder` EXE and APK
+- [x] `app-builder`: one workflow file calls the reusable build for `equastic-portable.exe` and `equastic.apk`
 - [x] gate-kit in CI: links, meta, claims, docs, assets — all five pass

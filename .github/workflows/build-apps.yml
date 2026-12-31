@@ -1,0 +1,43 @@
+name: Build apps
+
+# Calls drsamonline/app-builder's reusable workflow: it builds the portable
+# Windows EXE and the Android APK from docs/play, and attaches both to the
+# app-latest release. Call it; do not copy its body.
+#
+#   app_name    -> equastic-portable.exe and equastic.apk
+#   app_src     -> the folder holding index.html and the scripts beside it
+#   deploy_path -> empty: Pages is set by hand for this repository (PAGES.json)
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - "/*.md"
+      - "/LICENSE"
+      - "/.gitignore"
+      - "/ASSETS.json"
+      - "/PAGES.json"
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build-apps
+  cancel-in-progress: true
+
+jobs:
+  app:
+    uses: drsamonline/app-builder/.github/workflows/build.yml@main
+    with:
+      app_name: equastic
+      app_src: docs/play
+      deploy_path: ""
+    permissions:
+      contents: write
+      pages: write
+      id-token: write

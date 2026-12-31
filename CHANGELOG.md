@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.19.0 — 2026-12-31
+
+Phase 7 finished: the app-builder workflow.
+
+- `.github/workflows/build-apps.yml` calls drsamonline/app-builder's reusable workflow with
+  `app_name: equastic`, `app_src: docs/play` and no Pages deploy (Pages is set by hand here,
+  per PAGES.json); a push to main builds `equastic-portable.exe` and `equastic.apk` and
+  attaches them to the `app-latest` release
+- the workflow skips a commit that touches only root docs and meta files
+- not run from here: the EXE job needs windows-latest and the APK job the Android SDK, so
+  the first build is the first push that runs it
+
 ## 0.18.0 — 2026-12-31
 
 Phase 7: gate-kit in CI.
