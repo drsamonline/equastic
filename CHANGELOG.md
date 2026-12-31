@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.20.0 — 2026-12-31
+
+The app-builder call is parked, not shipped.
+
+- `.github/workflows/build-apps.yml` failed at startup on every push: `startup_failure`, one
+  second, zero jobs, no annotation. Three caller shapes were tried (with and without a caller
+  concurrency group, with and without `paths-ignore`, and the plainest one-job call with the
+  three inputs the reusable workflow declares), and all three failed the same way
+- the file is kept at `pack/build-apps.yml` with the finding written at the top, so a push no
+  longer leaves a red run; moving it back into `.github/workflows/` enables it in one step
+- the `test` workflow stays green: 159 assertions, the build, and gate-kit's five checks
+
 ## 0.19.0 — 2026-12-31
 
 Phase 7 finished: the app-builder workflow.
