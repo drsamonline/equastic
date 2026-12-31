@@ -232,7 +232,7 @@
     for (var i = 0; i < T.marks.length; i++) if (T.marks[i].t <= now) m = T.marks[i];
     var barDur = (60 / st.bpm) * 4;
     var frac = clamp((now - m.t) / barDur, 0, 1);
-    return { bar: m.bar % st.bars, beat: Math.min(4, Math.floor(frac * 4) + 1) };
+    return { bar: m.bar % st.bars, beat: Math.min(4, Math.floor(frac * 4) + 1), frac: frac };
   }
 
   /* Play one track once, from now, over a single bar. */

@@ -47,6 +47,6 @@ Backlog, newest first. Phase tags match ROADMAP.md.
 
 ## Known gaps
 
-- The piano roll has no playhead inside it; the grid shows the bar only.
+- ~~The piano roll has no playhead inside it~~ — done in 1.2.0.
 - `oneshot` tracks fire from the card's button only, never from the transport.
 - A tempo change mid-play moves the bar marks, so the playhead can jump once.

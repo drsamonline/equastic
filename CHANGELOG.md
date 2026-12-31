@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 — 2026-12-31
+
+A playhead inside the piano roll.
+
+- `EquasticAudio.position()` now returns the fraction of the bar; the roll draws a line at that
+  point and follows it while the loop plays
+- the roll is repainted on its own during playback, so the graph, the staff and the lane are
+  not redrawn sixty times a second
+- in track mode the line runs across the whole eight-bar sequence
+
 ## 1.1.0 — 2026-12-31
 
 Keyboard shortcuts, and a decision about form-kit.

@@ -543,6 +543,20 @@
     drawGraph();
     drawStaff();
     drawLane();
+    drawRollOnly(playheadAt());
+  }
+
+  /* Where the playhead sits in the roll, as a 0..1 fraction, or null when stopped. */
+  function playheadAt() {
+    if (!state.playing) return null;
+    var p = AU.position(state);
+    if (!p) return null;
+    var tr = state.tracks[state.sel];
+    if (tr && tr.mode === "track") return (p.bar + p.frac) / BARS;
+    return p.frac;
+  }
+
+  function drawRollOnly(head) {
     var cv = document.getElementById("roll");
     var tr = state.tracks[state.sel];
     var dpr = window.devicePixelRatio || 1;
@@ -616,6 +630,16 @@
       if (ctx.roundRect) ctx.roundRect(x0, y, w0, bh, 2);
       else ctx.rect(x0, y, w0, bh);
       ctx.fill();
+    }
+
+    if (head !== null && head !== undefined) {
+      var hx = padX + head * (w - padX * 2);
+      ctx.strokeStyle = PAL.acc2;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(hx, 0);
+      ctx.lineTo(hx, h);
+      ctx.stroke();
     }
 
     ctx.fillStyle = PAL.dim;
@@ -819,6 +843,7 @@
         cells[i].classList.toggle("cur", +cells[i].dataset.bi === p.bar);
       }
       document.getElementById("pos").textContent = "bar " + (p.bar + 1) + " · beat " + p.beat;
+      drawRollOnly(playheadAt());
     }
     rafId = requestAnimationFrame(drawPlayhead);
   }
@@ -1265,7 +1290,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.1.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.2.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
