@@ -35,4 +35,10 @@ var round = EM.normalisePatch(JSON.parse(JSON.stringify(p)));
 H.ok("a patch survives a JSON round trip", round.tracks[0].expr === p.tracks[0].expr && round.bpm === p.bpm && round.grid[0].join() === p.grid[0].join());
 H.ok("the version is stamped", p.version === 1 && wild.version === 1);
 
+var filt = EM.normalisePatch({ tracks: [{ expr: "sin(x)", filter: "lowpass", cutoff: 400 }, { expr: "x", filter: "nope", cutoff: 999999 }] });
+H.ok("a filter survives a patch", filt.tracks[0].filter === "lowpass" && filt.tracks[0].cutoff === 400);
+H.ok("an unknown filter falls back to none", filt.tracks[1].filter === null);
+H.ok("a cutoff is clamped to 100..12000", filt.tracks[1].cutoff === 12000);
+H.ok("no filter is the default", EM.normalisePatch({ tracks: [{ expr: "x" }] }).tracks[0].filter === null);
+
 module.exports = H.done();

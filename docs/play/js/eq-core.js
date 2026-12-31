@@ -519,6 +519,8 @@
         gain: clamp(num(t.gain, 0.75), 0, 1),
         pan: clamp(num(t.pan, 0), -1, 1),
         harm: bool(t.harm, true),
+        filter: oneOf(t.filter, ["lowpass", "highpass", "bandpass"], null),
+        cutoff: clamp(num(t.cutoff, 1200), 100, 12000),
         sec: oneOf(t.sec, ["AB", "A", "B"], "AB"),
         auto: oneOf(t.auto, ["off", "level", "pan"], "off"),
         autoGain: cleanLane(t.autoGain, BARS, 0, 1, 1),

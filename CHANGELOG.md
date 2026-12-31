@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 — 2026-12-31
+
+A filter per track.
+
+- a Filter select on every track card (low pass, high pass, band pass, or off) and a cutoff
+  slider from 100 Hz to 12 kHz; both go to audio-kit's voice, which already takes a filter
+- the choice travels in the patch and through a shared link, clamped by normalisePatch
+- 4 more assertions, 174 in the suite
+
 ## 1.3.0 — 2026-12-31
 
 A link is the patch.

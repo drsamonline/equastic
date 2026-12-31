@@ -332,6 +332,9 @@
       addSel(T("sections"), [["AB", "A + B"], ["A", "A only"], ["B", "B only"]], tr.sec, function (v) {
         tr.sec = v; paintTracks(); paintSeq();
       });
+      addSel("Filter", [["", "off"], ["lowpass", "low pass"], ["highpass", "high pass"], ["bandpass", "band pass"]], tr.filter || "", function (v) {
+        tr.filter = v || null; paintTracks(); saveSoon();
+      });
       addSel(T("auto"), [["off", "off"], ["level", "level"], ["pan", "pan"]], tr.auto, function (v) {
         tr.auto = v;
         if (v === "level" && !tr.autoGain) tr.autoGain = new Array(BARS).fill(1);
@@ -354,14 +357,15 @@
         g2.appendChild(d);
       });
 
-      [["gain", "gain", 0, 1, 0.05], ["pan", "pan", -1, 1, 0.05]].forEach(function (spec) {
+      [["cutoff", "cutoff", 100, 12000, 50], ["gain", "gain", 0, 1, 0.05], ["pan", "pan", -1, 1, 0.05]].forEach(function (spec) {
         var key = spec[0];
         var d = document.createElement("div");
         d.className = "ctl";
-        d.innerHTML = "<label>" + T(spec[1]) + " <span class=\"val\">" + tr[key].toFixed(2) + "</span></label><input type=\"range\" min=\"" + spec[2] + "\" max=\"" + spec[3] + "\" step=\"" + spec[4] + "\" value=\"" + tr[key] + "\">";
+        d.innerHTML = "<label>" + T(spec[1]) + " <span class=\"val\">" + (key === "cutoff" ? Math.round(tr[key]) + " Hz" : tr[key].toFixed(2)) + "</span></label><input type=\"range\" min=\"" + spec[2] + "\" max=\"" + spec[3] + "\" step=\"" + spec[4] + "\" value=\"" + tr[key] + "\">";
         d.querySelector("input").addEventListener("input", function (e) {
           tr[key] = parseFloat(e.target.value);
-          d.querySelector(".val").textContent = tr[key].toFixed(2);
+          d.querySelector(".val").textContent = key === "cutoff" ? Math.round(tr[key]) + " Hz" : tr[key].toFixed(2);
+          saveSoon();
         });
         g2.appendChild(d);
       });
@@ -1107,7 +1111,8 @@
         return {
           name: tr.name, expr: tr.expr, map: tr.map, contour: tr.contour, from: tr.from, to: tr.to,
           steps: tr.steps, mode: tr.mode, voice: tr.voice, gain: tr.gain, pan: tr.pan,
-          harm: tr.harm, sec: tr.sec, auto: tr.auto, autoGain: tr.autoGain, autoPan: tr.autoPan,
+          harm: tr.harm, filter: tr.filter, cutoff: tr.cutoff,
+          sec: tr.sec, auto: tr.auto, autoGain: tr.autoGain, autoPan: tr.autoPan,
           mask: tr.mask, on: tr.on
         };
       })
@@ -1322,7 +1327,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.3.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.4.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
