@@ -2645,11 +2645,20 @@ df.fromCSV = function (text) {
 
   /* One note. The voice comes from the kit; this only wires the per-note gain
      and pan, and picks the timbre. */
+  var POOL = null;
+
   function note(tr, nt, t0, dur, gainMul, panAt, cutAt) {
     if (!nt || nt.freq == null || !isFinite(nt.freq) || nt.freq <= 0) return;
     var ctx = T.ctx;
     var t = Math.max(t0, ctx.currentTime + 0.005);
     var end = t + Math.max(0.06, Math.min(dur, 3));
+
+    /* A ceiling on polyphony, from audio-kit's voices pool: a dense arrangement
+       drops the note it cannot afford rather than piling oscillators up. */
+    if (!POOL) POOL = AK.voices({ limit: 256 });
+    POOL.expire(ctx.currentTime);
+    if (!POOL.request({ name: tr.name, priority: 5, time: t, duration: end - t }).ok) return;
+
     var amp = clamp(nt.amp * tr.gain * (gainMul == null ? 1 : gainMul), 0.0005, 1.4);
 
     var g = ctx.createGain();
@@ -2902,9 +2911,11 @@ df.fromCSV = function (text) {
     });
   }
 
+  function voiceStats() { return POOL ? POOL.stats() : null; }
+
   root.EquasticAudio = {
     ensure: ensure, setMaster: setMaster, start: start, stop: stop,
-    position: position, fireOnce: fireOnce, note: note, renderLoop: renderLoop, isPlaying: function () { return T.playing; }
+    position: position, fireOnce: fireOnce, note: note, renderLoop: renderLoop, voiceStats: voiceStats, isPlaying: function () { return T.playing; }
   };
 }(typeof self !== "undefined" ? self : this));
 
@@ -3861,6 +3872,7 @@ df.fromCSV = function (text) {
     ctx.fillText(
       tr.name + " · " + n + " steps · " +
       (tr.seq.timbre ? "fourier timbre" : (tr.seq.complexOut ? "complex → phase = pitch" : "value → pitch")) +
+      " · " + AK.music.name(state.root).replace(/-?\d+$/, "") + " " + EM.SCALES[state.scale].name +
       (chords ? " · " + chords.filter(Boolean).length + " chords" : " · harmony off"),
       10, h - 6
     );
@@ -4602,7 +4614,7 @@ df.fromCSV = function (text) {
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.14.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.15.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;

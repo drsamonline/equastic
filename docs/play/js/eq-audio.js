@@ -64,11 +64,20 @@
 
   /* One note. The voice comes from the kit; this only wires the per-note gain
      and pan, and picks the timbre. */
+  var POOL = null;
+
   function note(tr, nt, t0, dur, gainMul, panAt, cutAt) {
     if (!nt || nt.freq == null || !isFinite(nt.freq) || nt.freq <= 0) return;
     var ctx = T.ctx;
     var t = Math.max(t0, ctx.currentTime + 0.005);
     var end = t + Math.max(0.06, Math.min(dur, 3));
+
+    /* A ceiling on polyphony, from audio-kit's voices pool: a dense arrangement
+       drops the note it cannot afford rather than piling oscillators up. */
+    if (!POOL) POOL = AK.voices({ limit: 256 });
+    POOL.expire(ctx.currentTime);
+    if (!POOL.request({ name: tr.name, priority: 5, time: t, duration: end - t }).ok) return;
+
     var amp = clamp(nt.amp * tr.gain * (gainMul == null ? 1 : gainMul), 0.0005, 1.4);
 
     var g = ctx.createGain();
@@ -321,8 +330,10 @@
     });
   }
 
+  function voiceStats() { return POOL ? POOL.stats() : null; }
+
   root.EquasticAudio = {
     ensure: ensure, setMaster: setMaster, start: start, stop: stop,
-    position: position, fireOnce: fireOnce, note: note, renderLoop: renderLoop, isPlaying: function () { return T.playing; }
+    position: position, fireOnce: fireOnce, note: note, renderLoop: renderLoop, voiceStats: voiceStats, isPlaying: function () { return T.playing; }
   };
 }(typeof self !== "undefined" ? self : this));

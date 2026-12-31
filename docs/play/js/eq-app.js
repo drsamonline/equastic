@@ -664,6 +664,7 @@
     ctx.fillText(
       tr.name + " · " + n + " steps · " +
       (tr.seq.timbre ? "fourier timbre" : (tr.seq.complexOut ? "complex → phase = pitch" : "value → pitch")) +
+      " · " + AK.music.name(state.root).replace(/-?\d+$/, "") + " " + EM.SCALES[state.scale].name +
       (chords ? " · " + chords.filter(Boolean).length + " chords" : " · harmony off"),
       10, h - 6
     );
@@ -1405,7 +1406,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.14.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.15.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;

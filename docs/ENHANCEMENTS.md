@@ -14,13 +14,13 @@ Backlog, newest first. Phase tags match ROADMAP.md.
 
 - [x] Chord per span from the mean and the sign changes (P2)
 - [ ] Mode chosen from the equation's symmetry: even → symmetric, odd → mirrored (P2)
-- [ ] A key signature shown on the roll (P2)
+- [x] The key shown on the roll legend (1.15.0)
 
 ## Sequencer
 
-- [ ] Sections A/B and scenes (P3)
+- [x] Sections A/B and scenes (0.6.0)
 - [ ] Per-cell probability, as musicgen's random table does (P3)
-- [ ] Automation lanes for gain and pan (P3)
+- [x] Automation lanes for gain and pan (0.7.0), and a cutoff lane (1.8.0)
 - [x] Undo/redo over every edit (done in 1.6.0)
 
 ## Sound
@@ -28,22 +28,22 @@ Backlog, newest first. Phase tags match ROADMAP.md.
 - [x] A filter per track, through `AudioKit.synth.voice({filter, cutoff})` (done in 1.4.0), and a cutoff lane that moves it bar by bar (1.8.0)
 - [x] `AudioKit.texture` beds under the loop: rain, wind, fire, vinyl, ocean, stream, hum (done in 1.5.0)
 - [x] `AudioKit.time.humane` for a humanised, seeded jitter (done in 1.7.0)
-- [ ] `AudioKit.voices` to cap polyphony when several tracks are dense (P3)
+- [x] `AudioKit.voices` caps polyphony at 256 voices; 259 played, 0 refused in a full arrangement (1.15.0)
 
 ## Output
 
-- [ ] WAV render via `OfflineAudioContext` (P4)
-- [ ] MIDI file, one track per Equastic track (P4)
-- [ ] Stems (P4)
-- [ ] Patch file save and load (P4)
+- [x] WAV render via `OfflineAudioContext` (0.9.0)
+- [x] MIDI file, one track per Equastic track (0.9.0)
+- [x] Stems (0.10.0)
+- [x] Patch file save and load (0.10.0)
 - [x] A link that carries the patch in the URL fragment (done in 1.3.0)
 
 ## Shell and learning
 
-- [ ] EN/HI/GU strings with parity checked in CI (P5)
-- [ ] Offline service worker (P5)
+- [x] EN/HI/GU strings with parity checked in CI (0.13.0)
+- [x] Offline service worker (0.13.0)
 - [x] Staff notation and a printable worksheet (done: the staff view and the Print sheet; the sheet now names the bed, the humanise amount, the filter and the section)
-- [ ] An srs-kit deck: hear the equation, name the function (P6)
+- [x] An srs-kit deck: hear the equation, name the function (0.12.0)
 
 ## Known gaps
 

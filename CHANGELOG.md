@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.15.0 — 2026-12-31
+
+A polyphony ceiling, the key on the roll, and the list tidied.
+
+- `AudioKit.voices({ limit: 256 })` now gates every note: a dense arrangement drops what it
+  cannot afford instead of piling oscillators up. Measured on a full five-track arrangement:
+  259 played, 0 refused, 186 active at the peak
+- the roll legend names the key (root and scale) beside the steps and the chords
+- docs/ENHANCEMENTS.md: eleven items ticked with the version they shipped in; four are open
+
 ## 1.14.0 — 2026-12-31
 
 The landing page says where the code lives.
