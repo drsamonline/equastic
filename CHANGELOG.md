@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.22.0 — 2026-12-31
+
+A download band on the landing page.
+
+- `docs/index.html`: a "Take it with you" section with the three builds — the portable EXE, the
+  APK and the one-file HTML — and a Download link in the nav
+- the two binaries link to `releases/latest/download/...`, so they always point at the newest build
+- no overflow at 390 px; gate-kit's five checks still pass
+
 ## 0.21.0 — 2026-12-31
 
 The EXE and the APK are built and published.
