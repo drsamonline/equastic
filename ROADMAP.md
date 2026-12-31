@@ -1,5 +1,7 @@
 # Roadmap
 
+**All phases are done as of 1.0.0 (2026-12-31).** What is left is in [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md).
+
 Phases run in order; each ends with a check that can fail.
 
 | Phase | What it adds | State |

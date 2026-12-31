@@ -13,6 +13,7 @@ name: Build apps
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
     paths-ignore:
       - "/*.md"
       - "/LICENSE"
@@ -138,7 +139,7 @@ jobs:
   release:
     name: Release app-latest
     needs: [ exe, apk ]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -149,6 +150,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: app-latest
+          VERSION_TAG: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && github.ref_name || '' }}
         run: |
           set -euo pipefail
           # Never delete the release first: create it only when missing, then
@@ -164,4 +166,14 @@ jobs:
           done
           if [ ${#files[@]} -eq 0 ]; then echo "::error::no artifacts at all to publish"; exit 1; fi
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "${files[@]}"
+          # A versioned release must carry the same binaries, or every
+          # releases/latest/download/... link breaks the moment a version is
+          # published and takes the latest slot.
+          if [ -n "${VERSION_TAG:-}" ]; then
+            gh release view "${VERSION_TAG}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+              || gh release create "${VERSION_TAG}" --repo "$GITHUB_REPOSITORY" \
+                   --title "Equastic ${VERSION_TAG#v}" --generate-notes
+            gh release upload "${VERSION_TAG}" --repo "$GITHUB_REPOSITORY" --clobber "${files[@]}"
+            echo "assets also attached to ${VERSION_TAG}"
+          fi
           echo "### Released equastic from ${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.0 — 2026-12-31
+
+First versioned release. Everything on the roadmap is done.
+
+- the equation engine: complex parser, five contours, value to pitch, series to Fourier timbre
+- four tracks, loop / track / one-shot, sections A and B, scenes, a click-to-mute pattern editor,
+  level and pan automation, chords and bass from the same value stream
+- sound from audio-kit (voice, ADSR, soft clip, watchdog scheduler), the Fourier wave, the
+  lookahead transport, offline WAV render, MIDI, stems
+- patches that save and load, storage that survives a reload, EN/HI/GU, offline service worker,
+  a collapsible maths keyboard, a beginner mode, syntax highlighting, a light theme
+- a staff view, a printable sheet, an ear-training deck scheduled by srs-kit
+- one-file build, gate-kit in CI, a portable EXE and an APK on every push
+- 159 assertions across 8 suites; the workflow attaches the same binaries to a version tag
+
 ## 0.22.0 — 2026-12-31
 
 A download band on the landing page.
