@@ -1287,10 +1287,42 @@
     }
   });
 
+  /* ----------------------------------------------------------- link */
+
+  /* A link is the patch: the same JSON, base64url in the fragment. */
+  function shareLink() {
+    var hash = "p=" + EM.encodePatch(snapshot());
+    location.hash = hash;
+    var url = location.href;
+    var btn = document.getElementById("linkBtn");
+    function done() {
+      if (!btn) return;
+      btn.textContent = "Copied";
+      setTimeout(function () { btn.textContent = "Copy link"; }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, done);
+    } else {
+      done();
+    }
+    return url;
+  }
+
+  function patchFromHash() {
+    var h = location.hash || "";
+    if (h.indexOf("#p=") !== 0) return false;
+    try {
+      applyPatch(EM.decodePatch(h.slice(3)));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.2.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.3.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
@@ -1354,6 +1386,7 @@
     setTheme(themeName === "dark" ? "light" : "dark");
   });
   document.getElementById("printBtn").addEventListener("click", printSheet);
+  document.getElementById("linkBtn").addEventListener("click", shareLink);
   document.getElementById("saveBtn").addEventListener("click", savePatch);
   document.getElementById("loadBtn").addEventListener("click", function () {
     document.getElementById("patchFile").click();
@@ -1372,6 +1405,7 @@
   buildLangSel();
   applyStatic();
   restore();
+  patchFromHash();
   setTheme(STORE ? (STORE.get("theme") || "dark") : "dark");
   paintMods();
   paintLibrary();

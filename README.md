@@ -30,7 +30,7 @@ to a scale, and a sequencer places it.</p>
   <img alt="version" src="https://img.shields.io/badge/version-0.3.0-176b55">
   <img alt="no dependencies at runtime" src="https://img.shields.io/badge/runtime%20deps-0-176b55">
   <img alt="no network calls" src="https://img.shields.io/badge/network%20calls-0-176b55">
-  <img alt="tests" src="https://img.shields.io/badge/tests-163%20passing-176b55">
+  <img alt="tests" src="https://img.shields.io/badge/tests-170%20passing-176b55">
   <img alt="audio" src="https://img.shields.io/badge/audio-WebAudio%2C%20no%20samples-176b55">
   <img alt="licence" src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-176b55">
 </p>
@@ -53,6 +53,7 @@ Type an expression the way it is written on paper — `tan(x)`, `e^(i*pi*x)`, `-
 | **Read it in three languages** | English, Hindi and Gujarati from one string table, with a parity test; a service worker keeps the app working offline. |
 | **Learn it** | Ear training plays a preset and offers four names; srs-kit schedules the cards. |
 | **Read it** | A staff under the roll, laid out by audio-kit's notation module, and a Print sheet button that turns the arrangement into a page. |
+| **Share it** | Copy link puts the whole arrangement in the URL fragment; the link is the patch. |
 | **Keep it** | Save patch writes the whole arrangement to one JSON file; Load patch reads it back. Stems renders one WAV per track into a zip. |
 | **Take it away** | Export WAV (rendered offline through `OfflineAudioContext`) and MIDI (one track per part, chords and bass included), both handed to export-kit's `Export.blob`. |
 | **Start easy** | A collapsible maths keyboard inserts π, √, sin( and the rest at the caret; Beginner mode opens a four-step tour and plain-language hints. |
@@ -124,7 +125,7 @@ node tools/build.mjs        # writes dist/equastic.html
 node test-node.js
 ```
 
-The suite prints 163 passed across 8 suites: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
+The suite prints 170 passed across 9 suites: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
 coefficients, poles, hydrogen levels), and a cross-check that the twelve scales here are the twelve
 scales in audio-kit, semitone for semitone.
 

@@ -36,7 +36,7 @@ Backlog, newest first. Phase tags match ROADMAP.md.
 - [ ] MIDI file, one track per Equastic track (P4)
 - [ ] Stems (P4)
 - [ ] Patch file save and load (P4)
-- [ ] A link that carries the patch in the URL fragment (P4)
+- [x] A link that carries the patch in the URL fragment (done in 1.3.0)
 
 ## Shell and learning
 

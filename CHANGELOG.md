@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0 — 2026-12-31
+
+A link is the patch.
+
+- Copy link puts the whole arrangement in the URL fragment as base64url JSON; opening the link
+  loads it, after the saved copy and over it
+- `EquasticCore.encodePatch()` and `decodePatch()`, pure, with unicode round-trip and the two
+  failure cases tested
+- 7 more assertions, 170 in the suite
+
 ## 1.2.0 — 2026-12-31
 
 A playhead inside the piano roll.

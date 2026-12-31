@@ -436,6 +436,29 @@
     return true;
   }
 
+  /* -------------------------------------------------------- patch link */
+
+  /* A patch in a URL fragment: JSON, UTF-8, base64url. Pure, so a link can be
+     built and read back in a test without a browser. */
+  function toBase64Url(str) {
+    var bytes = unescape(encodeURIComponent(str));
+    return btoa(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function fromBase64Url(s) {
+    s = String(s).replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    return decodeURIComponent(escape(atob(s)));
+  }
+
+  function encodePatch(patch) {
+    return toBase64Url(JSON.stringify(patch));
+  }
+
+  function decodePatch(text) {
+    return JSON.parse(fromBase64Url(text));
+  }
+
   /* --------------------------------------------------------- shortcuts */
 
   /* The keyboard, as a pure function of the key: the app decides what to do
@@ -560,6 +583,7 @@
   return {
     CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
     applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
-    buildSeq: buildSeq, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction, clamp: clamp
+    buildSeq: buildSeq, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction,
+    encodePatch: encodePatch, decodePatch: decodePatch, clamp: clamp
   };
 }));
