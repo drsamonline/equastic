@@ -42,7 +42,7 @@ Backlog, newest first. Phase tags match ROADMAP.md.
 
 - [ ] EN/HI/GU strings with parity checked in CI (P5)
 - [ ] Offline service worker (P5)
-- [ ] Staff notation and a printable worksheet (P6)
+- [x] Staff notation and a printable worksheet (done: the staff view and the Print sheet; the sheet now names the bed, the humanise amount, the filter and the section)
 - [ ] An srs-kit deck: hear the equation, name the function (P6)
 
 ## Known gaps

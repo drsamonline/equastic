@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.13.0 — 2026-12-31
+
+The print sheet says more.
+
+- the sheet's header now carries the bed and the humanise amount when they are set
+- each track line adds the dual voice, the filter and its cutoff, the section and whether the
+  track is on
+- no new assertions; 202 in the suite (checked in the browser: the sheet printed
+  "bed: rain · humanise 50%")
+
 ## 1.12.0 — 2026-12-31
 
 A fifth track.

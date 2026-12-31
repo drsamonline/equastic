@@ -1033,11 +1033,17 @@
     if (!host) return;
     var html = "<h1>Equastic sheet</h1>";
     html += "<p class='meta'>" + state.bpm + " bpm · root " + AK.music.name(state.root) +
-            " · " + EM.SCALES[state.scale].name + " · " + state.octaves + " octaves · " + BARS + " bars</p>";
+            " · " + EM.SCALES[state.scale].name + " · " + state.octaves + " octaves · " + BARS + " bars" +
+            (state.bed ? " · bed: " + state.bed : "") +
+            (state.humanise ? " · humanise " + Math.round(state.humanise * 100) + "%" : "") + "</p>";
     state.tracks.forEach(function (tr) {
       html += "<div class='shtrack'><h2>" + escHtml(tr.name) + " — <code>" + escHtml(tr.expr) + "</code></h2>";
       html += "<p class='meta'>" + tr.mode + " · " + (tr.seq ? tr.seq.notes.length : 0) + " steps · " +
               (tr.map === "timbre" ? "Fourier timbre" : tr.contour + " contour") +
+              (tr.dual ? " · dual voice" : "") +
+              (tr.filter ? " · " + tr.filter + " " + Math.round(tr.cutoff) + " Hz" : "") +
+              (tr.sec !== "AB" ? " · section " + tr.sec : "") +
+              (tr.on ? "" : " · off") +
               (tr.harm ? " · chords: " + (chordNames(tr).join(" ") || "none") : "") + "</p></div>";
     });
     host.innerHTML = html;
@@ -1399,7 +1405,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.12.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.13.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
