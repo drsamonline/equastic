@@ -96,6 +96,17 @@ A pole — `1/x` at zero — is a rest.
 
 Twenty-one presets ship in the app, across maths, physics, chemistry and quantum.
 
+## Download
+
+| | |
+|---|---|
+| Windows | [`equastic-portable.exe`](https://github.com/drsamonline/equastic/releases/latest/download/equastic-portable.exe) — one file, no install, opens in the browser |
+| Android | [`equastic.apk`](https://github.com/drsamonline/equastic/releases/latest/download/equastic.apk) — a WebView wrapper of the same app |
+| One HTML file | [`dist/equastic.html`](dist/equastic.html) — 172 KB, opens anywhere |
+
+The EXE and APK come from `.github/workflows/build-apps.yml`, which inlines app-builder's steps;
+the rolling `app-latest` release is a pre-release, so a tagged version keeps the "latest" slot.
+
 ## Run it
 
 Open `docs/play/index.html`. Nothing to install; the scripts load from the folder.

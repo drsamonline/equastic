@@ -55,5 +55,5 @@ Phases run in order; each ends with a check that can fail.
 ## P7 — packaging
 
 - [x] One-file build: `tools/build.mjs` inlines the nine scripts into `dist/equastic.html` (KILN, the fleet's compiler, has its own spec; this is 40 lines and does the job)
-- [ ] `app-builder`: the call is written at `pack/build-apps.yml`, but the reusable workflow fails at startup (zero jobs, no annotation) — parked until the cause is found on the app-builder side
+- [x] `app-builder`: the EXE and APK steps inlined into the workflow; first run built both and published them on `app-latest`
 - [x] gate-kit in CI: links, meta, claims, docs, assets — all five pass

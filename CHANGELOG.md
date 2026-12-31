@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.21.0 — 2026-12-31
+
+The EXE and the APK are built and published.
+
+- `.github/workflows/build-apps.yml` now carries the build itself: app-builder's steps inlined,
+  same pinned actions, same release logic. The reusable call is gone
+- first run: Portable EXE (Windows) green, Android APK green, release green
+- `app-latest` (marked pre-release, so it never takes the "latest version" slot) holds
+  `equastic-portable.exe` (6.4 MB) and `equastic.apk` (751 KB)
+- `pack/build-apps.yml`, the parked caller, is deleted
+
 ## 0.20.0 — 2026-12-31
 
 The app-builder call is parked, not shipped.
