@@ -91,7 +91,9 @@
     g.gain.value = amp;
     if (ctx.createStereoPanner) {
       var p = ctx.createStereoPanner();
-      p.pan.value = clamp(panAt == null ? tr.pan : panAt, -1, 1);
+      /* the note's own pan comes from the imaginary part, when the mapping asked */
+      var base = panAt == null ? tr.pan : panAt;
+      p.pan.value = clamp(base + (nt.pan == null ? 0 : nt.pan), -1, 1);
       g.connect(p);
       p.connect(T.master);
     } else {

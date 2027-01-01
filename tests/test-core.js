@@ -94,4 +94,13 @@ H.ok("different bars flip the coin", (function () {
   return a.join() !== b.join();
 })());
 
+/* The imaginary part as stereo position. */
+var panSeq = EM.buildSeq({ expr: "e^(i*pi*x)", contour: "real", from: 0, to: 2, steps: 8, map: "pitch" },
+  { baseHz: 220, scale: "majorPentatonic", octaves: 2, clamp: 4, imagPan: true });
+H.ok("every note carries a pan", panSeq.notes.every(function (n) { return typeof n.pan === "number"; }));
+H.ok("the pan stays in -1..1", panSeq.notes.every(function (n) { return n.pan >= -1 && n.pan <= 1; }));
+H.ok("it swings both ways", panSeq.notes.some(function (n) { return n.pan > 0.5; }) &&
+  panSeq.notes.some(function (n) { return n.pan < -0.5; }));
+H.ok("no pan when the mapping is off", realSeq.notes.every(function (n) { return n.pan === undefined; }));
+
 module.exports = H.done();

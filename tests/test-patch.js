@@ -62,4 +62,7 @@ H.ok("probability survives a patch and is clamped", EM.normalisePatch({ tracks: 
   EM.normalisePatch({ tracks: [{ expr: "x", prob: 9 }] }).tracks[0].prob === 1 &&
   EM.normalisePatch({ tracks: [{ expr: "x" }] }).tracks[0].prob === 1);
 
+H.ok("the imaginary-to-pan switch survives a patch", EM.normalisePatch({ tracks: [{ expr: "x", imagPan: true }] }).tracks[0].imagPan === true &&
+  EM.normalisePatch({ tracks: [{ expr: "x" }] }).tracks[0].imagPan === false);
+
 module.exports = H.done();

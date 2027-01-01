@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.18.0 — 2027-01-01
+
+The imaginary part can be the stereo position.
+
+- an Imaginary select on every track: loudness (the default) or stereo pan. With pan, a complex
+  result puts its imaginary part on the stereo image — `e^(i*pi*x)` over 0..2 swings
+  0, +0.8, +1, +0.45, −0.45, −1, −0.8, 0
+- the pan is added to the track's own pan and its automation lane
+- the switch travels in the patch and through a link
+- 5 more assertions, 218 in the suite
+
 ## 1.17.0 — 2027-01-01
 
 The steepest-descent contour.

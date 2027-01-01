@@ -41,7 +41,7 @@
       to: p.to === undefined ? 6.2832 : p.to, steps: p.steps || 32, loops: 1,
       voice: p.voice || "sine", gain: 0.75, pan: 0, mode: p.mode || "loop",
       filter: null, cutoff: 1200,
-      harm: true, harmony: null, dual: false, seq2: null, sec: "AB", mask: null, play: null, prob: 1,
+      harm: true, harmony: null, dual: false, imagPan: false, seq2: null, sec: "AB", mask: null, play: null, prob: 1,
       auto: "off", autoGain: null, autoPan: null, autoCut: null,
       on: true, seq: null, err: "", seqId: 0, wave: null, waveId: -1
     };
@@ -318,6 +318,9 @@
       });
       addSel(T("mode"), [["loop", "loop · 1 bar"], ["track", "track · 8 bars"], ["oneshot", "one shot"]], tr.mode, function (v) {
         tr.mode = v; paintTracks(); paintSeq();
+      });
+      addSel("Imaginary", [["off", "loudness"], ["pan", "stereo pan"]], tr.imagPan ? "pan" : "off", function (v) {
+        tr.imagPan = v === "pan"; recompute(ti); paintTracks(); drawRoll(); saveSoon();
       });
       addSel("Dual", [["off", "off"], ["on", "other axis"]], tr.dual ? "on" : "off", function (v) {
         tr.dual = v === "on"; recompute(ti); paintTracks(); drawRoll(); saveSoon();
@@ -1141,7 +1144,7 @@
         return {
           name: tr.name, expr: tr.expr, map: tr.map, contour: tr.contour, from: tr.from, to: tr.to,
           steps: tr.steps, mode: tr.mode, voice: tr.voice, gain: tr.gain, pan: tr.pan,
-          harm: tr.harm, dual: tr.dual, prob: tr.prob, filter: tr.filter, cutoff: tr.cutoff,
+          harm: tr.harm, dual: tr.dual, imagPan: tr.imagPan, prob: tr.prob, filter: tr.filter, cutoff: tr.cutoff,
           sec: tr.sec, auto: tr.auto, autoGain: tr.autoGain, autoPan: tr.autoPan, autoCut: tr.autoCut,
           mask: tr.mask, on: tr.on
         };
@@ -1408,7 +1411,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.17.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.18.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;

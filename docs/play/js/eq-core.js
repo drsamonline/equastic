@@ -395,6 +395,13 @@
     }
     if (absMax === 0) absMax = 1;
 
+    // the imaginary part, for the stereo mapping
+    var imMax = 0;
+    if (g.imagPan && complexOut) {
+      for (k = 0; k < raw.length; k++) if (isFinite(raw[k].im) && Math.abs(raw[k].im) > imMax) imMax = Math.abs(raw[k].im);
+      if (imMax === 0) imMax = 1;
+    }
+
     // pass 2: map to the scale
     var notes = [];
     for (k = 0; k < raw.length; k++) {
@@ -409,7 +416,9 @@
       }
       var deg = quantise(u, g.scale, g.octaves);
       var freq = Math.min(8000, g.baseHz * Math.pow(2, deg / 12));
-      notes.push({ freq: freq, amp: amp, deg: deg, u: u });
+      var nt = { freq: freq, amp: amp, deg: deg, u: u };
+      if (g.imagPan && complexOut) nt.pan = clamp(raw[k].im / imMax, -1, 1);
+      notes.push(nt);
     }
     return { notes: notes, partials: null, timbre: false, complexOut: complexOut, vals: notes.map(function (n) { return n.u; }) };
   }
@@ -577,6 +586,7 @@
         pan: clamp(num(t.pan, 0), -1, 1),
         harm: bool(t.harm, true),
         dual: bool(t.dual, false),
+        imagPan: bool(t.imagPan, false),
         prob: clamp(num(t.prob, 1), 0, 1),
         filter: oneOf(t.filter, ["lowpass", "highpass", "bandpass"], null),
         cutoff: clamp(num(t.cutoff, 1200), 100, 12000),
