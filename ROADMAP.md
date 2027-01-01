@@ -31,7 +31,7 @@ Phases run in order; each ends with a check that can fail.
 ## P4 — output
 
 - [x] Offline render to WAV (`OfflineAudioContext`), then `Export.blob`
-- [ ] MIDI file from the note list, one track per Equastic track
+- [x] MIDI file from the note list, one track per Equastic track (0.9.0)
 - [x] Stems, one file per track, zipped
 - [x] Patch save and load: one JSON file, cleaned by `normalisePatch` before it is trusted
 
