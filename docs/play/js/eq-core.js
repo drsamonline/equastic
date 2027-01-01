@@ -317,6 +317,25 @@
     return pts;
   }
 
+  /* Steepest descent on the function itself: z -> z - eta * conj(f'(z)),
+     the slope walked downhill. Unlike Newton this finds minima, not roots. */
+  function gradientPoints(ast, z0, steps, eta) {
+    var pts = [], z = z0, h = 1e-6, k;
+    var dh = CX(2 * h, 0);
+    eta = eta == null ? 0.1 : eta;
+    for (k = 0; k < steps; k++) {
+      pts.push(z);
+      if (!isFinite(z.re) || !isFinite(z.im)) { z = CX(NaN, NaN); continue; }
+      var env = function (zz) { return { x: zz, n: CX(k + 1, 0), t: CX(k + 1, 0) }; };
+      var f1 = evalNode(ast, env(cAdd(z, CX(h, 0))));
+      var f2 = evalNode(ast, env(cSub(z, CX(h, 0))));
+      var d = cDiv(cSub(f1, f2), dh);
+      if (!isFinite(d.re) || !isFinite(d.im)) { z = CX(NaN, NaN); continue; }
+      z = CX(z.re - eta * d.re, z.im + eta * d.im);
+    }
+    return pts;
+  }
+
   /* ------------------------------------------------------- the mapping */
 
   /* Build the note sequence for one track.
@@ -345,7 +364,9 @@
 
     var pts = tr.contour === "newton"
       ? newtonPoints(ast, CX(tr.from, tr.to), Math.max(2, tr.steps | 0))
-      : contourPoints(tr.contour, tr.from, tr.to, tr.steps, tr.loops || 1);
+      : tr.contour === "grad"
+        ? gradientPoints(ast, CX(tr.from, tr.to), Math.max(2, tr.steps | 0), 0.1)
+        : contourPoints(tr.contour, tr.from, tr.to, tr.steps, tr.loops || 1);
     var lim = Math.max(0.01, g.clamp);
     var raw = [], k;
     for (k = 0; k < pts.length; k++) {
@@ -546,7 +567,7 @@
         name: str(t.name, "Track " + (i + 1)),
         expr: str(t.expr, "sin(x)"),
         map: oneOf(t.map, ["pitch", "timbre"], "pitch"),
-        contour: oneOf(t.contour, ["real", "imag", "circle", "spiral", "int", "newton"], "real"),
+        contour: oneOf(t.contour, ["real", "imag", "circle", "spiral", "int", "newton", "grad"], "real"),
         from: num(t.from, 0),
         to: num(t.to, 6.2832),
         steps: clamp(Math.round(num(t.steps, 32)), 2, 64),
@@ -626,7 +647,7 @@
   return {
     CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
     applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
-    buildSeq: buildSeq, newtonPoints: newtonPoints, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction, keepStep: keepStep, TRACKS: TRACKS,
+    buildSeq: buildSeq, newtonPoints: newtonPoints, gradientPoints: gradientPoints, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction, keepStep: keepStep, TRACKS: TRACKS,
     encodePatch: encodePatch, decodePatch: decodePatch, clamp: clamp
   };
 }));

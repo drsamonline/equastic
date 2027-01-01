@@ -4,7 +4,7 @@ Backlog, newest first. Phase tags match ROADMAP.md.
 
 ## Mapping
 
-- [ ] A contour that follows the function's own derivative (steepest descent) (P2)
+- [x] A contour that follows the function's own derivative (steepest descent) (1.17.0)
 - [x] Two contours at once: the other axis as a second voice, ghosted on the roll (done in 1.11.0)
 - [x] A "solve" contour: Newton's method from a starting point, each iteration a note (done in 1.10.0)
 - [ ] Map the imaginary part to stereo position rather than loudness (P2)

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.17.0 — 2027-01-01
+
+The steepest-descent contour.
+
+- a seventh contour, `grad`: z -> z - 0.1 * conj(f'(z)). Where Newton finds roots, this walks
+  downhill and finds minima — `x^2` from 3 goes 3, 2.4, 1.92, 1.54, ... to 0
+- two presets: `x^2` from 3 and `sin(x)` from 1.2, which settles at the trough of the wave
+- `EquasticCore.gradientPoints()`; 6 more assertions, 213 in the suite
+
 ## 1.16.0 — 2027-01-01
 
 Per-step probability.

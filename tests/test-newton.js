@@ -23,4 +23,16 @@ var degs = seq.notes.map(function (n) { return n.deg; });
 H.ok("the tune descends to the root", degs[0] > degs[1] && degs[1] > degs[2] && degs[2] >= degs[9], degs.join(" "));
 H.ok("it settles on the bottom note", degs[9] === 0, degs[9]);
 
+/* Steepest descent: the slope walked downhill, which finds minima, not roots. */
+var gz = EM.gradientPoints(EM.parse("x^2"), EM.CX(3, 0), 8);
+H.ok("one point per step", gz.length === 8);
+H.ok("it starts where it was told", Math.abs(gz[0].re - 3) < 1e-12);
+H.ok("it walks toward the minimum at 0", Math.abs(gz[7].re) < Math.abs(gz[0].re) && Math.abs(gz[7].re) < 0.7, gz[7].re);
+H.ok("every step is smaller than the one before", gz.every(function (p, i) { return i === 0 || Math.abs(p.re) < Math.abs(gz[i - 1].re); }));
+H.ok("a flat function does not move", Math.abs(EM.gradientPoints(EM.parse("5"), EM.CX(2, 0), 3)[2].re - 2) < 1e-9);
+
+var gseq = EM.buildSeq({ expr: "sin(x)", contour: "grad", from: 1.2, to: 0, steps: 10, map: "pitch" },
+  { baseHz: 220, scale: "majorPentatonic", octaves: 2, clamp: 4 });
+H.ok("the descent contour builds a descending tune", gseq.notes[0].deg >= gseq.notes[9].deg, gseq.notes.map(function (n) { return n.deg; }).join(" "));
+
 module.exports = H.done();

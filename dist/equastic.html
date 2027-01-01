@@ -2275,6 +2275,25 @@ df.fromCSV = function (text) {
     return pts;
   }
 
+  /* Steepest descent on the function itself: z -> z - eta * conj(f'(z)),
+     the slope walked downhill. Unlike Newton this finds minima, not roots. */
+  function gradientPoints(ast, z0, steps, eta) {
+    var pts = [], z = z0, h = 1e-6, k;
+    var dh = CX(2 * h, 0);
+    eta = eta == null ? 0.1 : eta;
+    for (k = 0; k < steps; k++) {
+      pts.push(z);
+      if (!isFinite(z.re) || !isFinite(z.im)) { z = CX(NaN, NaN); continue; }
+      var env = function (zz) { return { x: zz, n: CX(k + 1, 0), t: CX(k + 1, 0) }; };
+      var f1 = evalNode(ast, env(cAdd(z, CX(h, 0))));
+      var f2 = evalNode(ast, env(cSub(z, CX(h, 0))));
+      var d = cDiv(cSub(f1, f2), dh);
+      if (!isFinite(d.re) || !isFinite(d.im)) { z = CX(NaN, NaN); continue; }
+      z = CX(z.re - eta * d.re, z.im + eta * d.im);
+    }
+    return pts;
+  }
+
   /* ------------------------------------------------------- the mapping */
 
   /* Build the note sequence for one track.
@@ -2303,7 +2322,9 @@ df.fromCSV = function (text) {
 
     var pts = tr.contour === "newton"
       ? newtonPoints(ast, CX(tr.from, tr.to), Math.max(2, tr.steps | 0))
-      : contourPoints(tr.contour, tr.from, tr.to, tr.steps, tr.loops || 1);
+      : tr.contour === "grad"
+        ? gradientPoints(ast, CX(tr.from, tr.to), Math.max(2, tr.steps | 0), 0.1)
+        : contourPoints(tr.contour, tr.from, tr.to, tr.steps, tr.loops || 1);
     var lim = Math.max(0.01, g.clamp);
     var raw = [], k;
     for (k = 0; k < pts.length; k++) {
@@ -2504,7 +2525,7 @@ df.fromCSV = function (text) {
         name: str(t.name, "Track " + (i + 1)),
         expr: str(t.expr, "sin(x)"),
         map: oneOf(t.map, ["pitch", "timbre"], "pitch"),
-        contour: oneOf(t.contour, ["real", "imag", "circle", "spiral", "int", "newton"], "real"),
+        contour: oneOf(t.contour, ["real", "imag", "circle", "spiral", "int", "newton", "grad"], "real"),
         from: num(t.from, 0),
         to: num(t.to, 6.2832),
         steps: clamp(Math.round(num(t.steps, 32)), 2, 64),
@@ -2584,7 +2605,7 @@ df.fromCSV = function (text) {
   return {
     CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
     applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
-    buildSeq: buildSeq, newtonPoints: newtonPoints, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction, keepStep: keepStep, TRACKS: TRACKS,
+    buildSeq: buildSeq, newtonPoints: newtonPoints, gradientPoints: gradientPoints, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction, keepStep: keepStep, TRACKS: TRACKS,
     encodePatch: encodePatch, decodePatch: decodePatch, clamp: clamp
   };
 }));
@@ -3224,6 +3245,8 @@ df.fromCSV = function (text) {
     { cat: "Math", name: "Geometric series", expr: "1 + x + x^2 + x^3", contour: "real", from: -1, to: 1, steps: 32, mode: "loop", voice: "sine" },
     { cat: "Math", name: "Newton · x^3 - 1 (start 2)", expr: "x^3 - 1", contour: "newton", from: 2, to: 0, steps: 12, mode: "loop", voice: "triangle" },
     { cat: "Math", name: "Newton · x^2 + 1 (complex start)", expr: "x^2 + 1", contour: "newton", from: 0.4, to: 1.3, steps: 12, mode: "loop", voice: "triangle" },
+    { cat: "Math", name: "Descent · x^2 (start 3)", expr: "x^2", contour: "grad", from: 3, to: 0, steps: 12, mode: "loop", voice: "sine" },
+    { cat: "Math", name: "Descent · sin(x) (start 1.2)", expr: "sin(x)", contour: "grad", from: 1.2, to: 0, steps: 12, mode: "loop", voice: "sine" },
   ];
 }));
 
@@ -3542,7 +3565,7 @@ df.fromCSV = function (text) {
       addSel(T("map"), [["pitch", "pitch"], ["timbre", "timbre"]], tr.map, function (v) {
         tr.map = v; recompute(ti); paintTracks(); paintSeq(); drawRoll();
       });
-      addSel(T("contour"), [["real", "real axis"], ["imag", "imaginary axis"], ["circle", "circle"], ["spiral", "spiral"], ["int", "integers n"], ["newton", "newton solve"]], tr.contour, function (v) {
+      addSel(T("contour"), [["real", "real axis"], ["imag", "imaginary axis"], ["circle", "circle"], ["spiral", "spiral"], ["int", "integers n"], ["newton", "newton solve"], ["grad", "steepest descent"]], tr.contour, function (v) {
         tr.contour = v; recompute(ti); paintTracks(); paintSeq(); drawRoll();
       });
       addSel(T("voice"), [["sine", "sine"], ["saw", "saw"], ["square", "square"], ["triangle", "triangle"], ["fm", "fm"], ["pluck", "pluck"], ["timbre", "fourier wave"]], tr.voice, function (v) {
@@ -4640,7 +4663,7 @@ df.fromCSV = function (text) {
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.16.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.17.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
