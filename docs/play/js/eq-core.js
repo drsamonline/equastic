@@ -336,6 +336,38 @@
     return pts;
   }
 
+  /* --------------------------------------------------------- symmetry */
+
+  /* Even, odd or neither, decided from the function itself: f(-x) = f(x) is
+     symmetric, f(-x) = -f(x) is a mirror about the middle. */
+  function symmetry(ast) {
+    var xs = [0.7, 1.3, 2.1, -0.9], i;
+    var even = true, odd = true;
+    for (i = 0; i < xs.length; i++) {
+      var env = function (v) { return { x: CX(v, 0), n: CX(1, 0), t: CX(1, 0) }; };
+      var a = evalNode(ast, env(xs[i]));
+      var b = evalNode(ast, env(-xs[i]));
+      if (!isFinite(a.re) || !isFinite(b.re)) continue;
+      var tol = 1e-9 * (1 + cabs(a) + cabs(b));
+      if (cabs(cSub(a, b)) > tol) even = false;
+      if (cabs(cAdd(a, b)) > tol) odd = false;
+    }
+    return even ? "even" : odd ? "odd" : "none";
+  }
+
+  /* The symmetry contour: out and back. An even function comes home to the
+     same notes (a palindrome), an odd one comes home mirrored. */
+  function symmetryPoints(ast, from, to, steps) {
+    var sym = symmetry(ast);
+    var half = Math.max(2, Math.round((steps | 0) / 2));
+    var pts = [], k, u;
+    for (k = 0; k < half; k++) { u = k / (half - 1); pts.push(CX(from + (to - from) * u, 0)); }
+    var start = sym === "odd" ? -to : to;
+    var end = sym === "odd" ? -from : from;
+    for (k = 0; k < half; k++) { u = k / (half - 1); pts.push(CX(start + (end - start) * u, 0)); }
+    return pts;
+  }
+
   /* ------------------------------------------------------- the mapping */
 
   /* Build the note sequence for one track.
@@ -366,7 +398,9 @@
       ? newtonPoints(ast, CX(tr.from, tr.to), Math.max(2, tr.steps | 0))
       : tr.contour === "grad"
         ? gradientPoints(ast, CX(tr.from, tr.to), Math.max(2, tr.steps | 0), 0.1)
-        : contourPoints(tr.contour, tr.from, tr.to, tr.steps, tr.loops || 1);
+        : tr.contour === "sym"
+          ? symmetryPoints(ast, tr.from, tr.to, Math.max(4, tr.steps | 0))
+          : contourPoints(tr.contour, tr.from, tr.to, tr.steps, tr.loops || 1);
     var lim = Math.max(0.01, g.clamp);
     var raw = [], k;
     for (k = 0; k < pts.length; k++) {
@@ -576,7 +610,7 @@
         name: str(t.name, "Track " + (i + 1)),
         expr: str(t.expr, "sin(x)"),
         map: oneOf(t.map, ["pitch", "timbre"], "pitch"),
-        contour: oneOf(t.contour, ["real", "imag", "circle", "spiral", "int", "newton", "grad"], "real"),
+        contour: oneOf(t.contour, ["real", "imag", "circle", "spiral", "int", "newton", "grad", "sym"], "real"),
         from: num(t.from, 0),
         to: num(t.to, 6.2832),
         steps: clamp(Math.round(num(t.steps, 32)), 2, 64),
@@ -657,7 +691,7 @@
   return {
     CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
     applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
-    buildSeq: buildSeq, newtonPoints: newtonPoints, gradientPoints: gradientPoints, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction, keepStep: keepStep, TRACKS: TRACKS,
+    buildSeq: buildSeq, newtonPoints: newtonPoints, gradientPoints: gradientPoints, symmetry: symmetry, symmetryPoints: symmetryPoints, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction, keepStep: keepStep, TRACKS: TRACKS,
     encodePatch: encodePatch, decodePatch: decodePatch, clamp: clamp
   };
 }));

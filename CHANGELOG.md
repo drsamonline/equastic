@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.19.0 — 2027-01-01
+
+The symmetry contour: even functions come home, odd ones come home mirrored.
+
+- an eighth contour, `sym`: out along the real axis and back again. `EquasticCore.symmetry()`
+  decides even, odd or neither from f(-x) against f(x); the path returns by the same route for
+  an even function (a palindrome) or by the negated route for an odd one (a mirror about the
+  middle)
+- two presets: Symmetric · cos(x) and Mirrored · sin(x)
+- 10 more assertions, 228 in the suite
+
 ## 1.18.0 — 2027-01-01
 
 The imaginary part can be the stereo position.

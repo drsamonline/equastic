@@ -13,7 +13,7 @@ Backlog, newest first. Phase tags match ROADMAP.md.
 ## Theory
 
 - [x] Chord per span from the mean and the sign changes (P2)
-- [ ] Mode chosen from the equation's symmetry: even → symmetric, odd → mirrored (P2)
+- [x] Mode chosen from the equation's symmetry: even → symmetric, odd → mirrored (1.19.0)
 - [x] The key shown on the roll legend (1.15.0)
 
 ## Sequencer

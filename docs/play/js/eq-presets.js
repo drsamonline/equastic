@@ -42,5 +42,7 @@
     { cat: "Math", name: "Newton · x^2 + 1 (complex start)", expr: "x^2 + 1", contour: "newton", from: 0.4, to: 1.3, steps: 12, mode: "loop", voice: "triangle" },
     { cat: "Math", name: "Descent · x^2 (start 3)", expr: "x^2", contour: "grad", from: 3, to: 0, steps: 12, mode: "loop", voice: "sine" },
     { cat: "Math", name: "Descent · sin(x) (start 1.2)", expr: "sin(x)", contour: "grad", from: 1.2, to: 0, steps: 12, mode: "loop", voice: "sine" },
+    { cat: "Math", name: "Symmetric · cos(x)", expr: "cos(x)", contour: "sym", from: 0, to: 3.1416, steps: 16, mode: "loop", voice: "sine" },
+    { cat: "Math", name: "Mirrored · sin(x)", expr: "sin(x)", contour: "sym", from: 0, to: 3.1416, steps: 16, mode: "loop", voice: "sine" },
   ];
 }));

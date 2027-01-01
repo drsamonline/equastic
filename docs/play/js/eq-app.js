@@ -310,7 +310,7 @@
       addSel(T("map"), [["pitch", "pitch"], ["timbre", "timbre"]], tr.map, function (v) {
         tr.map = v; recompute(ti); paintTracks(); paintSeq(); drawRoll();
       });
-      addSel(T("contour"), [["real", "real axis"], ["imag", "imaginary axis"], ["circle", "circle"], ["spiral", "spiral"], ["int", "integers n"], ["newton", "newton solve"], ["grad", "steepest descent"]], tr.contour, function (v) {
+      addSel(T("contour"), [["real", "real axis"], ["imag", "imaginary axis"], ["circle", "circle"], ["spiral", "spiral"], ["int", "integers n"], ["newton", "newton solve"], ["grad", "steepest descent"], ["sym", "symmetry"]], tr.contour, function (v) {
         tr.contour = v; recompute(ti); paintTracks(); paintSeq(); drawRoll();
       });
       addSel(T("voice"), [["sine", "sine"], ["saw", "saw"], ["square", "square"], ["triangle", "triangle"], ["fm", "fm"], ["pluck", "pluck"], ["timbre", "fourier wave"]], tr.voice, function (v) {
@@ -1411,7 +1411,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.18.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.19.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;
