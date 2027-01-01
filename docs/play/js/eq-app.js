@@ -1360,6 +1360,9 @@
     if (h.indexOf("#p=") !== 0) return false;
     try {
       applyPatch(EM.decodePatch(h.slice(3)));
+      /* the link has been read: drop it, or a reload would put the shared
+         arrangement back over whatever the reader changes next */
+      if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
       return true;
     } catch (e) {
       return false;
@@ -1411,7 +1414,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.19.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.19.1") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;

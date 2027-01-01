@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.19.1 — 2027-01-01
+
+An audit pass, and the three faults it found fixed.
+
+- the voice pool survived a stop: after stop then play every note coalesced against a slot from
+  the previous context's clock — 254 oscillators on the first play, 84 on the second. The pool is
+  dropped with the context; measured 254 and 254 again
+- a shared link was re-applied on every reload, so edits made after opening one were lost. The
+  hash is cleared once it has been read
+- the service worker's cache name was pinned at v0.13.0 and the fetch handler is cache-first, so
+  a returning visitor kept the old app. The name follows VERSION now, and a test fails if it drifts
+- `renderLoop()` now restores the live context when `startRendering()` rejects
+- `docs/AUDIT-2027-01-01.md`: findings, evidence, and what was checked and found clean
+
 ## 1.19.0 — 2027-01-01
 
 The symmetry contour: even functions come home, odd ones come home mirrored.

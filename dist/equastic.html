@@ -2712,6 +2712,9 @@ df.fromCSV = function (text) {
     if (!T.ctx) {
       var Ctor = root.AudioContext || root.webkitAudioContext;
       T.ctx = new Ctor();
+      /* A new context starts its clock at zero; the old pool's slots carry the
+         last context's times and would coalesce or refuse every note. */
+      POOL = null;
       T.master = T.ctx.createGain();
       T.master.gain.value = 0.8;
       var soft = AK.synth.softClip(T.ctx, true);
@@ -2928,6 +2931,7 @@ df.fromCSV = function (text) {
     T.playing = false;
     if (T.sched) { T.sched.stop(); T.sched = null; }
     if (T.ctx) { T.ctx.close(); T.ctx = null; T.master = null; }
+    POOL = null;
     T.marks = [];
   }
 
@@ -2990,16 +2994,18 @@ df.fromCSV = function (text) {
     }
     for (var i = 0; i < bars; i++) scheduleBar(sched, i, i * bar, bar);
 
-    return off.startRendering().then(function (buf) {
+    function restore() {
       T.ctx = saved.ctx;
       T.master = saved.master;
       T.comp = saved.comp;
+      POOL = null;
       for (var k = 0; k < st.tracks.length; k++) {
         st.tracks[k].wave = null;
         st.tracks[k].waveId = -1;
       }
-      return buf;
-    });
+    }
+    return off.startRendering().then(function (buf) { restore(); return buf; },
+      function (err) { restore(); throw err; });
   }
 
   function voiceStats() { return POOL ? POOL.stats() : null; }
@@ -4663,6 +4669,9 @@ df.fromCSV = function (text) {
     if (h.indexOf("#p=") !== 0) return false;
     try {
       applyPatch(EM.decodePatch(h.slice(3)));
+      /* the link has been read: drop it, or a reload would put the shared
+         arrangement back over whatever the reader changes next */
+      if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
       return true;
     } catch (e) {
       return false;
@@ -4714,7 +4723,7 @@ df.fromCSV = function (text) {
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.19.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.19.1") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;

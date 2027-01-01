@@ -53,6 +53,9 @@
     if (!T.ctx) {
       var Ctor = root.AudioContext || root.webkitAudioContext;
       T.ctx = new Ctor();
+      /* A new context starts its clock at zero; the old pool's slots carry the
+         last context's times and would coalesce or refuse every note. */
+      POOL = null;
       T.master = T.ctx.createGain();
       T.master.gain.value = 0.8;
       var soft = AK.synth.softClip(T.ctx, true);
@@ -269,6 +272,7 @@
     T.playing = false;
     if (T.sched) { T.sched.stop(); T.sched = null; }
     if (T.ctx) { T.ctx.close(); T.ctx = null; T.master = null; }
+    POOL = null;
     T.marks = [];
   }
 
@@ -331,16 +335,18 @@
     }
     for (var i = 0; i < bars; i++) scheduleBar(sched, i, i * bar, bar);
 
-    return off.startRendering().then(function (buf) {
+    function restore() {
       T.ctx = saved.ctx;
       T.master = saved.master;
       T.comp = saved.comp;
+      POOL = null;
       for (var k = 0; k < st.tracks.length; k++) {
         st.tracks[k].wave = null;
         st.tracks[k].waveId = -1;
       }
-      return buf;
-    });
+    }
+    return off.startRendering().then(function (buf) { restore(); return buf; },
+      function (err) { restore(); throw err; });
   }
 
   function voiceStats() { return POOL ? POOL.stats() : null; }
