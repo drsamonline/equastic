@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.16.0 — 2027-01-01
+
+Per-step probability.
+
+- a Prob slider on every track card: the chance that any one step sounds. It is a deterministic
+  coin from `EquasticCore.keepStep(bar, step, prob, salt)`, so a patch plays the same way every
+  time and a WAV render matches what was heard
+- the same coin thins the MIDI export, so the file and the playback agree
+- the amount travels in the patch and through a link
+- 5 more assertions, 207 in the suite
+
 ## 1.15.0 — 2026-12-31
 
 A polyphony ceiling, the key on the roll, and the list tidied.

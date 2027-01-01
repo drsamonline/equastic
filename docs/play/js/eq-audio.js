@@ -33,6 +33,13 @@
     return lane[bar];
   }
 
+  function keepStep(bar, step, prob, salt) {
+    if (prob == null || prob >= 1) return true;
+    if (prob <= 0) return false;
+    var x = Math.sin((bar + 1) * 12.9898 + (step + 1) * 78.233 + (salt || 0) * 37.719) * 43758.5453;
+    return (x - Math.floor(x)) < prob;
+  }
+
   function inSection(sec, bar, bars) {
     var half = bars / 2;
     if (sec === "A") return bar < half;
@@ -206,7 +213,10 @@
         for (var L = 0; L < layers.length; L++) {
           var ln = layers[L].notes;
           var sd = loop / ln.length;
-          for (i = 0; i < ln.length; i++) note(tr, ln[i], t0 + i * sd, sd * 0.95, layers[L].gm, layers[L].pan, cutAt);
+          for (i = 0; i < ln.length; i++) {
+            if (!keepStep(0, i, tr.prob, ti)) continue;
+            note(tr, ln[i], t0 + i * sd, sd * 0.95, layers[L].gm, layers[L].pan, cutAt);
+          }
         }
         chordsAt(st, tr, t0, loop / notes.length, gm);
       } else if (tr.mode === "loop") {
@@ -217,6 +227,7 @@
           var ln2 = layers[L2].notes;
           var s = barDur / ln2.length;
           for (i = 0; i < ln2.length; i++) {
+            if (!keepStep(barIndex, i, tr.prob, ti)) continue;
             var jitter = rng ? AK.time.humane(rng, st.bpm) * st.humanise : 0;
             note(tr, ln2[i], Math.max(0, t0 + i * s + swingAt(i, s, st.swing) + jitter), s * 0.9, layers[L2].gm, layers[L2].pan, cutAt);
           }

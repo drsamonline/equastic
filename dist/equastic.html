@@ -2440,6 +2440,18 @@ df.fromCSV = function (text) {
     return JSON.parse(fromBase64Url(text));
   }
 
+  /* ------------------------------------------------------- probability */
+
+  /* A deterministic coin for one step of one bar: the same (bar, step, salt)
+     always gives the same answer, so a patch plays the same way every time and
+     a WAV render matches what was heard. */
+  function keepStep(bar, step, prob, salt) {
+    if (prob == null || prob >= 1) return true;
+    if (prob <= 0) return false;
+    var x = Math.sin((bar + 1) * 12.9898 + (step + 1) * 78.233 + (salt || 0) * 37.719) * 43758.5453;
+    return (x - Math.floor(x)) < prob;
+  }
+
   /* --------------------------------------------------------- shortcuts */
 
   /* The keyboard, as a pure function of the key: the app decides what to do
@@ -2502,6 +2514,7 @@ df.fromCSV = function (text) {
         pan: clamp(num(t.pan, 0), -1, 1),
         harm: bool(t.harm, true),
         dual: bool(t.dual, false),
+        prob: clamp(num(t.prob, 1), 0, 1),
         filter: oneOf(t.filter, ["lowpass", "highpass", "bandpass"], null),
         cutoff: clamp(num(t.cutoff, 1200), 100, 12000),
         sec: oneOf(t.sec, ["AB", "A", "B"], "AB"),
@@ -2571,7 +2584,7 @@ df.fromCSV = function (text) {
   return {
     CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
     applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
-    buildSeq: buildSeq, newtonPoints: newtonPoints, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction, TRACKS: TRACKS,
+    buildSeq: buildSeq, newtonPoints: newtonPoints, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction, keepStep: keepStep, TRACKS: TRACKS,
     encodePatch: encodePatch, decodePatch: decodePatch, clamp: clamp
   };
 }));
@@ -2612,6 +2625,13 @@ df.fromCSV = function (text) {
   function autoAt(lane, bar, dflt) {
     if (!lane || lane[bar] === undefined || lane[bar] === null) return dflt;
     return lane[bar];
+  }
+
+  function keepStep(bar, step, prob, salt) {
+    if (prob == null || prob >= 1) return true;
+    if (prob <= 0) return false;
+    var x = Math.sin((bar + 1) * 12.9898 + (step + 1) * 78.233 + (salt || 0) * 37.719) * 43758.5453;
+    return (x - Math.floor(x)) < prob;
   }
 
   function inSection(sec, bar, bars) {
@@ -2787,7 +2807,10 @@ df.fromCSV = function (text) {
         for (var L = 0; L < layers.length; L++) {
           var ln = layers[L].notes;
           var sd = loop / ln.length;
-          for (i = 0; i < ln.length; i++) note(tr, ln[i], t0 + i * sd, sd * 0.95, layers[L].gm, layers[L].pan, cutAt);
+          for (i = 0; i < ln.length; i++) {
+            if (!keepStep(0, i, tr.prob, ti)) continue;
+            note(tr, ln[i], t0 + i * sd, sd * 0.95, layers[L].gm, layers[L].pan, cutAt);
+          }
         }
         chordsAt(st, tr, t0, loop / notes.length, gm);
       } else if (tr.mode === "loop") {
@@ -2798,6 +2821,7 @@ df.fromCSV = function (text) {
           var ln2 = layers[L2].notes;
           var s = barDur / ln2.length;
           for (i = 0; i < ln2.length; i++) {
+            if (!keepStep(barIndex, i, tr.prob, ti)) continue;
             var jitter = rng ? AK.time.humane(rng, st.bpm) * st.humanise : 0;
             note(tr, ln2[i], Math.max(0, t0 + i * s + swingAt(i, s, st.swing) + jitter), s * 0.9, layers[L2].gm, layers[L2].pan, cutAt);
           }
@@ -3091,7 +3115,7 @@ df.fromCSV = function (text) {
       whichEquation: "Which equation did you hear?",
       playAgain: "▶ play again",
       right: "of", rightWord: "right",
-      humanise: "Humanise", bed: "Bed", filter: "Filter", cutoff: "Cutoff"
+      humanise: "Humanise", bed: "Bed", filter: "Filter", cutoff: "Cutoff", prob: "Prob"
     },
     hi: {
       play: "चलाएँ", stop: "रोकें",
@@ -3110,7 +3134,7 @@ df.fromCSV = function (text) {
       whichEquation: "आपने कौन-सा समीकरण सुना?",
       playAgain: "▶ फिर चलाएँ",
       right: "में से", rightWord: "सही",
-      humanise: "ह्यूमनाइज़", bed: "बैकग्राउंड", filter: "फ़िल्टर", cutoff: "कटऑफ़"
+      humanise: "ह्यूमनाइज़", bed: "बैकग्राउंड", filter: "फ़िल्टर", cutoff: "कटऑफ़", prob: "संभावना"
     },
     gu: {
       play: "ચલાવો", stop: "અટકાવો",
@@ -3129,7 +3153,7 @@ df.fromCSV = function (text) {
       whichEquation: "તમે કયું સમીકરણ સાંભળ્યું?",
       playAgain: "▶ ફરી ચલાવો",
       right: "માંથી", rightWord: "સાચા",
-      humanise: "હ્યુમનાઇઝ", bed: "બેકગ્રાઉન્ડ", filter: "ફિલ્ટર", cutoff: "કટઓફ"
+      humanise: "હ્યુમનાઇઝ", bed: "બેકગ્રાઉન્ડ", filter: "ફિલ્ટર", cutoff: "કટઓફ", prob: "સંભાવના"
     }
   };
 
@@ -3249,7 +3273,7 @@ df.fromCSV = function (text) {
       to: p.to === undefined ? 6.2832 : p.to, steps: p.steps || 32, loops: 1,
       voice: p.voice || "sine", gain: 0.75, pan: 0, mode: p.mode || "loop",
       filter: null, cutoff: 1200,
-      harm: true, harmony: null, dual: false, seq2: null, sec: "AB", mask: null, play: null,
+      harm: true, harmony: null, dual: false, seq2: null, sec: "AB", mask: null, play: null, prob: 1,
       auto: "off", autoGain: null, autoPan: null, autoCut: null,
       on: true, seq: null, err: "", seqId: 0, wave: null, waveId: -1
     };
@@ -3562,14 +3586,15 @@ df.fromCSV = function (text) {
         g2.appendChild(d);
       });
 
-      [["cutoff", "cutoff", 100, 12000, 50], ["gain", "gain", 0, 1, 0.05], ["pan", "pan", -1, 1, 0.05]].forEach(function (spec) {
+      [["cutoff", "cutoff", 100, 12000, 50], ["gain", "gain", 0, 1, 0.05], ["pan", "pan", -1, 1, 0.05], ["prob", "prob", 0, 1, 0.05]].forEach(function (spec) {
         var key = spec[0];
         var d = document.createElement("div");
         d.className = "ctl";
-        d.innerHTML = "<label>" + T(spec[1]) + " <span class=\"val\">" + (key === "cutoff" ? Math.round(tr[key]) + " Hz" : tr[key].toFixed(2)) + "</span></label><input type=\"range\" min=\"" + spec[2] + "\" max=\"" + spec[3] + "\" step=\"" + spec[4] + "\" value=\"" + tr[key] + "\">";
+        d.innerHTML = "<label>" + T(spec[1]) + " <span class=\"val\">" + (key === "cutoff" ? Math.round(tr[key]) + " Hz" : key === "prob" ? Math.round(tr[key] * 100) + "%" : tr[key].toFixed(2)) + "</span></label><input type=\"range\" min=\"" + spec[2] + "\" max=\"" + spec[3] + "\" step=\"" + spec[4] + "\" value=\"" + tr[key] + "\">";
         d.querySelector("input").addEventListener("input", function (e) {
           tr[key] = parseFloat(e.target.value);
-          d.querySelector(".val").textContent = key === "cutoff" ? Math.round(tr[key]) + " Hz" : tr[key].toFixed(2);
+          d.querySelector(".val").textContent = key === "cutoff" ? Math.round(tr[key]) + " Hz"
+            : key === "prob" ? Math.round(tr[key] * 100) + "%" : tr[key].toFixed(2);
           saveSoon();
         });
         g2.appendChild(d);
@@ -4283,6 +4308,7 @@ df.fromCSV = function (text) {
         for (var i = 0; i < list.length; i++) {
           var n = list[i];
           if (!n || !n.freq) continue;
+          if (!EM.keepStep(b, i, tr.prob, ti)) continue;
           out.push({ t: b * bar + i * sd, dur: sd * 0.9, midi: midiOf(n.freq), vel: n.amp * gm });
         }
         if (tr.harm && tr.harmony) {
@@ -4347,7 +4373,7 @@ df.fromCSV = function (text) {
         return {
           name: tr.name, expr: tr.expr, map: tr.map, contour: tr.contour, from: tr.from, to: tr.to,
           steps: tr.steps, mode: tr.mode, voice: tr.voice, gain: tr.gain, pan: tr.pan,
-          harm: tr.harm, dual: tr.dual, filter: tr.filter, cutoff: tr.cutoff,
+          harm: tr.harm, dual: tr.dual, prob: tr.prob, filter: tr.filter, cutoff: tr.cutoff,
           sec: tr.sec, auto: tr.auto, autoGain: tr.autoGain, autoPan: tr.autoPan, autoCut: tr.autoCut,
           mask: tr.mask, on: tr.on
         };
@@ -4614,7 +4640,7 @@ df.fromCSV = function (text) {
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.15.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.16.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;

@@ -482,6 +482,18 @@
     return JSON.parse(fromBase64Url(text));
   }
 
+  /* ------------------------------------------------------- probability */
+
+  /* A deterministic coin for one step of one bar: the same (bar, step, salt)
+     always gives the same answer, so a patch plays the same way every time and
+     a WAV render matches what was heard. */
+  function keepStep(bar, step, prob, salt) {
+    if (prob == null || prob >= 1) return true;
+    if (prob <= 0) return false;
+    var x = Math.sin((bar + 1) * 12.9898 + (step + 1) * 78.233 + (salt || 0) * 37.719) * 43758.5453;
+    return (x - Math.floor(x)) < prob;
+  }
+
   /* --------------------------------------------------------- shortcuts */
 
   /* The keyboard, as a pure function of the key: the app decides what to do
@@ -544,6 +556,7 @@
         pan: clamp(num(t.pan, 0), -1, 1),
         harm: bool(t.harm, true),
         dual: bool(t.dual, false),
+        prob: clamp(num(t.prob, 1), 0, 1),
         filter: oneOf(t.filter, ["lowpass", "highpass", "bandpass"], null),
         cutoff: clamp(num(t.cutoff, 1200), 100, 12000),
         sec: oneOf(t.sec, ["AB", "A", "B"], "AB"),
@@ -613,7 +626,7 @@
   return {
     CX: CX, cabs: cabs, carg: carg, parse: parse, evalNode: evalNode, tokenize: tokenize,
     applyFunc: applyFunc, SCALES: SCALES, quantise: quantise, contourPoints: contourPoints,
-    buildSeq: buildSeq, newtonPoints: newtonPoints, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction, TRACKS: TRACKS,
+    buildSeq: buildSeq, newtonPoints: newtonPoints, harmony: harmony, maskNotes: maskNotes, inSection: inSection, autoAt: autoAt, normalisePatch: normalisePatch, highlight: highlight, keyAction: keyAction, keepStep: keepStep, TRACKS: TRACKS,
     encodePatch: encodePatch, decodePatch: decodePatch, clamp: clamp
   };
 }));

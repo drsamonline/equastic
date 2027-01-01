@@ -19,7 +19,7 @@ Backlog, newest first. Phase tags match ROADMAP.md.
 ## Sequencer
 
 - [x] Sections A/B and scenes (0.6.0)
-- [ ] Per-cell probability, as musicgen's random table does (P3)
+- [x] Per-step probability, a deterministic coin per bar and step (1.16.0)
 - [x] Automation lanes for gain and pan (0.7.0), and a cutoff lane (1.8.0)
 - [x] Undo/redo over every edit (done in 1.6.0)
 

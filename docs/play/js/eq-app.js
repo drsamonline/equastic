@@ -41,7 +41,7 @@
       to: p.to === undefined ? 6.2832 : p.to, steps: p.steps || 32, loops: 1,
       voice: p.voice || "sine", gain: 0.75, pan: 0, mode: p.mode || "loop",
       filter: null, cutoff: 1200,
-      harm: true, harmony: null, dual: false, seq2: null, sec: "AB", mask: null, play: null,
+      harm: true, harmony: null, dual: false, seq2: null, sec: "AB", mask: null, play: null, prob: 1,
       auto: "off", autoGain: null, autoPan: null, autoCut: null,
       on: true, seq: null, err: "", seqId: 0, wave: null, waveId: -1
     };
@@ -354,14 +354,15 @@
         g2.appendChild(d);
       });
 
-      [["cutoff", "cutoff", 100, 12000, 50], ["gain", "gain", 0, 1, 0.05], ["pan", "pan", -1, 1, 0.05]].forEach(function (spec) {
+      [["cutoff", "cutoff", 100, 12000, 50], ["gain", "gain", 0, 1, 0.05], ["pan", "pan", -1, 1, 0.05], ["prob", "prob", 0, 1, 0.05]].forEach(function (spec) {
         var key = spec[0];
         var d = document.createElement("div");
         d.className = "ctl";
-        d.innerHTML = "<label>" + T(spec[1]) + " <span class=\"val\">" + (key === "cutoff" ? Math.round(tr[key]) + " Hz" : tr[key].toFixed(2)) + "</span></label><input type=\"range\" min=\"" + spec[2] + "\" max=\"" + spec[3] + "\" step=\"" + spec[4] + "\" value=\"" + tr[key] + "\">";
+        d.innerHTML = "<label>" + T(spec[1]) + " <span class=\"val\">" + (key === "cutoff" ? Math.round(tr[key]) + " Hz" : key === "prob" ? Math.round(tr[key] * 100) + "%" : tr[key].toFixed(2)) + "</span></label><input type=\"range\" min=\"" + spec[2] + "\" max=\"" + spec[3] + "\" step=\"" + spec[4] + "\" value=\"" + tr[key] + "\">";
         d.querySelector("input").addEventListener("input", function (e) {
           tr[key] = parseFloat(e.target.value);
-          d.querySelector(".val").textContent = key === "cutoff" ? Math.round(tr[key]) + " Hz" : tr[key].toFixed(2);
+          d.querySelector(".val").textContent = key === "cutoff" ? Math.round(tr[key]) + " Hz"
+            : key === "prob" ? Math.round(tr[key] * 100) + "%" : tr[key].toFixed(2);
           saveSoon();
         });
         g2.appendChild(d);
@@ -1075,6 +1076,7 @@
         for (var i = 0; i < list.length; i++) {
           var n = list[i];
           if (!n || !n.freq) continue;
+          if (!EM.keepStep(b, i, tr.prob, ti)) continue;
           out.push({ t: b * bar + i * sd, dur: sd * 0.9, midi: midiOf(n.freq), vel: n.amp * gm });
         }
         if (tr.harm && tr.harmony) {
@@ -1139,7 +1141,7 @@
         return {
           name: tr.name, expr: tr.expr, map: tr.map, contour: tr.contour, from: tr.from, to: tr.to,
           steps: tr.steps, mode: tr.mode, voice: tr.voice, gain: tr.gain, pan: tr.pan,
-          harm: tr.harm, dual: tr.dual, filter: tr.filter, cutoff: tr.cutoff,
+          harm: tr.harm, dual: tr.dual, prob: tr.prob, filter: tr.filter, cutoff: tr.cutoff,
           sec: tr.sec, auto: tr.auto, autoGain: tr.autoGain, autoPan: tr.autoPan, autoCut: tr.autoCut,
           mask: tr.mask, on: tr.on
         };
@@ -1406,7 +1408,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.15.0") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.16.0") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;

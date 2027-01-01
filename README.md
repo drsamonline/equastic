@@ -30,7 +30,7 @@ to a scale, and a sequencer places it.</p>
   <img alt="version" src="https://img.shields.io/badge/version-0.3.0-176b55">
   <img alt="no dependencies at runtime" src="https://img.shields.io/badge/runtime%20deps-0-176b55">
   <img alt="no network calls" src="https://img.shields.io/badge/network%20calls-0-176b55">
-  <img alt="tests" src="https://img.shields.io/badge/tests-202%20passing-176b55">
+  <img alt="tests" src="https://img.shields.io/badge/tests-207%20passing-176b55">
   <img alt="audio" src="https://img.shields.io/badge/audio-WebAudio%2C%20no%20samples-176b55">
   <img alt="licence" src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-176b55">
 </p>
@@ -125,7 +125,7 @@ node tools/build.mjs        # writes dist/equastic.html
 node test-node.js
 ```
 
-The suite prints 202 passed across 11 suites: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
+The suite prints 207 passed across 11 suites: the parser and the complex arithmetic, the mapping (tangent plateau, Fourier
 coefficients, poles, hydrogen levels), and a cross-check that the twelve scales here are the twelve
 scales in audio-kit, semitone for semitone.
 

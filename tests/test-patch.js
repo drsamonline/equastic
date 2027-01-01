@@ -58,4 +58,8 @@ H.ok("cutoff is a known automation mode", cutp.tracks[0].auto === "cutoff");
 H.ok("dual is off by default and survives a patch", EM.normalisePatch({ tracks: [{ expr: "x" }] }).tracks[0].dual === false &&
   EM.normalisePatch({ tracks: [{ expr: "x", dual: true }] }).tracks[0].dual === true);
 
+H.ok("probability survives a patch and is clamped", EM.normalisePatch({ tracks: [{ expr: "x", prob: 0.4 }] }).tracks[0].prob === 0.4 &&
+  EM.normalisePatch({ tracks: [{ expr: "x", prob: 9 }] }).tracks[0].prob === 1 &&
+  EM.normalisePatch({ tracks: [{ expr: "x" }] }).tracks[0].prob === 1);
+
 module.exports = H.done();

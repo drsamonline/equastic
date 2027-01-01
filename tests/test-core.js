@@ -82,4 +82,16 @@ H.ok("the imaginary axis is a different sequence", realSeq.notes.map(function (n
 H.ok("sin on the imaginary axis is sinh, so it runs up and clips",
   imagSeq.notes[7].deg >= imagSeq.notes[0].deg, imagSeq.notes.map(function (n) { return n.deg; }).join(" "));
 
+/* Per-step probability: a deterministic coin, not Math.random. */
+var kept = 0, k;
+for (k = 0; k < 400; k++) if (EM.keepStep(2, k, 0.5, 1)) kept++;
+H.ok("half of the steps survive at 50%", kept > 150 && kept < 250, kept);
+H.ok("certainty and impossibility", EM.keepStep(0, 0, 1, 0) === true && EM.keepStep(0, 0, 0, 0) === false);
+H.ok("the coin is repeatable", EM.keepStep(5, 7, 0.5, 2) === EM.keepStep(5, 7, 0.5, 2));
+H.ok("different bars flip the coin", (function () {
+  var a = [], b = [];
+  for (var i = 0; i < 40; i++) { a.push(EM.keepStep(1, i, 0.5, 1)); b.push(EM.keepStep(2, i, 0.5, 1)); }
+  return a.join() !== b.join();
+})());
+
 module.exports = H.done();

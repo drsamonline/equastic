@@ -28,7 +28,7 @@
       whichEquation: "Which equation did you hear?",
       playAgain: "▶ play again",
       right: "of", rightWord: "right",
-      humanise: "Humanise", bed: "Bed", filter: "Filter", cutoff: "Cutoff"
+      humanise: "Humanise", bed: "Bed", filter: "Filter", cutoff: "Cutoff", prob: "Prob"
     },
     hi: {
       play: "चलाएँ", stop: "रोकें",
@@ -47,7 +47,7 @@
       whichEquation: "आपने कौन-सा समीकरण सुना?",
       playAgain: "▶ फिर चलाएँ",
       right: "में से", rightWord: "सही",
-      humanise: "ह्यूमनाइज़", bed: "बैकग्राउंड", filter: "फ़िल्टर", cutoff: "कटऑफ़"
+      humanise: "ह्यूमनाइज़", bed: "बैकग्राउंड", filter: "फ़िल्टर", cutoff: "कटऑफ़", prob: "संभावना"
     },
     gu: {
       play: "ચલાવો", stop: "અટકાવો",
@@ -66,7 +66,7 @@
       whichEquation: "તમે કયું સમીકરણ સાંભળ્યું?",
       playAgain: "▶ ફરી ચલાવો",
       right: "માંથી", rightWord: "સાચા",
-      humanise: "હ્યુમનાઇઝ", bed: "બેકગ્રાઉન્ડ", filter: "ફિલ્ટર", cutoff: "કટઓફ"
+      humanise: "હ્યુમનાઇઝ", bed: "બેકગ્રાઉન્ડ", filter: "ફિલ્ટર", cutoff: "કટઓફ", prob: "સંભાવના"
     }
   };
 
