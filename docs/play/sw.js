@@ -1,7 +1,7 @@
 /* Equastic service worker — cache the app shell, serve it offline.
  * Own files only: nothing here reaches the network except to refresh the cache.
  */
-var CACHE = "equastic-v1.19.2";   /* must match VERSION: a stale name serves the old app forever */
+var CACHE = "equastic-v1.19.3";   /* must match VERSION: a stale name serves the old app forever */
 var FILES = [
   "./",
   "index.html",

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.19.3 — 2027-01-02
+
+The vendor kits audited the same way, and pinned.
+
+- `docs/VENDOR.md`: which version of each kit, from where, under what licence, and what the app
+  calls. All four are byte-identical to upstream main; no dynamic code, no network calls, one
+  innerHTML in web-kit that the app never reaches
+- `tests/test-vendor.js`: the SHA-256 of each vendored file, its licence line, and the two
+  forbidden patterns; an upstream move now fails the build instead of drifting silently
+- noted: srs-kit's own `version` field reads 0.2.0 while its repository VERSION reads 1.0.0 —
+  the code matches the code
+- 18 more assertions, 250 in the suite
+
 ## 1.19.2 — 2027-01-02
 
 The audit's last open finding: text alternatives for the four canvases.
