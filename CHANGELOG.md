@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.19.4 — 2027-01-02
+
+Two last touches.
+
+- Probability cloud cut from 48 to 32 steps; the other six 48-step presets kept for the detail a
+  coarser sample would lose (a pole, a spiral, a six-fold ring) — the reasoning is in
+  docs/PRESET-REVIEW.md
+- the landing page has a "What's new" section: the last three releases, each a line, with a link
+  to CHANGELOG.md
+
 ## 1.19.3 — 2027-01-02
 
 The vendor kits audited the same way, and pinned.

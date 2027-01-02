@@ -32,7 +32,7 @@
 
     { cat: "Quantum", name: "Tunnelling", expr: "e^(-x^2)", contour: "real", from: -3, to: 3, steps: 32, mode: "loop", voice: "sine" },
     { cat: "Quantum", name: "Spin flip", expr: "sin(x)^2", contour: "real", from: 0, to: 3.1416, steps: 32, mode: "loop", voice: "sine" },
-    { cat: "Quantum", name: "Probability cloud", expr: "e^(-x^2/2)*cos(4*x)", contour: "real", from: -4, to: 4, steps: 48, mode: "loop", voice: "sine" },
+    { cat: "Quantum", name: "Probability cloud", expr: "e^(-x^2/2)*cos(4*x)", contour: "real", from: -4, to: 4, steps: 32, mode: "loop", voice: "sine" },
     { cat: "Math", name: "Taylor sin · 3 terms", expr: "x - x^3/6", contour: "real", from: -3.1416, to: 3.1416, steps: 32, mode: "loop", voice: "sine" },
     { cat: "Math", name: "Taylor sin · 5 terms", expr: "x - x^3/6 + x^5/120", contour: "real", from: -3.1416, to: 3.1416, steps: 32, mode: "loop", voice: "sine" },
     { cat: "Math", name: "Taylor cos · 4 terms", expr: "1 - x^2/2 + x^4/24", contour: "real", from: -3.1416, to: 3.1416, steps: 32, mode: "loop", voice: "sine" },
