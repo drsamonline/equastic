@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.19.2 — 2027-01-02
+
+The audit's last open finding: text alternatives for the four canvases.
+
+- each canvas has role="img" and an aria-label; the roll, the staff and the lane update their
+  label as the selection changes ("Piano roll of Track 1: 32 steps, A Major pentatonic, chords
+  C# C#m C#m C#")
+- a test reads the page and fails if any canvas lacks one; 2 more assertions, 232 in the suite
+
 ## 1.19.1 — 2027-01-01
 
 An audit pass, and the three faults it found fixed.

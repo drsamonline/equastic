@@ -665,6 +665,10 @@
 
     ctx.fillStyle = PAL.dim;
     ctx.font = "10px ui-sans-serif,system-ui,sans-serif";
+    cv.setAttribute("aria-label", "Piano roll of " + tr.name + ": " + n + " steps, " +
+      AK.music.name(state.root).replace(/-?\d+$/, "") + " " + EM.SCALES[state.scale].name +
+      (tr.harm && tr.harmony ? ", chords " + chordNames(tr).join(" ") : ""));
+
     ctx.fillText(
       tr.name + " · " + n + " steps · " +
       (tr.seq.timbre ? "fourier timbre" : (tr.seq.complexOut ? "complex → phase = pitch" : "value → pitch")) +
@@ -690,6 +694,9 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = PAL.bg;
     ctx.fillRect(0, 0, w, h);
+
+    cv.setAttribute("aria-label", "Staff notation of " + (tr ? tr.name : "") + ": " +
+      (tr && tr.seq ? tr.seq.notes.length : 0) + " steps");
 
     var mid = h / 2;
     var gap = 8;
@@ -792,6 +799,9 @@
     if (!cv) return;
     var tr = state.tracks[state.sel];
     var dpr = window.devicePixelRatio || 1;
+    cv.setAttribute("aria-label", "Automation lane: " +
+      (tr && tr.auto && tr.auto !== "off" ? tr.auto + " per bar" : "off"));
+
     var w = cv.clientWidth || 600, h = 62;
     cv.width = Math.round(w * dpr);
     cv.height = Math.round(h * dpr);
@@ -1414,7 +1424,7 @@
   /* -------------------------------------------------------------- boot */
 
   document.getElementById("stamp").textContent =
-    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.19.1") + " · audio-kit " + AK.version;
+    "Build 29/12/2026 · v" + (window.EQUASTIC_VERSION || "1.19.2") + " · audio-kit " + AK.version;
   document.getElementById("roll").addEventListener("click", function (e) {
     var tr = state.tracks[state.sel];
     if (!tr || !tr.seq || !rollGeo || !rollGeo.bw) return;

@@ -37,4 +37,12 @@ H.ok("every file the worker caches exists", (function () {
   });
 })());
 
+/* Every canvas carries a text alternative: the audit's open finding. */
+var page = fs.readFileSync(path.join(root, "docs", "play", "index.html"), "utf8");
+var canvases = page.match(/<canvas[^>]*>/g) || [];
+H.ok("there are four canvases", canvases.length === 4, canvases.length);
+H.ok("each canvas has role img and an aria-label", canvases.every(function (c) {
+  return /role="img"/.test(c) && /aria-label="[^"]+"/.test(c);
+}), canvases.join(" | "));
+
 module.exports = H.done();
